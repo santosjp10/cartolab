@@ -53,7 +53,7 @@ header button:hover{background:#424a53}
 header button.on{background:#1f6feb;border-color:#1f6feb}
 header select{background:#32383f;color:#fff;border-color:#57606a}
 header label{font-size:12px;color:#c9d1d9}
-#clsPanel{position:absolute;top:44px;right:8px;width:420px;max-width:calc(100% - 16px);max-height:calc(100% - 56px);overflow:auto;background:#fff;border:1px solid #c4c9d0;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:5;display:none;font-size:12.5px}
+#clsPanel,#hydPanel{position:absolute;top:44px;right:8px;width:420px;max-width:calc(100% - 16px);max-height:calc(100% - 56px);overflow:auto;background:#fff;border:1px solid #c4c9d0;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:5;display:none;font-size:12.5px}
 .clh{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e5e8ec;position:sticky;top:0;background:#fff;z-index:1}
 .clsteps{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid #e5e8ec;flex-wrap:wrap;background:#f6f8fa}
 .clsteps button{border:1px solid transparent;background:transparent;font-size:11.5px;padding:2px 6px;border-radius:12px;display:flex;gap:4px;align-items:center;color:#57606a}
@@ -61,7 +61,7 @@ header label{font-size:12px;color:#c9d1d9}
 .clsteps button.done span{background:#1a7f37}.clsteps button.cur{border-color:#1f6feb;color:#1f2328;background:#fff}.clsteps button.cur span{background:#1f6feb}
 .clb{padding:8px 10px}.cltx{margin:4px 0 8px;line-height:1.4}.clok{color:#1a7f37;margin:6px 0}.clact{display:flex;gap:6px;align-items:center;margin:8px 0}
 .clbands{max-height:190px;overflow:auto;border:1px solid #e5e8ec;border-radius:4px;padding:4px 6px;margin-bottom:6px}.clbands label{display:block;padding:1px 0}
-.clt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.clt th{text-align:left;color:#57606a;font-weight:600;border-bottom:1px solid #d0d7de;padding:2px 3px}.clt td{padding:2px 3px;border-bottom:1px solid #f0f2f4}.clt tr.hi{background:#fff8c5}.clt input[type=color]{width:26px;height:20px;padding:0;border:0;background:none}
+.clt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.clt th{text-align:left;color:#57606a;font-weight:600;border-bottom:1px solid #d0d7de;padding:2px 3px}.clt td{padding:2px 3px;border-bottom:1px solid #f0f2f4}.clt tr.hi{background:#fff8c5}.hydt td{vertical-align:top}.hydt th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:#57606a;border-bottom:1px solid #d0d7de}.clt input[type=color]{width:26px;height:20px;padding:0;border:0;background:none}
 .clb h5{margin:12px 0 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:#57606a;border-top:1px solid #e5e8ec;padding-top:8px}.sw{display:inline-block;width:14px;height:10px;border:1px solid #888}
 
 @media (max-width:1500px){header{gap:3px}header .menu .mbtn{padding-left:6px;padding-right:6px}header label[for],header>label{display:none}#selCrs{max-width:210px}header .sep{margin:0 2px}}
@@ -176,8 +176,8 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
   <button data-geo="xtab">Tabulação cruzada de áreas…</button>
  </div></div>
  <div class="menu" id="mRaster"><button class="mbtn">Raster</button><div class="mdrop">
-  <button data-ras="cls"><b>Classificação não supervisionada…</b></button><hr>
-  <button data-ras="clip">Recortar imagem…</button>
+  <button data-ras="cls"><b>Classificação não supervisionada…</b></button><button data-ras="hyd"><b>Hidrologia: bacias hidrográficas…</b></button><hr>
+  <button data-ras="clip">Recortar imagem…</button><button data-ras="mosaic">Mosaico de imagens (folhas)…</button>
   <button data-ras="compose">Composição colorida (RGB)…</button><button data-ras="index">Índices: NDVI, NDWI, SAVI, EVI…</button><button data-ras="slice">Fatiar em classes…</button><hr>
   <button data-ras="slope">Declividade e relevo sombreado…</button><button data-ras="zonal">Estatística zonal (por polígono)…</button><hr>
   <button data-ras="export">Exportar raster (GeoTIFF)…</button>
@@ -235,7 +235,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
 </main>
 <footer><span id="stCoord">—</span><span id="stScale" title="Digite uma escala e tecle Enter">Escala da tela 1:<input id="scaleIn" type="text"></span><span id="stInfo"></span><span id="stSave" style="margin-left:auto"></span></footer>
 </div>
-<input type="file" id="fIn" multiple accept=".shp,.shx,.dbf,.prj,.cpg,.zip,.tif,.tiff,.tfw,.geojson,.json,.kml,.kmz,.gpx,.csv,.txt,.dxf,.gpkg,.cartolab" hidden>
+<input type="file" id="fIn" multiple accept=".shp,.shx,.dbf,.prj,.cpg,.zip,.tif,.tiff,.tfw,.hgt,.geojson,.json,.kml,.kmz,.gpx,.csv,.txt,.dxf,.gpkg,.cartolab" hidden>
 <input type="file" id="fDir" webkitdirectory multiple hidden>
 <input type="file" id="fDbf" accept=".dbf,.cpg" multiple hidden>
 <input type="file" id="fProj" accept=".json,.cartolab" hidden>
@@ -434,6 +434,7 @@ async function handleFiles0(list){let ents=[...list].map(fileEntry);const exp=[]
  for(const g of Object.values(groups)){try{
   if(g.cartolab){loadProject(JSON.parse(await g.cartolab.text()));continue}
   if(g.tif||g.tiff){await openRaster(g);continue}
+  if(g.hgt){await openHGT(g);continue}
   if(g.shp){const big=(g.shp.file&&g.shp.file.size||0)>3e6;if(big)toast(`Lendo “${g.base}”…`,30000);const pr=await parseInWorker(await g.shp.ab(),g.dbf?await g.dbf.ab():null,g.cpg?cpgEnc(await g.cpg.text()):null);const shp=pr.s;let dbf=pr.d||{fields:[],recs:[]};let crs=null;if(g.prj){crs=parsePrj(await g.prj.text());if(crs.unsupported){toast('Projeção do .prj não suportada; informe o SRC.',4000);crs=null}}
    const feats=[];shp.geoms.forEach((gm,i)=>{if(gm&&gm.length)feats.push({g:gm,p:dbf.recs[i]||{},_i:i})});if(crs&&feats.length&&!crsFits(crs,feats)){toast(`O .prj de “${g.base}” declara ${crsName(crs)}, mas as coordenadas não correspondem a esse sistema. Informe o SRC correto.`,7000);crs=null}
    if(g.dbf&&dbf.recs.length!==shp.geoms.length)toast(`Atenção: o .dbf tem ${dbf.recs.length} registros e o .shp tem ${shp.geoms.length} geometrias.`,6000);
@@ -514,14 +515,14 @@ function classifyGrad(L){const s=L.style;if(!s.field)return;let v=numVals(L,s.fi
  else{let smp=v;if(v.length>1500){smp=[];for(let i=0;i<1500;i++)smp.push(v[Math.round(i*(v.length-1)/1499)])}br=jenks(smp,n);br[0]=mn;br[br.length-1]=mx}
  br=[...new Set(br)];const k=br.length-1,cols=rampN(s.ramp,Math.max(1,k),s.inv),d=decimalsFor(mn,mx);s.classes=[];for(let i=0;i<k;i++)s.classes.push({min:br[i],max:br[i+1],color:cols[i],label:`${fmt(br[i],d)} – ${fmt(br[i+1],d)}`});if(!k)s.classes=[{min:mn,max:mx,color:cols[0],label:fmt(mn,d)}]}
 function regradColors(L){const s=L.style,c=rampN(s.ramp,s.classes.length,s.inv);s.classes.forEach((k,i)=>k.color=c[i])}
-function symbol(L,f){const s=L.style;let fill=s.fill,pat=s.pattern;
- if(s.mode==='cat'){const v=String(f.p[s.field]??'');const c=s.classes.find(c=>c.v===v);if(!c)return null;if(c.hidden)return null;fill=c.color;pat=c.pattern||'solid'}
+function symbol(L,f){const s=L.style;let fill=s.fill,pat=s.pattern,lw=s.lw;
+ if(s.mode==='cat'){const v=String(f.p[s.field]??'');const c=s.classes.find(c=>c.v===v);if(!c)return null;if(c.hidden)return null;fill=c.color;pat=c.pattern||'solid';if(c.lw)lw=c.lw}
  else if(s.mode==='prop'){if(L.gtype==='polygon'){fill=s.propBase||'#eeeeee';pat='solid'}}
  else if(s.mode==='grad'){const raw=f.p[s.field];if(raw==null||raw===''||!isFinite(+raw)){fill=s.nodata}else{const v=+raw;const c=s.classes.find((c,i)=>v>=c.min-1e-12&&v<=c.max+1e-12)||(s.classes.length?(v<s.classes[0].min?s.classes[0]:s.classes[s.classes.length-1]):null);if(c)fill=c.color}}
- return{fill,pat,stroke:s.stroke,sw:s.outline?s.sw:0,lw:s.lw,op:s.op,psize:s.psize,pshape:s.pshape,dash:s.dash,casing:s.casing}}
+ return{fill,pat,stroke:s.stroke,sw:s.outline?s.sw:0,lw,op:s.op,psize:s.psize,pshape:s.pshape,dash:s.dash,casing:s.casing}}
 function legendEntries(L){if(L.gtype==='raster')return rasLegendEntries(L);const s=L.style,base={stroke:s.stroke,sw:s.outline?s.sw:0,lw:s.lw,op:s.op,psize:s.psize,pshape:s.pshape,dash:s.dash,casing:s.casing};if(s.mode==='prop')return propInfo(L)?[{label:s.legendName||L.name,key:'*',prop:true,sym:{...base,fill:s.fill}}]:[];if(s.mode==='single')return[{label:s.legendName||L.name,key:'*',sym:{...base,fill:s.fill,pat:s.pattern}}];
  const used=s.mode==='cat'?new Set(L.feats.map(f=>String(f.p[s.field]??''))):null;
- return s.classes.map((c,i)=>({c,i})).filter(({c})=>!c.hidden&&(!used||used.has(c.v))).map(({c,i})=>({label:c.label,key:s.mode==='cat'?c.v:i,sym:{...base,fill:c.color,pat:s.mode==='cat'?(c.pattern||'solid'):'solid'}}))}
+ return s.classes.map((c,i)=>({c,i})).filter(({c})=>!c.hidden&&(!used||used.has(c.v))).map(({c,i})=>({label:c.label,key:s.mode==='cat'?c.v:i,sym:{...base,fill:c.color,pat:s.mode==='cat'?(c.pattern||'solid'):'solid',...(s.mode==='cat'&&c.lw?{lw:c.lw}:{})}}))}
 function dashArr(d,lw){const f=Math.max(1,(lw||0.35)/0.35),P={dash:[3,1.5],dashdot:[3,1,0.5,1],dot:[0.4,0.9]}[d];return P?P.map(v=>v*f):[]}
 const dashAttr=(d,lw)=>{const a=dashArr(d,lw);return a.length?` stroke-dasharray="${a.map(r2).join(' ')}"`:''};
 
@@ -985,6 +986,7 @@ $('#bHelp').onclick=()=>modal('Como usar o CartoLab',`<ol>
 <li>No painel <b>Estilo</b>, use <b>Categorizado</b> para classes ou <b>Graduado</b> para valores. Informe a <b>precisão da fonte</b> (ex.: 10 m) para o programa conferir a escala do mapa.</li>
 <li><b>Geoprocessamento</b>: buffer (APP, faixas de proteção), recortar, apagar, interseção com atributos, dissolver, mesclar, centroides e tabulação cruzada de áreas (uso da terra por talhão, bacia ou propriedade). As operações rodam em segundo plano e criam uma nova camada (Ctrl+Z desfaz).</li>
 <li><b>Imagens (raster)</b>: abra GeoTIFF de satélite ou de MDE (sem compressão, LZW ou Deflate; bandas em arquivos separados ou empilhadas). A imagem é convertida para o SRC do projeto. No Estilo, escolha <b>Composição colorida</b>, <b>Banda única</b> com rampa de cores ou <b>Classes</b> (fatiamento com área por classe). O menu <b>Raster</b> traz composição a partir de arquivos separados, índices (NDVI, NDWI, NDMI, SAVI, EVI e fórmula livre, com fator de escala do Sentinel-2 e do Landsat), declividade com as classes de relevo da EMBRAPA, relevo sombreado, estatística zonal por polígono (média de NDVI por talhão, por exemplo) e exportação em GeoTIFF.</li>
+<li><b>Hidrologia</b> (Raster › Hidrologia): a partir de um MDE (ALOS PALSAR, SRTM e arquivos .hgt, TOPODATA, Copernicus), preenche falhas e depressões, calcula direção (D8) e acumulação de fluxo, extrai a rede de drenagem com ordem de Strahler, delimita bacias e sub-bacias a partir do exutório e gera a caracterização morfométrica (Kc, Kf, IC, Dd, declividades, curva hipsométrica, perfil longitudinal, tempo de concentração), com relatório em CSV e quadro para o layout.</li>
 <li><b>Recortar imagem</b> (Raster › Recortar): pela área de uma camada de polígonos, por um retângulo desenhado ou pela vista atual. Imagens grandes podem ser abertas já recortadas, em resolução total.</li>
 <li><b>Classificação não supervisionada</b> (Raster › Classificação…), na sequência do SPRING: escolha das bandas, segmentação por crescimento de regiões (similaridade e área mínima), classificação por Isoseg (limiar de aceitação) ou K-Médias, identificação das classes espectrais com realce e assinaturas, mapa temático com eliminação de manchas pequenas e edição no mapa, e exportação em GeoTIFF com cores, Shapefile ou GeoPackage.</li>
 <li><b>Desenhar</b> (painel Camadas › + Nova, depois Desenhar): crie pontos, linhas e polígonos sobre a imagem; o cursor encaixa em vértices e arestas das outras camadas.</li>
@@ -1054,7 +1056,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='1.6.0';
+const APP_VERSION='1.7.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -2299,7 +2301,7 @@ const THEME_SUG=['Água','Mata / floresta','Cerrado','Mata ciliar','Pastagem','A
 const clsHa=px=>px*CL.G.rx*CL.G.ry/1e4;
 function clsLayer(id){const L=id&&layerById(id);return L&&S.layers.includes(L)?L:null}
 /* ---------- painel ---------- */
-function clsOpen(){if(!needRaster())return;setTab('map');let p=$('#clsPanel');if(!p){p=document.createElement('div');p.id='clsPanel';$('#mapView').appendChild(p);
+function clsOpen(){if(!needRaster())return;setTab('map');const hp=$('#hydPanel');if(hp)hp.style.display='none';let p=$('#clsPanel');if(!p){p=document.createElement('div');p.id='clsPanel';$('#mapView').appendChild(p);
   p.addEventListener('click',clsClick);p.addEventListener('change',clsChange)}
  // recupera uma classificação feita antes (camada de classes espectrais salva no projeto)
  if(!CL.res){const L=S.layers.find(l=>l.gtype==='raster'&&l.ras.meta&&l.ras.meta.kind==='cls');if(L){const m=L.ras.meta;CL.res={K:m.K,area:m.area,means:m.means,method:m.method};CL.resLid=L.id;CL.bnames=m.bnames;CL.themes=m.themes||[];CL.G=gridOf(L);CL.step=4;const T=S.layers.find(l=>l.gtype==='raster'&&l.ras.meta&&l.ras.meta.kind==='theme');if(T)CL.themeLid=T.id}}
@@ -2448,8 +2450,264 @@ async function exportGpkgDialog(L){L=L||activeLayer();if(!L||L.gtype==='raster')
  if(r.c==='geo'){feats=feats0.map(f=>({p:f.p,g:f.g.map(rg=>rg.map(q=>{const[lo,la]=tmI(q[0],q[1],S.crs);return[lo,la]}))}));srs=4674;nm='SIRGAS 2000';wkt=prjWkt({kind:'geo',datum:'SIRGAS2000'})}
  const out=gpkgWrite(L.name,L.gtype,L.fields,feats,srs,nm,wkt,groupRings);download(safeName(L.name)+'.gpkg',new Blob([out.bytes],{type:'application/geopackage+sqlite3'}));toast(`GeoPackage exportado: ${fmt(feats.length)} feições${out.renamed.length?' · campos renomeados: '+out.renamed.map(c=>c.src+'→'+c.n).join(', '):''}.`,5000)}
 
+/* ============ hidrologia: algoritmos (v1.7) ============
+   Funções puras (rodam num Web Worker). Grade W×H, Z em metros (NaN = sem dado), dx/dy = tamanho do pixel.
+   Direções D8, na ordem L, SE, S, SO, O, NO, N, NE (códigos ESRI 1, 2, 4, 8, 16, 32, 64, 128). */
+const HYD_DX=[1,1,0,-1,-1,-1,0,1],HYD_DY=[0,1,1,1,0,-1,-1,-1];
+function hydRcv(c,k,W,H){if(k<0)return -1;const x=c%W+HYD_DX[k],y=((c/W)|0)+HYD_DY[k];return x<0||y<0||x>=W||y>=H?-1:y*W+x}
+/* falhas (vazios) internas do MDE: interpolação por relaxação (equação de Laplace), só em vazios cercados por dados */
+function hydFillVoids(Z,W,H,prog){const N=W*H,lab=new Int32Array(N).fill(-1),q=new Int32Array(N);let filled=0,holes=0;
+ for(let s=0;s<N;s++){if(Z[s]===Z[s]||lab[s]>=0)continue;let qh=0,qt=0,edge=false;q[qt++]=s;lab[s]=s;
+  while(qh<qt){const p=q[qh++],x=p%W,y=(p-x)/W;if(x===0||y===0||x===W-1||y===H-1)edge=true;for(let k=0;k<8;k++){const n=hydRcv(p,k,W,H);if(n>=0&&Z[n]!==Z[n]&&lab[n]<0){lab[n]=s;q[qt++]=n}}}
+  if(edge)continue;holes++;const cells=q.slice(0,qt);let sm=0,nb=0;for(const p of cells)for(let k=0;k<8;k++){const n=hydRcv(p,k,W,H);if(n>=0&&Z[n]===Z[n]){sm+=Z[n];nb++}}const init=nb?sm/nb:0;for(const p of cells)Z[p]=init;
+  for(let it=0;it<Math.min(4000,40+qt);it++){let ch=0;for(const p of cells){let a=0,c=0;for(let k=0;k<8;k+=2){const n=hydRcv(p,k,W,H);if(n>=0){a+=Z[n];c++}}const v=a/c;ch=Math.max(ch,Math.abs(v-Z[p]));Z[p]=v}if(ch<1e-3)break}
+  filled+=qt;if(prog)prog(Math.round(s/N*100))}
+ return{Z,filled,holes}}
+/* fluxo: Priority-Flood (Barnes et al., 2014) — trata depressões e áreas planas sem alterar o terreno real;
+   direção D8 pela maior declividade no MDE condicionado; em áreas planas, pela ordem de inundação (rumo ao ponto de saída) */
+function hydFlow(Z,W,H,dx,dy,prog){const N=W*H,fill=new Float32Array(N),closed=new Uint8Array(N),pqd=new Int8Array(N).fill(-1);
+ const hi=new Int32Array(N+1),hz=new Float64Array(N+1),hs=new Float64Array(N+1);let hn=0,seq=0;
+ const less=(a,b)=>hz[a]<hz[b]||(hz[a]===hz[b]&&hs[a]<hs[b]);
+ const push=(c,z)=>{let i=hn++;hi[i]=c;hz[i]=z;hs[i]=seq++;while(i>0){const p=(i-1)>>1;if(!less(i,p))break;let t=hi[i];hi[i]=hi[p];hi[p]=t;t=hz[i];hz[i]=hz[p];hz[p]=t;t=hs[i];hs[i]=hs[p];hs[p]=t;i=p}};
+ const pop=()=>{const c=hi[0];hn--;if(hn>0){hi[0]=hi[hn];hz[0]=hz[hn];hs[0]=hs[hn];let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hn&&less(l,m))m=l;if(r<hn&&less(r,m))m=r;if(m===i)break;let t=hi[i];hi[i]=hi[m];hi[m]=t;t=hz[i];hz[i]=hz[m];hz[m]=t;t=hs[i];hs[i]=hs[m];hs[m]=t;i=m}}return c};
+ let nv=0;for(let c=0;c<N;c++){const z=Z[c];if(z!==z)continue;nv++;const x=c%W,y=(c-x)/W;let seed=x===0||y===0||x===W-1||y===H-1;if(!seed)for(let k=0;k<8;k++){const n=hydRcv(c,k,W,H);if(Z[n]!==Z[n]){seed=true;break}}if(seed){closed[c]=1;fill[c]=z;push(c,z)}}
+ let done=0;while(hn){const c=pop();const fc=fill[c];for(let k=0;k<8;k++){const n=hydRcv(c,k,W,H);if(n<0||closed[n]||Z[n]!==Z[n])continue;closed[n]=1;fill[n]=Z[n]>fc?Z[n]:fc;pqd[n]=(k+4)%8;push(n,fill[n])}if(prog&&(++done&262143)===0)prog(Math.round(done/nv*45))}
+ for(let c=0;c<N;c++)if(Z[c]!==Z[c])fill[c]=NaN;
+ // direção pela maior declividade; sem vizinho mais baixo, segue a ordem de inundação
+ const dir=new Int8Array(N).fill(-1),dd=Math.hypot(dx,dy),dist=[dx,dd,dy,dd,dx,dd,dy,dd];let pits=0;
+ for(let c=0;c<N;c++){const z=fill[c];if(z!==z)continue;let bk=-1,bs=0;for(let k=0;k<8;k++){const n=hydRcv(c,k,W,H);if(n<0)continue;const zn=fill[n];if(zn!==zn||zn>=z)continue;const s=(z-zn)/dist[k];if(s>bs){bs=s;bk=k}}dir[c]=bk>=0?bk:pqd[c];if(bk<0&&Z[c]<z)pits++}
+ if(prog)prog(60);
+ // acumulação em ordem topológica (das nascentes para a foz)
+ const indeg=new Uint8Array(N),acc=new Float64Array(N),topo=new Int32Array(nv);for(let c=0;c<N;c++){if(fill[c]!==fill[c])continue;acc[c]=1;const r=hydRcv(c,dir[c],W,H);if(r>=0)indeg[r]++}
+ let qh=0,qt=0;for(let c=0;c<N;c++)if(fill[c]===fill[c]&&!indeg[c])topo[qt++]=c;
+ while(qh<qt){const c=topo[qh++],r=hydRcv(c,dir[c],W,H);if(r>=0){acc[r]+=acc[c];if(--indeg[r]===0)topo[qt++]=r}}
+ let raised=0;for(let c=0;c<N;c++)if(fill[c]>Z[c])raised++;
+ if(prog)prog(100);return{fill,dir,acc,topo:topo.subarray(0,qt),nv,raised}}
+/* rede de drenagem: células com área de contribuição ≥ limiar; ordem de Strahler; trechos entre confluências */
+function hydStreams(dir,acc,topo,W,H,thr,minOrd){const N=W*H,isS=new Uint8Array(N),ord=new Uint8Array(N),mo=new Uint8Array(N),cnt=new Uint8Array(N),sdc=new Uint8Array(N),start=new Uint8Array(N);
+ for(let i=0;i<topo.length;i++){const c=topo[i];if(acc[c]>=thr)isS[c]=1}
+ for(let i=0;i<topo.length;i++){const c=topo[i];if(!isS[c])continue;const o=mo[c]===0?1:(cnt[c]>=2?mo[c]+1:mo[c]);ord[c]=o;if(o>mo[c])start[c]=1;const r=hydRcv(c,dir[c],W,H);if(r>=0&&isS[r]){sdc[r]++;if(o>mo[r]){mo[r]=o;cnt[r]=1}else if(o===mo[r])cnt[r]++}}
+ const k=minOrd||1,use=c=>isS[c]&&ord[c]>=k,head=new Uint8Array(N),sd2=new Uint8Array(N);
+ if(k>1){for(let i=0;i<topo.length;i++){const c=topo[i];if(!use(c))continue;const r=hydRcv(c,dir[c],W,H);if(r>=0&&use(r))sd2[r]++}}const sdk=k>1?sd2:sdc;
+ for(let c=0;c<N;c++)if(use(c)&&(sdk[c]===0||sdk[c]>=2))head[c]=1;
+ const segs=[],segOf=new Int32Array(N).fill(-1);
+ for(let i=0;i<topo.length;i++){const h=topo[i];if(!head[h])continue;const cells=[h];segOf[h]=segs.length;let c=h;for(;;){const r=hydRcv(c,dir[c],W,H);if(r<0||!use(r))break;cells.push(r);if(head[r])break;segOf[r]=segs.length;c=r}segs.push({cells:Int32Array.from(cells),ord:ord[h]})}
+ return{ord,start,segs,segOf,nStream:isS.reduce((a,b)=>a+b,0)}} /* start = célula onde nasce um canal de Strahler (nascente ou confluência que aumenta a ordem) */
+/* bacia: todas as células que drenam para o exutório */
+function hydBasin(dir,W,H,out){const N=W*H,m=new Uint8Array(N),q=new Int32Array(N);let qh=0,qt=0;q[qt++]=out;m[out]=1;
+ while(qh<qt){const c=q[qh++];for(let k=0;k<8;k++){const n=hydRcv(c,k,W,H);if(n<0||m[n])continue;if(hydRcv(n,dir[n],W,H)===c){m[n]=1;q[qt++]=n}}}return{mask:m,n:qt}}
+/* caminho de fluxo mais longo até o exutório (opcionalmente só pela rede de drenagem) */
+function hydLongest(dir,topo,mask,W,H,dx,dy,out,onlyS){const N=W*H,up=new Float64Array(N),nx=new Int32Array(N).fill(-1),dd=Math.hypot(dx,dy),L=[dx,dd,dy,dd,dx,dd,dy,dd];
+ for(let i=0;i<topo.length;i++){const c=topo[i];if(!mask[c]||(onlyS&&!onlyS[c]))continue;const r=hydRcv(c,dir[c],W,H);if(r<0||!mask[r]||(onlyS&&!onlyS[r]))continue;const v=up[c]+L[dir[c]];if(v>up[r]){up[r]=v;nx[r]=c}}
+ const path=[out];let c=out;while(nx[c]>=0){c=nx[c];path.push(c)}return{len:up[out],path:Int32Array.from(path.reverse())}}
+/* sub-bacias: cada trecho de drenagem (de ordem ≥ minOrd) recebe a área que drena diretamente para ele */
+function hydSubbasins(dir,topo,segOf,mask,W,H){const N=W*H,lab=new Int32Array(N).fill(-1);for(let i=topo.length-1;i>=0;i--){const c=topo[i];if(mask&&!mask[c])continue;if(segOf[c]>=0){lab[c]=segOf[c];continue}const r=hydRcv(c,dir[c],W,H);lab[c]=r>=0?lab[r]:-1}return lab}
+
+/* ============ hidrologia: MDE, fluxo, drenagem, bacias e morfometria (v1.7) ============ */
+/* SRTM .hgt (folhas de 1° × 1°, inteiro de 16 bits big-endian, -32768 = vazio): vira um GeoTIFF na memória */
+async function openHGT(g){const name=g.base,m=name.match(/([NS])(\d{1,2})([EW])(\d{1,3})/i);if(!m)throw new Error('nome de arquivo .hgt fora do padrão (ex.: S12W049.hgt)');
+ const ab=await g.hgt.ab(),n=Math.round(Math.sqrt(ab.byteLength/2));if(n*n*2!==ab.byteLength)throw new Error('tamanho de .hgt inesperado');
+ const lat=(m[1].toUpperCase()==='S'?-1:1)*+m[2],lon=(m[3].toUpperCase()==='W'?-1:1)*+m[4],res=1/(n-1),dv=new DataView(ab),A=new Float32Array(n*n);
+ for(let i=0;i<n*n;i++){const v=dv.getInt16(i*2,false);A[i]=v===-32768?NaN:v}
+ const tif=tiffWrite([A],n,n,[lon-res/2,res,0,lat+1+res/2,0,-res],4326);return openRaster({base:name,tif:{name:name+'.tif',async ab(){return tif}}})}
+/* mosaico: várias camadas raster (folhas) numa só grade, na resolução da mais fina */
+function rasMosaicGrid(Ls,band=0){const rx=Math.min(...Ls.map(L=>L.ras.rx)),ry=Math.min(...Ls.map(L=>L.ras.ry));let b=[Infinity,Infinity,-Infinity,-Infinity];for(const L of Ls){const e=rasExtent(L.ras);b=[Math.min(b[0],e[0]),Math.min(b[1],e[1]),Math.max(b[2],e[2]),Math.max(b[3],e[3])]}
+ const W=Math.ceil((b[2]-b[0])/rx-1e-6),H=Math.ceil((b[3]-b[1])/ry-1e-6),G={W,H,x0:b[0],y0:b[3],rx,ry},out=new Float32Array(W*H).fill(NaN);
+ for(const L of Ls){const R=L.ras,A=R.bands[Math.min(band,R.bands.length-1)];for(let y=0;y<H;y++){const Y=G.y0-(y+0.5)*ry,r=Math.floor((R.y0-Y)/R.ry);if(r<0||r>=R.H)continue;for(let x=0;x<W;x++){const o=y*W+x;if(out[o]===out[o])continue;const X=G.x0+(x+0.5)*rx,c=Math.floor((X-R.x0)/R.rx);if(c<0||c>=R.W)continue;out[o]=A[r*R.W+c]}}}
+ return{...G,bands:[out]}}
+async function rasMosaicDialog(){const rs=rasters();if(rs.length<2)return toast('Abra duas ou mais imagens (folhas) para montar o mosaico.',5000);
+ const v=await modal('Mosaico de imagens',`<p>Junte folhas vizinhas (por exemplo, MDE do SRTM ou do TOPODATA) numa só camada. Onde houver sobreposição, vale a primeira da lista.</p><div class="clbands">${rs.map(l=>`<label><input type="checkbox" class="moL" value="${l.id}" checked> ${esc(l.name)} <span class="muted">${pixLabel(l.ras)}</span></label>`).join('')}</div><div class="row"><label>Nome</label><input id="moN" type="text" value="Mosaico" style="flex:1"></div>`,[{t:'Cancelar',v:null},{t:'Montar',primary:true,v:m=>({ids:[...m.querySelectorAll('.moL:checked')].map(c=>c.value),name:m.querySelector('#moN').value.trim()||'Mosaico'})}]);
+ if(!v||v.ids.length<2)return;const Ls=v.ids.map(layerById);if(Ls.some(L=>L.ras.bands.length!==Ls[0].ras.bands.length))return toast('As imagens precisam ter o mesmo número de bandas.',5000);
+ const G=await rasBusy('Montando o mosaico…',async()=>{const g0=rasMosaicGrid(Ls,0),bands=[g0.bands[0]];for(let b=1;b<Ls[0].ras.bands.length;b++)bands.push(rasMosaicGrid(Ls,b).bands[0]);return{...g0,bands}});
+ const L=addRasterLayer(v.name,G,Ls[0].ras.names.slice(),Ls[0].srcCrs,{});L.style=Object.assign(L.style,JSON.parse(JSON.stringify(Ls[0].style)),{legendName:v.name,srcRes:pixLabel(G)});delete L.style.mins;styleChanged();renderStyle();toast(`Mosaico de ${Ls.length} imagens: ${fmt(G.W)} × ${fmt(G.H)} pixels.`,5000)}
+/* ---------- processamento em segundo plano ---------- */
+const HYD_FNS=[hydRcv,hydFillVoids,hydFlow,hydStreams,hydBasin,hydLongest,hydSubbasins,clsPolygonize];
+function hydRun(fn,args,msg){return new Promise((res,rej)=>{let w;try{w=new Worker(URL.createObjectURL(new Blob(['const HYD_DX=[1,1,0,-1,-1,-1,0,1],HYD_DY=[0,1,1,1,0,-1,-1,-1];\n'+HYD_FNS.map(f=>f.toString()).join('\n')+'\nonmessage=e=>{const{fn,args}=e.data;try{const r=self[fn](...args,p=>postMessage({p}));postMessage({done:true,r})}catch(err){postMessage({err:String(err&&err.message||err)})}}'],{type:'text/javascript'})))}catch(e){geoBusy(msg,0);setTimeout(()=>{try{res(self[fn](...args,()=>{}))}catch(err){rej(err)}finally{geoBusy(false)}},30);return}
+ clsW=w;clsCur={rej};geoBusy(msg,0);w.onmessage=e=>{const d=e.data;if(d.p!=null){geoBusy(msg,d.p);return}w.terminate();clsW=null;clsCur=null;geoBusy(false);d.err?rej(new Error(d.err)):res(d.r)};w.onerror=e=>{w.terminate();clsW=null;clsCur=null;geoBusy(false);rej(new Error(e.message||'falha no processamento'))};w.postMessage({fn,args})})}
+/* ---------- painel ---------- */
+const HY={step:1,sel:null,voids:true,G:null,Z:null,flow:null,thr:null,minOrd:1,st:null,basins:[],cur:-1,snap:5,sub:false,subOrd:2};
+const HYD_STEPS=['MDE','Fluxo','Drenagem','Bacia','Morfometria'];
+const hyCell=()=>HY.G.rx*HY.G.ry,hyKm2=n=>n*hyCell()/1e6;
+function hydOpen(){if(!needRaster())return;setTab('map');let p=$('#hydPanel');if(!p){p=document.createElement('div');p.id='hydPanel';p.className='clspanel';$('#mapView').appendChild(p);p.addEventListener('click',hydClick);p.addEventListener('change',hydChange)}
+ const cp=$('#clsPanel');if(cp)cp.style.display='none';p.style.display='block';hydRender()}
+function hydRender(){const p=$('#hydPanel');if(!p||p.style.display==='none')return;const st=HY.step;
+ let h=`<div class="clh"><b>Hidrologia: bacias hidrográficas</b><span><button class="sm" data-h="min" title="Recolher ou abrir">${HY.min?'▢':'—'}</button> <button class="sm" data-h="close" title="Fechar">✕</button></span></div>`;
+ if(HY.min){p.innerHTML=h;return}
+ h+=`<div class="clsteps">${HYD_STEPS.map((t,i)=>`<button class="${st===i+1?'cur':''} ${hydDone(i+1)?'done':''}" data-h="go" data-s="${i+1}" ${hydCan(i+1)?'':'disabled'}><span>${i+1}</span>${t}</button>`).join('')}</div><div class="clb">`;
+ p.innerHTML=h+[hydS1,hydS2,hydS3,hydS4,hydS5][st-1]()+'</div>'}
+const hydDone=s=>s===1?!!HY.Z:s===2?!!HY.flow:s===3?!!HY.st:s===4?HY.basins.length>0:HY.cur>=0&&!!HY.basins[HY.cur]&&!!HY.basins[HY.cur].m;
+const hydCan=s=>s===1||(s===2&&!!HY.Z)||(s===3&&!!HY.flow)||(s===4&&!!HY.flow)||(s===5&&HY.basins.length>0);
+/* etapa 1 */
+function hydS1(){const rs=rasters().filter(l=>!(l.ras.meta&&l.ras.meta.kind)),guess=rs.filter(l=>/dem|mde|srtm|alos|palsar|topodata|cop|anadem|alt|elev|hgt|^[ns]\d{2}[ew]\d{3}/i.test(norm(l.name)));
+ if(!HY.sel)HY.sel=new Set((guess.length?guess:rs.slice(0,1)).map(l=>l.id));
+ return`<p class="cltx">Escolha o <b>modelo digital de elevação</b>: ALOS PALSAR (12,5 m), SRTM (30 m, inclusive arquivos .hgt), TOPODATA (30 m), Copernicus GLO-30, ANADEM ou outro MDE em metros. Várias folhas marcadas viram um <b>mosaico</b>.</p>
+ <div class="clbands">${rs.map(l=>`<label><input type="checkbox" data-h="dem" value="${l.id}" ${HY.sel.has(l.id)?'checked':''}> ${esc(l.name)} <span class="muted">${pixLabel(l.ras)} · ${fmt(l.ras.W)} × ${fmt(l.ras.H)}</span></label>`).join('')||'<p class="muted">Abra um MDE em Arquivo › Abrir dados.</p>'}</div>
+ <div class="row"><label style="min-width:0"><input type="checkbox" data-h="voids" ${HY.voids?'checked':''}> Preencher falhas internas (vazios do SRTM, sombras de radar)</label></div>
+ <p class="cltx muted">Recorte antes a região de interesse (Raster › Recortar imagem), com folga em volta da bacia: a bacia precisa caber inteira no MDE. O MDE já está no SRC do projeto (${esc(crsName(S.crs))}), em metros.</p>
+ <div class="clact"><button class="pri" data-h="prep">Preparar MDE</button>${HY.Z?'<button data-h="go" data-s="2">Próxima etapa →</button>':''}</div>${HY.Z?`<p class="clok">✓ ${fmt(HY.G.W)} × ${fmt(HY.G.H)} células de ${fmt(HY.G.rx,1)} m · altitude ${fmt(HY.zmin,0)} a ${fmt(HY.zmax,0)} m${HY.filledVoids?` · ${fmt(HY.filledVoids)} células de falha preenchidas`:''}</p>`:''}`}
+async function hydPrepare(){const Ls=[...HY.sel].map(layerById).filter(Boolean);if(!Ls.length)return toast('Marque o MDE.');
+ let G=Ls.length>1?rasMosaicGrid(Ls):{...gridOf(Ls[0]),bands:[Ls[0].ras.bands[0]]};if(G.W*G.H>36e6)return toast(`O MDE tem ${fmt(G.W*G.H)} células. Recorte a área de interesse (até 36 milhões).`,7000);
+ let Z=Float32Array.from(G.bands[0]);let fv=0;
+ if(HY.voids){const r=await hydRun('hydFillVoids',[Z,G.W,G.H],'Preenchendo falhas do MDE…').catch(e=>{toast(e.message);return null});if(!r)return;Z=r.Z;fv=r.filled}
+ let mn=Infinity,mx=-Infinity,nv=0;for(const v of Z)if(v===v){nv++;if(v<mn)mn=v;if(v>mx)mx=v}if(!nv)return toast('O MDE não tem valores válidos.');if(mx>9000||mn<-500)toast('Atenção: as altitudes parecem fora do esperado para um MDE em metros.',6000);
+ Object.assign(HY,{G:{W:G.W,H:G.H,x0:G.x0,y0:G.y0,rx:G.rx,ry:G.ry},Z,zmin:mn,zmax:mx,filledVoids:fv,demName:Ls.map(l=>l.name).join(' + '),srcCrs:Ls[0].srcCrs,demRes:Ls[0].style.srcRes||pixLabel(G),flow:null,st:null,basins:[],cur:-1});
+ if(Ls.length>1||fv){const L=hydLayer('demLid',Ls.length>1?'MDE (mosaico)':'MDE sem falhas',[Z],{mode:'gray',ramp:'Hipsometria',stretch:'p2',units:'m',legendName:'Altitude (m)'});L.ras.meta={kind:'hyd'}}
+ hydRender()}
+/* cria ou atualiza uma camada raster de saída do módulo */
+function hydLayer(key,name,bands,style){let L=HY[key]&&layerById(HY[key]);if(L&&!S.layers.includes(L))L=null;
+ if(L){L.ras.bands=bands;Object.assign(L.ras,{W:HY.G.W,H:HY.G.H,x0:HY.G.x0,y0:HY.G.y0,rx:HY.G.rx,ry:HY.G.ry,ver:rasNew()});L._st=null;L._ar=null;L.name=name;L.visible=true}else{L=addRasterLayer(name,{...HY.G,bands},[name],HY.srcCrs,{});HY[key]=L.id}
+ Object.assign(L.style,style||{},{srcRes:HY.demRes});L.ras.meta=L.ras.meta||{kind:'hyd'};S.dataVer++;styleChanged();renderLayers();return L}
+/* etapa 2 */
+function hydS2(){const f=HY.flow;return`<p class="cltx">O MDE tem <b>depressões espúrias</b> (erros e ruído) que interrompem o escoamento. Elas são preenchidas pelo método <b>Priority-Flood</b> (Barnes et al., 2014); em áreas planas, o fluxo segue para o ponto de saída. A <b>direção de fluxo D8</b> leva cada célula à vizinha de maior declividade, e a <b>acumulação</b> conta quantas células drenam por cada uma.</p>
+ <div class="row"><label style="min-width:0"><input type="checkbox" data-h="mkfill" ${HY.mkfill?'checked':''}> Criar também a camada do MDE condicionado (preenchido)</label></div>
+ <div class="clact"><button class="pri" data-h="flow">Calcular fluxo</button>${f?'<button data-h="go" data-s="3">Próxima etapa →</button>':''}</div>
+ ${f?`<p class="clok">✓ ${fmt(f.raised)} células em depressões preenchidas (${fmt(hyKm2(f.raised),2)} km²) · maior área de contribuição: ${fmt(hyKm2(f.amax),1)} km²</p><div class="clact" style="flex-wrap:wrap"><button class="sm" data-h="x-dir">Exportar direção de fluxo (GeoTIFF, códigos ESRI)</button><button class="sm" data-h="x-acc">Exportar acumulação (GeoTIFF, km²)</button></div>`:''}`}
+async function hydFlowRun(){const G=HY.G;const r=await hydRun('hydFlow',[HY.Z,G.W,G.H,G.rx,G.ry],'Calculando direção e acumulação de fluxo…').catch(e=>{toast('Interrompido: '+e.message,5000);return null});if(!r)return;
+ let amax=0;for(let i=0;i<r.acc.length;i++)if(r.acc[i]>amax)amax=r.acc[i];HY.flow={...r,amax};HY.st=null;
+ const ca=hyCell()/1e6,lg=new Float32Array(r.acc.length);for(let i=0;i<lg.length;i++)lg[i]=r.acc[i]>0?Math.log10(r.acc[i]*ca):NaN;
+ hydLayer('accLid','Acumulação de fluxo (log10 km²)',[lg],{mode:'gray',ramp:'Água (NDWI)',stretch:'minmax',units:'log10 km²',legendName:'Área de contribuição (log10 km²)',showInLegend:false});
+ if(HY.mkfill)hydLayer('fillLid','MDE condicionado',[r.fill],{mode:'gray',ramp:'Hipsometria',stretch:'p2',units:'m',legendName:'Altitude (m)'});
+ if(!HY.thr)HY.thr=Math.max(0.05,Math.round(Math.min(2,Math.max(0.1,hyKm2(amax)/200))*20)/20);hydRender()}
+function hydExportRaster(kind){const G=HY.G,f=HY.flow,gt=[G.x0,G.rx,0,G.y0,0,-G.ry],ep=crsEPSG(S.crs);let ab,name;
+ if(kind==='dir'){const C=[1,2,4,8,16,32,64,128],u=new Uint8Array(f.dir.length);for(let i=0;i<u.length;i++)u[i]=f.dir[i]>=0?C[f.dir[i]]:0;ab=tiffWrite([u],G.W,G.H,gt,ep,{u8:true,nodata:0});name='direcao_fluxo_D8'}
+ else{const ca=hyCell()/1e6,a=new Float32Array(f.acc.length);for(let i=0;i<a.length;i++)a[i]=f.acc[i]>0?f.acc[i]*ca:NaN;ab=tiffWrite([a],G.W,G.H,gt,ep);name='acumulacao_fluxo_km2'}
+ if(ep)download(name+'.tif',new Blob([ab],{type:'image/tiff'}));else download(name+'.zip',zipStore([{name:name+'.tif',data:new Uint8Array(ab)},{name:name+'.prj',data:new TextEncoder().encode(prjWkt(S.crs))}]))}
+/* etapa 3 */
+function hydS3(){const st=HY.st,cells=Math.round(HY.thr*1e6/hyCell());
+ return`<p class="cltx">A <b>rede de drenagem</b> é formada pelas células cuja área de contribuição passa do <b>limiar</b>. Limiar menor = rede mais densa. Cada trecho recebe a <b>ordem de Strahler</b>: dois canais de mesma ordem formam um de ordem superior.</p>
+ <div class="row"><label>Limiar de área</label><input type="number" data-h="thr" min="0.001" step="any" value="${HY.thr}" style="width:80px"> km² <span class="muted">= ${fmt(cells)} células</span></div>
+ <p class="cltx muted">Valores usuais com MDE de 30 m: 0,5 a 2 km². Compare a rede com a hidrografia oficial (ANA/IBGE) ou com a imagem de fundo e ajuste.</p>
+ <div class="clact"><button class="pri" data-h="streams">Extrair rede de drenagem</button>${st?'<button data-h="go" data-s="4">Próxima etapa →</button>':''}</div>
+ ${st?`<table class="clt"><thead><tr><th>Ordem</th><th>Canais</th><th>Comprimento (km)</th></tr></thead><tbody>${st.byOrd.map((o,i)=>o?`<tr><td>${i}</td><td style="text-align:right">${fmt(o.n)}</td><td style="text-align:right">${fmt(o.len/1000,1)}</td></tr>`:'').join('')}</tbody></table>`:''}`}
+async function hydStreamsRun(){const G=HY.G,f=HY.flow,thr=Math.max(1,Math.round(HY.thr*1e6/hyCell()));const r=await hydRun('hydStreams',[f.dir,f.acc,f.topo,G.W,G.H,thr,1],'Extraindo a rede de drenagem…').catch(e=>{toast(e.message);return null});if(!r)return;
+ const X=c=>G.x0+(c%G.W+0.5)*G.rx,Y=c=>G.y0-(Math.floor(c/G.W)+0.5)*G.ry,ca=hyCell()/1e6,byOrd=[],feats=r.segs.map((s,i)=>{const pts=Array.from(s.cells,c=>[X(c),Y(c)]);let len=0;for(let k=1;k<pts.length;k++)len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
+   const z0=HY.Z[s.cells[0]],z1=HY.Z[s.cells[s.cells.length-1]];(byOrd[s.ord]=byOrd[s.ord]||{n:0,len:0}).n++;byOrd[s.ord].len+=len;
+   return{g:[pts],p:{TRECHO:i+1,ORDEM:s.ord,COMPR_M:Math.round(len*10)/10,AREA_KM2:Math.round(f.acc[s.cells[s.cells.length-1]]*ca*1e4)/1e4,COTA_INI:Math.round(z0*10)/10,COTA_FIM:Math.round(z1*10)/10,DECLIV_PC:len?Math.round((z0-z1)/len*1e4)/100:0}}}).filter(f=>f.g[0].length>=2);
+ for(const o of byOrd)if(o)o.n=0;for(let i=0;i<r.start.length;i++)if(r.start[i]){const o=r.ord[i];(byOrd[o]=byOrd[o]||{n:0,len:0}).n++}
+ HY.st={...r,thr,byOrd};const P=await hydVecLayer('netLid','Rede de drenagem','line',feats,[{name:'TRECHO',t:'N'},{name:'ORDEM',t:'N'},{name:'COMPR_M',t:'N'},{name:'AREA_KM2',t:'N'},{name:'COTA_INI',t:'N'},{name:'COTA_FIM',t:'N'},{name:'DECLIV_PC',t:'N'}]);
+ const mo=byOrd.length-1,blues=['#9ecae1','#6baed6','#4292c6','#2171b5','#08519c','#08306b','#041e42'];
+ Object.assign(P.style,{mode:'cat',field:'ORDEM',legendName:'Rede de drenagem (ordem de Strahler)',classes:Array.from({length:mo},(_,i)=>({v:String(i+1),label:`${i+1}ª ordem`,color:blues[Math.min(blues.length-1,Math.round(i*(blues.length-1)/Math.max(1,mo-1)))],lw:Math.round((0.15+0.2*i)*100)/100,pattern:'solid'}))});
+ S.styleVer++;styleChanged();renderLayers();hydRender()}
+/* camada vetorial de saída (recriada a cada execução) */
+async function hydVecLayer(key,name,gtype,feats,fields){const old=HY[key]&&layerById(HY[key]);if(old&&S.layers.includes(old))S.layers.splice(S.layers.indexOf(old),1);
+ await addLayer({name,gtype,feats,fields,crs:S.crs,note:'hidrologia'});const L=S.layers.find(l=>l.feats===feats);HY[key]=L.id;return L}
+/* etapa 4 */
+function hydS4(){const pts=S.layers.filter(l=>l.gtype==='point'&&l.id!==HY.outLid);
+ return`<p class="cltx">Defina o <b>exutório</b> (ponto de saída da bacia): clique no mapa sobre o canal. O ponto é levado à célula de maior acumulação dentro do raio de ajuste, para cair exatamente na drenagem.</p>
+ <div class="row"><label>Raio de ajuste</label><input type="number" data-h="snap" min="0" max="50" value="${HY.snap}" style="width:60px"> células</div>
+ <div class="row"><label style="min-width:0"><input type="checkbox" data-h="sub" ${HY.sub?'checked':''}> Gerar também as sub-bacias dos trechos de ordem ≥</label><input type="number" data-h="subOrd" min="1" max="9" value="${HY.subOrd}" style="width:50px"></div>
+ <div class="clact" style="flex-wrap:wrap"><button class="pri" data-h="pick">Clicar no exutório</button>${pts.length?`<select data-h="ptl">${pts.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select><button data-h="fromPts">Usar pontos da camada</button>`:''}</div>
+ ${HY.basins.length?`<table class="clt"><thead><tr><th>Bacia</th><th>Área (km²)</th><th></th></tr></thead><tbody>${HY.basins.map((b,i)=>`<tr class="${i===HY.cur?'hi':''}"><td>${esc(b.name)}${b.edge?' ⚠':''}</td><td style="text-align:right">${fmt(b.areaKm2,2)}</td><td><button class="sm" data-h="rep" data-i="${i}">Morfometria</button></td></tr>`).join('')}</tbody></table>${HY.basins.some(b=>b.edge)?'<p class="cltx" style="color:#9a6700">⚠ toca a borda do MDE ou uma área sem dado: a bacia pode estar incompleta. Amplie o recorte.</p>':''}`:''}`}
+function pickPoint(msg){return new Promise(res=>{setTab('map');const prev=cv.style.cursor;cv.style.cursor='crosshair';toast(msg,10000);let d=null;
+ const down=e=>{d=[e.clientX,e.clientY];e.stopImmediatePropagation()},up=e=>{if(!d)return;e.stopImmediatePropagation();const moved=Math.hypot(e.clientX-d[0],e.clientY-d[1])>4;d=null;if(moved)return;const r=cv.getBoundingClientRect();done(s2w(e.clientX-r.left,e.clientY-r.top))},blk=e=>e.stopImmediatePropagation(),key=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();done(null)}};
+ const done=p=>{cv.removeEventListener('pointerdown',down,true);cv.removeEventListener('pointerup',up,true);cv.removeEventListener('click',blk,true);document.removeEventListener('keydown',key,true);cv.style.cursor=prev;res(p)};
+ cv.addEventListener('pointerdown',down,true);cv.addEventListener('pointerup',up,true);cv.addEventListener('click',blk,true);document.addEventListener('keydown',key,true)})}
+function hydSnap(X,Y){const G=HY.G,c=Math.floor((X-G.x0)/G.rx),r=Math.floor((G.y0-Y)/G.ry);if(c<0||r<0||c>=G.W||r>=G.H)return -1;const R=Math.max(0,HY.snap|0);let best=-1,ba=-1;
+ for(let y=Math.max(0,r-R);y<=Math.min(G.H-1,r+R);y++)for(let x=Math.max(0,c-R);x<=Math.min(G.W-1,c+R);x++){if((x-c)**2+(y-r)**2>R*R)continue;const i=y*G.W+x,a=HY.flow.acc[i];if(a>ba){ba=a;best=i}}return ba>0?best:-1}
+async function hydPickRun(){const p=await pickPoint('Clique sobre o canal, no ponto de saída da bacia. Esc cancela.');if(!p)return;const o=hydSnap(p[0],p[1]);if(o<0)return toast('O ponto fica fora do MDE.',4000);await hydDelineate([o])}
+async function hydFromPoints(){const L=layerById($('#hydPanel [data-h=ptl]').value);if(!L)return;const outs=L.feats.map(f=>hydSnap(f.g[0][0][0],f.g[0][0][1])).filter(o=>o>=0);if(!outs.length)return toast('Nenhum ponto da camada cai sobre o MDE.',4000);await hydDelineate(outs,L.feats.map(f=>f.p))}
+async function hydDelineate(outs,props){const G=HY.G,f=HY.flow;
+ for(let k=0;k<outs.length;k++){const o=outs[k];const b=await hydRun('hydBasin',[f.dir,G.W,G.H,o],'Delimitando a bacia…').catch(e=>{toast(e.message);return null});if(!b)return;
+  const codes=new Int32Array(b.mask.length);for(let i=0;i<codes.length;i++)codes[i]=b.mask[i];const pg=await hydRun('clsPolygonize',[codes,G.W,G.H,G.x0,G.y0,G.rx,G.ry],'Convertendo a bacia em polígono…');
+  let edge=false;for(let i=0;i<b.mask.length&&!edge;i++){if(!b.mask[i])continue;const x=i%G.W,y=(i-x)/G.W;if(x===0||y===0||x===G.W-1||y===G.H-1){edge=true;break}for(let q=0;q<8;q++){const n=hydRcv(i,q,G.W,G.H);if(n>=0&&HY.Z[n]!==HY.Z[n]){edge=true;break}}}
+  const nm=props&&props[k]&&(props[k].NOME||props[k].nome||props[k].Nome)?String(props[k].NOME||props[k].nome||props[k].Nome):'Bacia '+(HY.basins.length+1);
+  const B={name:nm,out:o,mask:b.mask,n:b.n,areaKm2:hyKm2(b.n),rings:pg.comps.flatMap(c=>c.rings.map(r=>{const a=[];for(let i=0;i<r.length;i+=2)a.push([r[i],r[i+1]]);return a})),edge};
+  B.m=await hydMorph(B);HY.basins.push(B);HY.cur=HY.basins.length-1;
+  if(HY.sub&&HY.st)await hydSubRun(B)}
+ await hydBasinLayers();HY.step=5;hydRender();zoomBB(featsBB([{g:HY.basins[HY.cur].rings}]))}
+async function hydSubRun(B){const G=HY.G,f=HY.flow,k=Math.max(1,HY.subOrd|0);const s=await hydRun('hydStreams',[f.dir,f.acc,f.topo,G.W,G.H,HY.st.thr,k],'Delimitando sub-bacias…');const lab=await hydRun('hydSubbasins',[f.dir,f.topo,s.segOf,B.mask,G.W,G.H],'Delimitando sub-bacias…');
+ const codes=new Int32Array(lab.length);for(let i=0;i<lab.length;i++)codes[i]=lab[i]+1;const pg=await hydRun('clsPolygonize',[codes,G.W,G.H,G.x0,G.y0,G.rx,G.ry],'Convertendo sub-bacias em polígonos…');
+ const by=new Map();for(const c of pg.comps){const e=by.get(c.code)||{n:0,rings:[]};e.n+=c.n;for(const r of c.rings){const a=[];for(let i=0;i<r.length;i+=2)a.push([r[i],r[i+1]]);e.rings.push(a)}by.set(c.code,e)}
+ B.subs=[...by].map(([code,e])=>({id:code,ord:s.segs[code-1]?s.segs[code-1].ord:0,km2:hyKm2(e.n),rings:e.rings}))}
+async function hydBasinLayers(){const bf=HY.basins.map((b,i)=>({g:b.rings,p:Object.assign({NOME:b.name},b.m?b.m.attrs:{})}));const flds=[{name:'NOME',t:'C'},...Object.keys(bf[0].p).filter(k=>k!=='NOME').map(k=>({name:k,t:'N'}))];
+ const BL=await hydVecLayer('basinLid','Bacias hidrográficas','polygon',bf,flds);Object.assign(BL.style,{mode:'single',fill:'#9ecae1',pattern:'none',outline:true,stroke:'#08306b',sw:0.5,legendName:'Bacia hidrográfica',op:1});
+ const G=HY.G,of=HY.basins.map(b=>({g:[[[G.x0+(b.out%G.W+0.5)*G.rx,G.y0-(Math.floor(b.out/G.W)+0.5)*G.ry]]],p:{NOME:b.name,AREA_KM2:Math.round(b.areaKm2*1e4)/1e4}}));
+ const OL=await hydVecLayer('outLid','Exutórios','point',of,[{name:'NOME',t:'C'},{name:'AREA_KM2',t:'N'}]);Object.assign(OL.style,{mode:'single',fill:'#d6336c',psize:2.6,pshape:'circle',legendName:'Exutório'});
+ const subs=HY.basins.flatMap(b=>(b.subs||[]).map(s=>({g:s.rings,p:{BACIA:b.name,SUB_ID:s.id,ORDEM:s.ord,AREA_KM2:Math.round(s.km2*1e4)/1e4}})));
+ if(subs.length){const SL=await hydVecLayer('subLid','Sub-bacias','polygon',subs,[{name:'BACIA',t:'C'},{name:'SUB_ID',t:'N'},{name:'ORDEM',t:'N'},{name:'AREA_KM2',t:'N'}]);Object.assign(SL.style,{mode:'single',fill:'#ffffff',pattern:'none',outline:true,stroke:'#6f42c1',sw:0.25,legendName:'Sub-bacias'});
+  const i=S.layers.indexOf(SL);S.layers.splice(i,1);S.layers.splice(S.layers.indexOf(BL)+1,0,SL)}
+ // ordem de desenho: exutórios, rede, bacias
+ const NL=layerById(HY.netLid);for(const L of[BL,NL,OL].filter(Boolean)){const i=S.layers.indexOf(L);S.layers.splice(i,1);S.layers.unshift(L)}
+ S.styleVer++;styleChanged();renderLayers();renderStyle();invalidateLayout()}
+/* ---------- morfometria ---------- */
+async function hydMorph(B){const G=HY.G,f=HY.flow,Z=HY.Z,W=G.W,dx=G.rx,dy=G.ry,mask=B.mask,A=B.n*dx*dy,Akm=A/1e6;
+ // perímetro sem o efeito “escada” dos pixels: polígono simplificado com tolerância de 1 pixel
+ let P=0;for(const r of B.rings){const s=dpRing(r,Math.max(dx,dy));for(let i=1;i<s.length;i++)P+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1])}const Pkm=P/1000;
+ const ox=f.dir&&(B.out%W),oy=Math.floor(B.out/W),X0=G.x0+(ox+0.5)*dx,Y0=G.y0-(oy+0.5)*dy;
+ let zmin=Infinity,zmax=-Infinity,zs=0,nz=0,Lb=0,slS=0,slN=0;const zArr=[];const sc=[0,0,0,0,0,0],dd=Math.hypot(dx,dy);
+ for(let i=0;i<mask.length;i++){if(!mask[i])continue;const z=Z[i];if(z!==z)continue;zArr.push(z);if(z<zmin)zmin=z;if(z>zmax)zmax=z;zs+=z;nz++;const x=i%W,y=(i-x)/W,d=Math.hypot((x-ox)*dx,(y-oy)*dy);if(d>Lb)Lb=d;
+  if(x>0&&y>0&&x<W-1&&y<G.H-1){const a=Z[i-W-1],b=Z[i-W],c=Z[i-W+1],d4=Z[i-1],f6=Z[i+1],g=Z[i+W-1],h=Z[i+W],k=Z[i+W+1];if(a===a&&b===b&&c===c&&d4===d4&&f6===f6&&g===g&&h===h&&k===k){const zx=((c+2*f6+k)-(a+2*d4+g))/(8*dx),zy=((g+2*h+k)-(a+2*b+c))/(8*dy),s=Math.sqrt(zx*zx+zy*zy)*100;slS+=s;slN++;sc[s<3?0:s<8?1:s<20?2:s<45?3:s<75?4:5]++}}}
+ Lb+=Math.max(dx,dy)/2;const Lbkm=Lb/1000,zmed=zs/nz,dH=zmax-zmin;
+ // rede dentro da bacia
+ const st=HY.st;let Lt=0,N1=0,Nord=[],omax=0;
+ if(st){for(const s of st.segs){const c0=s.cells[0];if(!mask[c0])continue;let len=0;for(let k=1;k<s.cells.length;k++){const a=s.cells[k-1],b=s.cells[k];if(!mask[b])break;len+=Math.hypot((b%W-a%W)*dx,(Math.floor(b/W)-Math.floor(a/W))*dy)}Lt+=len;if(s.ord>omax)omax=s.ord}
+  for(let i=0;i<mask.length;i++)if(mask[i]&&st.start[i]){const o=st.ord[i];Nord[o]=(Nord[o]||0)+1}N1=Nord[1]||0}
+ const Ltkm=Lt/1000,Dd=Ltkm/Akm,Dh=N1/Akm;const rb=[];for(let u=1;u<omax;u++)if(Nord[u]&&Nord[u+1])rb.push(Nord[u]/Nord[u+1]);const Rb=rb.length?rb.reduce((a,b)=>a+b,0)/rb.length:null;
+ // rio principal (pela rede) e maior caminho até o divisor
+ const onlyS=st?st.ord:null,lpS=await hydRun('hydLongest',[f.dir,f.topo,mask,W,G.H,dx,dy,B.out,onlyS&&onlyS[B.out]?onlyS:null],'Medindo o rio principal…'),lpA=await hydRun('hydLongest',[f.dir,f.topo,mask,W,G.H,dx,dy,B.out,null],'Medindo o maior caminho de fluxo…');
+ const path=lpS.path,L=lpS.len,Lkm=L/1000,h0=path[0],Lv=Math.hypot((h0%W-ox)*dx,(Math.floor(h0/W)-oy)*dy);
+ const prof=[];let acc=0;for(let k=0;k<path.length;k++){if(k){const a=path[k-1],b=path[k];acc+=Math.hypot((b%W-a%W)*dx,(Math.floor(b/W)-Math.floor(a/W))*dy)}prof.push([acc,Z[path[k]]])}
+ const zS=prof.length?prof[0][1]:zmax,zO=prof.length?prof[prof.length-1][1]:zmin,dHc=zS-zO,S1=L?dHc/L:0;let Ap=0;for(let k=1;k<prof.length;k++){const d=prof[k][0]-prof[k-1][0];Ap+=d*((prof[k][1]-zO)+(prof[k-1][1]-zO))/2}const S2=L?2*Ap/(L*L):0;
+ const tc=Lkm>0&&dHc>0?57*Math.pow(Lkm**3/dHc,0.385):null;
+ // curva hipsométrica
+ zArr.sort((a,b)=>a-b);const hyps=[];for(let q=0;q<=20;q++){const z=zmin+dH*q/20;let lo=0,hi=zArr.length;while(lo<hi){const m2=(lo+hi)>>1;if(zArr[m2]<z)lo=m2+1;else hi=m2}hyps.push([z,(zArr.length-lo)/zArr.length*100])}const HI=dH?(zmed-zmin)/dH:0;
+ const Kc=0.28*Pkm/Math.sqrt(Akm),Kf=Akm/(Lbkm*Lbkm),IC=12.57*Akm/(Pkm*Pkm),Is=Lv?L/Lv:null,Rr=Lbkm?dH/(Lbkm*1000):0,Ir=dH/1000*Dd,Cm=Dd?1000/Dd:null;
+ const r4=v=>v==null||!isFinite(v)?null:Math.round(v*1e4)/1e4;
+ const m={A:Akm,P:Pkm,Lb:Lbkm,Kc,Kf,IC,ord:omax,Lt:Ltkm,L:Lkm,Lp:lpA.len/1000,Dd,Dh,N1,Nord,Rb,Is,Cm,zmin,zmax,zmed,dH,slope:slN?slS/slN:0,sc:sc.map(v=>v/(slN||1)*100),S1,S2,dHc,Rr,Ir,HI,tc,prof,hyps,thrKm2:st?st.thr*hyCell()/1e6:null,edge:B.edge,res:dx};
+ m.attrs={AREA_KM2:r4(Akm),PERIM_KM:r4(Pkm),COMP_AX_KM:r4(Lbkm),KC:r4(Kc),KF:r4(Kf),IC:r4(IC),ORDEM:omax,L_RIO_KM:r4(Lkm),L_DREN_KM:r4(Ltkm),DD_KMKM2:r4(Dd),DH_KM2:r4(Dh),H_MIN:r4(zmin),H_MAX:r4(zmax),H_MED:r4(zmed),AMPLIT_M:r4(dH),DECL_MED:r4(m.slope),DECL_RIO:r4(S1*100),TC_MIN:r4(tc),HI:r4(HI)};return m}
+const HYD_ROWS=[['Geometria'],['Área de drenagem (A)','A','km²',2,'contagem das células da bacia'],['Perímetro (P)','P','km',2,'contorno do polígono, sem o efeito escada dos pixels'],['Comprimento axial (Lb)','Lb','km',2,'distância em linha reta do exutório ao ponto mais distante da bacia'],
+ ['Coeficiente de compacidade (Kc)','Kc','',3,'Kc = 0,28 · P / √A',v=>v<=1.25?'1,00–1,25: alta propensão a enchentes':v<=1.5?'1,25–1,50: tendência mediana a enchentes':'> 1,50: não sujeita a grandes enchentes'],
+ ['Fator de forma (Kf)','Kf','',3,'Kf = A / Lb²',v=>v<0.5?'< 0,50: forma alongada, pouco sujeita a enchentes':v<=0.75?'0,50–0,75: tendência mediana a enchentes':'> 0,75: sujeita a enchentes'],
+ ['Índice de circularidade (IC)','IC','',3,'IC = 12,57 · A / P²',v=>v>=0.51?'≥ 0,51: forma mais circular, escoamento concentrado':'< 0,51: forma alongada, escoamento mais lento'],
+ ['Rede de drenagem'],['Ordem da bacia (Strahler)','ord','',0,'maior ordem dos canais'],['Comprimento total dos canais (Lt)','Lt','km',2,'soma dos trechos dentro da bacia'],['Comprimento do rio principal (L)','L','km',2,'maior percurso pela rede até o exutório'],['Maior caminho de fluxo até o divisor','Lp','km',2,'inclui o trecho de encosta acima da nascente'],
+ ['Densidade de drenagem (Dd)','Dd','km/km²',2,'Dd = Lt / A',v=>v<0.5?'< 0,5: drenagem pobre':v<1.5?'0,5–1,5: drenagem regular':v<2.5?'1,5–2,5: boa drenagem':v<3.5?'2,5–3,5: muito bem drenada':'≥ 3,5: excepcionalmente bem drenada'],
+ ['Densidade hidrográfica (Dh)','Dh','canais/km²',2,'Dh = nº de canais de 1ª ordem / A'],['Razão de bifurcação média (Rb)','Rb','',2,'média de Nu / Nu+1 (lei de Horton)',v=>v<3?'< 3: bacia pouco ramificada (ou relevo plano)':v<=5?'3–5: valor típico de bacias naturais':'> 5: forte controle estrutural'],['Índice de sinuosidade (Is)','Is','',2,'Is = L / distância reta entre nascente e foz do rio principal',v=>v<1.3?'canal pouco sinuoso':v<2?'canal sinuoso':'canal tortuoso'],['Coeficiente de manutenção (Cm)','Cm','m²/m',0,'Cm = 1 / Dd × 1000: área para manter 1 m de canal'],
+ ['Relevo'],['Altitude mínima','zmin','m',1,''],['Altitude máxima','zmax','m',1,''],['Altitude média','zmed','m',1,''],['Amplitude altimétrica (ΔH)','dH','m',1,'ΔH = altitude máx. − mín.'],['Declividade média da bacia','slope','%',2,'média da declividade (Horn) das células'],
+ ['Declividade do rio principal (S1)','S1','m/m',4,'S1 = desnível do rio / L'],['Declividade equivalente (S2)','S2','m/m',4,'S2: reta de mesma área sob o perfil longitudinal'],['Relação de relevo (Rr)','Rr','m/m',4,'Rr = ΔH / Lb (Schumm, 1956)'],['Índice de rugosidade (Ir)','Ir','',3,'Ir = ΔH (km) · Dd (Melton, 1957)'],
+ ['Integral hipsométrica (HI)','HI','',3,'HI = (H méd − H mín) / (H máx − H mín)',v=>v>0.6?'> 0,60: relevo jovem, em desequilíbrio':v>=0.35?'0,35–0,60: estágio maduro (equilíbrio)':'< 0,35: estágio senil (relevo aplainado)'],
+ ['Hidrologia'],['Tempo de concentração (Kirpich)','tc','min',1,'tc = 57 · (L³ / ΔHrio)^0,385, com L em km e ΔHrio em m',v=>'fórmula de bacias pequenas e íngremes: use com cautela acima de algumas dezenas de km²']];
+function hydChartSVG(kind,m,W=360,H=150){const l=44,b=30,t=10,r=10;let xs,ys,xl,yl;if(kind==='prof'){xs=m.prof.map(p=>p[0]/1000);ys=m.prof.map(p=>p[1]);xl='distância da nascente (km)';yl='altitude (m)'}else{xs=m.hyps.map(p=>p[1]);ys=m.hyps.map(p=>p[0]);xl='área acima da cota (%)';yl='altitude (m)'}
+ const x0=Math.min(...xs),x1=Math.max(...xs)||1,y0=Math.min(...ys),y1=Math.max(...ys),X=v=>l+(v-x0)/((x1-x0)||1)*(W-l-r),Y=v=>t+(1-(v-y0)/((y1-y0)||1))*(H-t-b);
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;display:block;background:#fff" font-family="Arial,sans-serif">`;
+ for(let i=0;i<=4;i++){const yv=y0+(y1-y0)*i/4,xv=x0+(x1-x0)*i/4;o+=`<line x1="${l}" x2="${W-r}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="#e5e8ec"/><text x="${l-4}" y="${Y(yv)+3}" font-size="9" text-anchor="end" fill="#57606a">${fmt(yv,0)}</text><text x="${X(xv)}" y="${H-b+12}" font-size="9" text-anchor="middle" fill="#57606a">${fmt(xv,kind==='prof'&&x1<10?1:0)}</text>`}
+ o+=`<path d="M${xs.map((v,i)=>X(v).toFixed(1)+','+Y(ys[i]).toFixed(1)).join('L')}" fill="none" stroke="${kind==='prof'?'#2171b5':'#8c510a'}" stroke-width="1.8"/>`;
+ if(kind==='prof'&&m.prof.length>1){const L=m.prof[m.prof.length-1][0]/1000,zO=m.prof[m.prof.length-1][1];o+=`<line x1="${X(0)}" y1="${Y(zO+m.S2*L*1000)}" x2="${X(L)}" y2="${Y(zO)}" stroke="#d6336c" stroke-dasharray="4 3" stroke-width="1"/><text x="${W-r}" y="${t+8}" font-size="9" text-anchor="end" fill="#d6336c">- - declividade equivalente S2</text>`}
+ return o+`<text x="${(l+W-r)/2}" y="${H-4}" font-size="9.5" text-anchor="middle" fill="#1f2328">${xl}</text><text x="10" y="${(t+H-b)/2}" font-size="9.5" text-anchor="middle" fill="#1f2328" transform="rotate(-90 10 ${(t+H-b)/2})">${yl}</text></svg>`}
+function hydS5(){const B=HY.basins[HY.cur];if(!B)return'<p>Delimite uma bacia na etapa 4.</p>';const m=B.m;
+ let h=`${HY.basins.length>1?`<div class="row"><label>Bacia</label><select data-h="cur" style="flex:1">${HY.basins.map((b,i)=>`<option value="${i}" ${i===HY.cur?'selected':''}>${esc(b.name)} (${fmt(b.areaKm2,2)} km²)</option>`).join('')}</select></div>`:''}
+ <div class="row"><label>Nome</label><input type="text" data-h="bname" value="${esc(B.name)}" style="flex:1"></div>${m.edge?'<p class="cltx" style="color:#9a6700">⚠ A bacia toca a borda do MDE ou uma área sem dado: os índices podem estar subestimados. Amplie o recorte.</p>':''}
+ <table class="clt hydt"><tbody>`;
+ for(const row of HYD_ROWS){if(row.length===1){h+=`<tr><th colspan="3" style="padding-top:8px">${row[0]}</th></tr>`;continue}const[lab,k,u,dec,f,cls]=row,v=m[k];h+=`<tr title="${esc(f||'')}"><td>${lab}</td><td style="text-align:right;white-space:nowrap"><b>${v==null||!isFinite(v)?'—':fmt(v,dec)}</b> ${u}</td><td class="muted" style="font-size:11px">${cls&&v!=null&&isFinite(v)?cls(v):esc(f||'')}</td></tr>`}
+ h+=`</tbody></table><h5>Perfil longitudinal do rio principal</h5>${hydChartSVG('prof',m)}<h5>Curva hipsométrica</h5>${hydChartSVG('hyps',m)}
+ <h5>Classes de relevo (EMBRAPA)</h5><table class="clt"><tbody>${['Plano (0–3%)','Suave ondulado (3–8%)','Ondulado (8–20%)','Forte ondulado (20–45%)','Montanhoso (45–75%)','Escarpado (> 75%)'].map((t,i)=>`<tr><td><span class="sw" style="background:${SLOPE_EMBRAPA[i][3]}"></span> ${t}</td><td style="text-align:right">${fmt(m.sc[i],1)}%</td><td style="text-align:right">${fmt(m.sc[i]/100*m.A,2)} km²</td></tr>`).join('')}</tbody></table>
+ <p class="cltx muted">MDE: ${esc(HY.demName)} (célula de ${fmt(m.res,1)} m)${m.thrKm2?` · limiar da rede: ${fmt(m.thrKm2,2)} km²`:''}. Classes de interpretação segundo Villela e Mattos (1975), Christofoletti (1980) e Strahler (1952). Os índices de drenagem dependem do limiar escolhido.</p>
+ <div class="clact" style="flex-wrap:wrap"><button data-h="x-csv">Relatório (CSV)</button><button data-h="x-lay">Adicionar ao layout</button><button data-h="x-slope">Mapa de declividade da bacia</button></div>`;return h}
+function hydCSV(){const B=HY.basins[HY.cur],m=B.m,q=s=>'"'+String(s).replace(/"/g,'""')+'"',n=(v,d)=>v==null||!isFinite(v)?'':String(Math.round(v*10**d)/10**d).replace('.',',');
+ let csv='﻿parametro;valor;unidade;formula_ou_criterio\r\n'+HYD_ROWS.filter(r=>r.length>1).map(([lab,k,u,dec,f])=>[q(lab),n(m[k],dec+2),q(u),q(f||'')].join(';')).join('\r\n');
+ csv+='\r\n\r\ndistancia_km;altitude_m\r\n'+m.prof.map(p=>n(p[0]/1000,4)+';'+n(p[1],2)).join('\r\n')+'\r\n\r\naltitude_m;area_acima_pct\r\n'+m.hyps.map(p=>n(p[0],2)+';'+n(p[1],2)).join('\r\n');
+ download('morfometria_'+safeName(B.name)+'.csv',new Blob([csv],{type:'text/csv'}))}
+async function hydToLayout(){const B=HY.basins[HY.cur],m=B.m;setTab('layout');const f=(v,d)=>v==null||!isFinite(v)?'—':fmt(v,d),[PW,PH]=pageSize();
+ const rows=[['Área',f(m.A,2)+' km²'],['Perímetro',f(m.P,2)+' km'],['Coef. de compacidade (Kc)',f(m.Kc,3)],['Fator de forma (Kf)',f(m.Kf,3)],['Índice de circularidade',f(m.IC,3)],['Ordem (Strahler)',String(m.ord)],['Densidade de drenagem',f(m.Dd,2)+' km/km²'],['Rio principal',f(m.L,2)+' km'],['Declividade do rio (S1)',f(m.S1*100,2)+' %'],['Altitude mín. – máx.',f(m.zmin,0)+' – '+f(m.zmax,0)+' m'],['Declividade média',f(m.slope,1)+' %'],['Tempo de concentração',f(m.tc,0)+' min (Kirpich)']];
+ S.lay.els.push(newEl('kv',PW*0.06,PH*0.55,72,50,{title:'MORFOMETRIA — '+B.name.toUpperCase(),kcol:0.58,text:rows.map(r=>r.join(' | ')).join('\n')}));
+ const cap={prof:'Perfil longitudinal do rio principal',hyps:'Curva hipsométrica'};let y=PH*0.55;
+ for(const k of['prof','hyps']){const url=await svgToPng(hydChartSVG(k,m,520,220),1040,440);if(url){S.lay.els.push(newEl('image',PW*0.06+74,y,70,30,{src:url,caption:cap[k]}));y+=36}}
+ S.selEl=S.lay.els.at(-1).id;invalidateLayout();renderLayout();renderProps();toast('Quadro de morfometria e gráficos adicionados ao layout: posicione-os na prancha.',5000)}
+function svgToPng(svg,w,h){return new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);res(c.toDataURL('image/png'))};img.onerror=()=>res(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+function hydSlopeMap(){const B=HY.basins[HY.cur],G=HY.G,Z=HY.Z,W=G.W;const sl=hornSlope(Z,W,G.H,G.rx,G.ry,'pct',1);for(let i=0;i<sl.length;i++)if(!B.mask[i])sl[i]=NaN;
+ const L=addRasterLayer('Declividade — '+B.name,{...G,bands:[sl]},['Declividade'],HY.srcCrs,{});Object.assign(L.style,{mode:'class',method:'slope',legendName:'Relevo (EMBRAPA)',srcRes:HY.demRes});rasClassify(L);styleChanged();renderLayers();renderStyle();toast('Mapa de declividade da bacia criado, nas classes de relevo da EMBRAPA, com área de cada classe.',5000)}
+/* eventos */
+async function hydClick(e){const b=e.target.closest('[data-h]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const c=b.dataset.h;
+ if(c==='close'){$('#hydPanel').style.display='none';return}if(c==='min'){HY.min=!HY.min;return hydRender()}if(c==='go'){HY.step=+b.dataset.s;return hydRender()}
+ if(c==='prep')return hydPrepare();if(c==='flow')return hydFlowRun();if(c==='x-dir'||c==='x-acc')return hydExportRaster(c.slice(2));if(c==='streams')return hydStreamsRun();
+ if(c==='pick')return hydPickRun();if(c==='fromPts')return hydFromPoints();if(c==='rep'){HY.cur=+b.dataset.i;HY.step=5;return hydRender()}
+ if(c==='x-csv')return hydCSV();if(c==='x-lay')return hydToLayout();if(c==='x-slope')return hydSlopeMap()}
+async function hydChange(e){const t=e.target,c=t.dataset.h;if(!c)return;
+ if(c==='dem'){t.checked?HY.sel.add(t.value):HY.sel.delete(t.value);HY.Z=null;return}if(c==='voids'){HY.voids=t.checked;return}if(c==='mkfill'){HY.mkfill=t.checked;return}
+ if(c==='thr'){HY.thr=Math.max(0.0001,+t.value||1);return hydRender()}if(c==='snap'){HY.snap=+t.value;return}if(c==='sub'){HY.sub=t.checked;return}if(c==='subOrd'){HY.subOrd=+t.value;return}
+ if(c==='cur'){HY.cur=+t.value;return hydRender()}if(c==='bname'){const B=HY.basins[HY.cur];B.name=t.value.trim()||B.name;await hydBasinLayers();return hydRender()}}
+
 $('#bExpGpkg').onclick=()=>exportGpkgDialog();
-$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:rasSlopeDialog,zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
+$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,hyd:hydOpen,mosaic:rasMosaicDialog,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:rasSlopeDialog,zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
 fillCrsSelect();resizeCanvas();renderLayers();renderStyle();renderBM();H.reset();offerRecovery();
 </script>
 </body>
