@@ -747,7 +747,7 @@ let installEvt=null;
 if(WEB){
  // manifesto e ícones só quando servido pela web (no arquivo local o navegador recusaria)
  const lk=(rel,href,extra)=>{const l=document.createElement('link');l.rel=rel;l.href=href;Object.assign(l,extra||{});document.head.append(l)};
- lk('manifest','manifest.webmanifest');lk('apple-touch-icon','icons/icon-192.png');
+ lk('manifest','manifest.webmanifest');lk('apple-touch-icon','icon-192.png');
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#bInstall').classList.add('on');$('#bInstall').title='Instalar o CartoLab como aplicativo neste computador'});
  window.addEventListener('appinstalled',()=>{installEvt=null;$('#bInstall').classList.remove('on');toast('CartoLab instalado. Abra pelo ícone na área de trabalho ou no menu iniciar.',6000)});
  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{

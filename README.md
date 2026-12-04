@@ -43,7 +43,7 @@ O botão **Ajuda** dentro do aplicativo traz o guia completo.
 ## Publicar no GitHub Pages
 
 1. Crie um repositório no GitHub (por exemplo, `cartolab`), público.
-2. Envie todos os arquivos desta pasta para a raiz do repositório: **Add file › Upload files**, arraste o conteúdo da pasta (incluindo a pasta `icons` e o arquivo `.nojekyll`) e clique em **Commit changes**.
+2. Envie os arquivos para a raiz do repositório: **Add file › Upload files**, clique em *choose your files*, selecione **todos** os arquivos (Ctrl+A) e clique em **Commit changes**. Não há pastas: são 9 arquivos soltos.
 3. Em **Settings › Pages**, na seção *Build and deployment*, escolha **Source: Deploy from a branch**, **Branch: main** e pasta **/ (root)**. Clique em **Save**.
 4. Em um ou dois minutos o site fica disponível em `https://SEU-USUARIO.github.io/cartolab/`. Atualize o link no início deste README.
 
@@ -60,8 +60,7 @@ O botão **Ajuda** dentro do aplicativo traz o guia completo.
 | `index.html` | O aplicativo completo (interface, leitura de arquivos, projeções, layout e exportação) |
 | `manifest.webmanifest` | Nome, ícones e associações de arquivo para a instalação |
 | `sw.js` | Cópia offline e atualizações |
-| `icons/` | Ícones do aplicativo |
-| `.nojekyll` | Faz o GitHub Pages publicar os arquivos como estão |
+| `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Ícones do aplicativo |
 
 ## Imagens de fundo
 
