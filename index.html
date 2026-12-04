@@ -53,6 +53,17 @@ header button:hover{background:#424a53}
 header button.on{background:#1f6feb;border-color:#1f6feb}
 header select{background:#32383f;color:#fff;border-color:#57606a}
 header label{font-size:12px;color:#c9d1d9}
+#clsPanel{position:absolute;top:44px;right:8px;width:420px;max-width:calc(100% - 16px);max-height:calc(100% - 56px);overflow:auto;background:#fff;border:1px solid #c4c9d0;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:5;display:none;font-size:12.5px}
+.clh{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e5e8ec;position:sticky;top:0;background:#fff;z-index:1}
+.clsteps{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid #e5e8ec;flex-wrap:wrap;background:#f6f8fa}
+.clsteps button{border:1px solid transparent;background:transparent;font-size:11.5px;padding:2px 6px;border-radius:12px;display:flex;gap:4px;align-items:center;color:#57606a}
+.clsteps button span{display:inline-flex;width:17px;height:17px;border-radius:9px;background:#d0d7de;color:#fff;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.clsteps button.done span{background:#1a7f37}.clsteps button.cur{border-color:#1f6feb;color:#1f2328;background:#fff}.clsteps button.cur span{background:#1f6feb}
+.clb{padding:8px 10px}.cltx{margin:4px 0 8px;line-height:1.4}.clok{color:#1a7f37;margin:6px 0}.clact{display:flex;gap:6px;align-items:center;margin:8px 0}
+.clbands{max-height:190px;overflow:auto;border:1px solid #e5e8ec;border-radius:4px;padding:4px 6px;margin-bottom:6px}.clbands label{display:block;padding:1px 0}
+.clt{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.clt th{text-align:left;color:#57606a;font-weight:600;border-bottom:1px solid #d0d7de;padding:2px 3px}.clt td{padding:2px 3px;border-bottom:1px solid #f0f2f4}.clt tr.hi{background:#fff8c5}.clt input[type=color]{width:26px;height:20px;padding:0;border:0;background:none}
+.clb h5{margin:12px 0 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:#57606a;border-top:1px solid #e5e8ec;padding-top:8px}.sw{display:inline-block;width:14px;height:10px;border:1px solid #888}
+
 @media (max-width:1500px){header{gap:3px}header .menu .mbtn{padding-left:6px;padding-right:6px}header label[for],header>label{display:none}#selCrs{max-width:210px}header .sep{margin:0 2px}}
 main{display:grid;grid-template-columns:290px 1fr 0;min-height:0}
 main.lay{grid-template-columns:290px 1fr 280px}
@@ -145,7 +156,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
   <button id="bOpenDir" title="Abre todos os dados de uma pasta">Abrir pasta…</button><hr>
   <button id="bOpenProj">Abrir projeto…</button>
   <button id="bSaveProj">Salvar projeto <kbd>Ctrl+S</kbd></button><hr>
-  <button id="bExpShp">Exportar camada em Shapefile (.zip)…</button>
+  <button id="bExpShp">Exportar camada em Shapefile (.zip)…</button><button id="bExpGpkg">Exportar camada em GeoPackage (.gpkg)…</button>
   <button id="bGeo">Exportar camada em GeoJSON</button>
   <button id="bExpCsv">Exportar tabela em CSV</button><hr>
   <button id="bLoadMun">Carregar malha municipal (quadros de localização)…</button>
@@ -165,6 +176,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
   <button data-geo="xtab">Tabulação cruzada de áreas…</button>
  </div></div>
  <div class="menu" id="mRaster"><button class="mbtn">Raster</button><div class="mdrop">
+  <button data-ras="cls"><b>Classificação não supervisionada…</b></button><hr>
   <button data-ras="compose">Composição colorida (RGB)…</button><button data-ras="index">Índices: NDVI, NDWI, SAVI, EVI…</button><button data-ras="slice">Fatiar em classes…</button><hr>
   <button data-ras="slope">Declividade e relevo sombreado…</button><button data-ras="zonal">Estatística zonal (por polígono)…</button><hr>
   <button data-ras="export">Exportar raster (GeoTIFF)…</button>
@@ -515,12 +527,14 @@ const dashAttr=(d,lw)=>{const a=dashArr(d,lw);return a.length?` stroke-dasharray
 /* ============ geometria ============ */
 function ringArea(r){let a=0;for(let i=0,n=r.length,j=n-1;i<n;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return a/2}
 function pip(x,y,r){let c=false;for(let i=0,n=r.length,j=n-1;i<n;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
-function depths(g){return g.map((r,i)=>{let d=0;const p=r[0];g.forEach((o,j)=>{if(i!==j&&pip(p[0],p[1],o))d++});return d})}
+/* ponto de teste dentro do anel, junto à primeira aresta: evita vértices compartilhados com outros anéis (furos que tocam a borda) */
+function ringProbe(r){let a=0;for(let i=0,n=r.length,j=n-1;i<n;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);for(let i=0;i+1<r.length;i++){const dx=r[i+1][0]-r[i][0],dy=r[i+1][1]-r[i][1],L=Math.hypot(dx,dy);if(!L)continue;const e=Math.min(L*1e-3,1e-2),s=a<0?1:-1;return[(r[i][0]+r[i+1][0])/2-dy/L*e*s,(r[i][1]+r[i+1][1])/2+dx/L*e*s]}return r[0]}
+function depths(g){return g.map((r,i)=>{let d=0;const p=ringProbe(r);g.forEach((o,j)=>{if(i!==j&&pip(p[0],p[1],o))d++});return d})}
 function featArea(f){const g=f.g;if(g.length===1)return Math.abs(ringArea(g[0]));const d=depths(g);return g.reduce((a,r,i)=>a+(d[i]%2?-1:1)*Math.abs(ringArea(r)),0)}
 function fArea(f,gt){if(f._a!=null)return f._a;let a=0;if(gt==='polygon')a=featArea(f);else if(gt==='line'){for(const r of f.g){const p=r[0],q=r[r.length-1];if(r.length>3&&Math.abs(p[0]-q[0])<1e-6&&Math.abs(p[1]-q[1])<1e-6)a+=Math.abs(ringArea(r))}}return f._a=a}
 function featKey(L,f){const s=L.style;if(s.mode==='single')return'*';if(s.mode==='cat')return String(f.p[s.field]??'');const raw=f.p[s.field];if(raw==null||raw===''||!isFinite(+raw))return'nd';const v=+raw;let i=s.classes.findIndex(c=>v>=c.min-1e-12&&v<=c.max+1e-12);if(i<0&&s.classes.length)i=v<s.classes[0].min?0:s.classes.length-1;return i}
 function layerAreas(L){if(L.gtype==='point')return null;if(L.gtype==='raster')return rasAreas(L);const key=S.dataVer+':'+S.styleVer;if(L._ar&&L._ar.k===key)return L._ar.m;const m=new Map();for(const f of L.feats){const a=fArea(f,L.gtype);if(!a)continue;const kk=featKey(L,f);m.set(kk,(m.get(kk)||0)+a)}L._ar={k:key,m};return m}
-function groupRings(g){if(g.length===1)return[[g[0]]];const d=depths(g),polys=[];g.forEach((r,i)=>{if(d[i]%2===0)polys.push({o:r,h:[]})});g.forEach((r,i)=>{if(d[i]%2===1){const p=polys.find(P=>pip(r[0][0],r[0][1],P.o));if(p)p.h.push(r)}});return polys.map(p=>[p.o,...p.h])}
+function groupRings(g){if(g.length===1)return[[g[0]]];const d=depths(g),polys=[];g.forEach((r,i)=>{if(d[i]%2===0)polys.push({o:r,h:[]})});g.forEach((r,i)=>{if(d[i]%2===1){const q=ringProbe(r),p=polys.find(P=>pip(q[0],q[1],P.o));if(p)p.h.push(r)}});return polys.map(p=>[p.o,...p.h])}
 function labelPoint(f,gt){if(gt==='point')return f.g[0][0];if(gt==='line'){const r=f.g[0];return r[Math.floor(r.length/2)]}
  let best=f.g[0],ba=0;for(const r of f.g){const a=Math.abs(ringArea(r));if(a>ba){ba=a;best=r}}const bb=bboxOf([best]);let y=(bb[1]+bb[3])/2;const xs=[];for(const r of f.g)for(let i=0,n=r.length,j=n-1;i<n;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y))xs.push(xi+(y-yi)*(xj-xi)/(yj-yi))}xs.sort((a,b)=>a-b);let bx=(bb[0]+bb[2])/2,bw=-1;for(let i=0;i+1<xs.length;i+=2){if(xs[i+1]-xs[i]>bw){bw=xs[i+1]-xs[i];bx=(xs[i]+xs[i+1])/2}}return[bx,y]}
 function dataExtent(onlyVisible=true){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const L of S.layers){if(onlyVisible&&!L.visible)continue;if(L.gtype==='raster'){const q=rasExtent(L.ras);a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[2]);d=Math.max(d,q[3]);continue}for(const f of L.feats){const q=f.bb;if(q[0]<a)a=q[0];if(q[1]<b)b=q[1];if(q[2]>c)c=q[2];if(q[3]>d)d=q[3]}}return isFinite(a)?[a,b,c,d]:null}
@@ -970,6 +984,7 @@ $('#bHelp').onclick=()=>modal('Como usar o CartoLab',`<ol>
 <li>No painel <b>Estilo</b>, use <b>Categorizado</b> para classes ou <b>Graduado</b> para valores. Informe a <b>precisão da fonte</b> (ex.: 10 m) para o programa conferir a escala do mapa.</li>
 <li><b>Geoprocessamento</b>: buffer (APP, faixas de proteção), recortar, apagar, interseção com atributos, dissolver, mesclar, centroides e tabulação cruzada de áreas (uso da terra por talhão, bacia ou propriedade). As operações rodam em segundo plano e criam uma nova camada (Ctrl+Z desfaz).</li>
 <li><b>Imagens (raster)</b>: abra GeoTIFF de satélite ou de MDE (sem compressão, LZW ou Deflate; bandas em arquivos separados ou empilhadas). A imagem é convertida para o SRC do projeto. No Estilo, escolha <b>Composição colorida</b>, <b>Banda única</b> com rampa de cores ou <b>Classes</b> (fatiamento com área por classe). O menu <b>Raster</b> traz composição a partir de arquivos separados, índices (NDVI, NDWI, NDMI, SAVI, EVI e fórmula livre, com fator de escala do Sentinel-2 e do Landsat), declividade com as classes de relevo da EMBRAPA, relevo sombreado, estatística zonal por polígono (média de NDVI por talhão, por exemplo) e exportação em GeoTIFF.</li>
+<li><b>Classificação não supervisionada</b> (Raster › Classificação…), na sequência do SPRING: escolha das bandas, segmentação por crescimento de regiões (similaridade e área mínima), classificação por Isoseg (limiar de aceitação) ou K-Médias, identificação das classes espectrais com realce e assinaturas, mapa temático com eliminação de manchas pequenas e edição no mapa, e exportação em GeoTIFF com cores, Shapefile ou GeoPackage.</li>
 <li><b>Desenhar</b> (painel Camadas › + Nova, depois Desenhar): crie pontos, linhas e polígonos sobre a imagem; o cursor encaixa em vértices e arestas das outras camadas.</li>
 <li><b>Projeção</b>: além de UTM, o projeto pode usar Albers (IBGE) ou Policônica (EPSG 5880), indicadas para o Brasil inteiro e estados extensos.</li>
 <li><b>Ferramentas</b>: Identificar (atributos, área e coordenadas com cópia), Medir distância e área (no plano UTM e no elipsoide), Selecionar por expressão (Ctrl+F) e Calculadora de campo. Ctrl+clique soma feições à seleção.</li>
@@ -1037,7 +1052,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='1.4.0';
+const APP_VERSION='1.5.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -1743,16 +1758,16 @@ async function tiffRead(buf,progress){const{T,le}=tiffIFD(buf);const W=T[256][0]
  if(mt&&mt.length>=8&&(mt[1]||mt[4]))gt=[mt[3],mt[0],mt[1],mt[7],mt[4],mt[5]];else if(sc&&tp){const[I,J,,X,Y]=tp;gt=[X-I*sc[0],sc[0],0,Y+J*sc[1],0,-sc[1]]}else if(mt&&mt.length>=8)gt=[mt[3],mt[0],mt[1],mt[7],mt[4],mt[5]];
  if(gt&&pixIsPoint){gt[0]-=(gt[1]+gt[2])/2;gt[3]-=(gt[4]+gt[5])/2}
  if(gt&&dec>1){gt=[gt[0],gt[1]*dec,gt[2]*dec,gt[3],gt[4]*dec,gt[5]*dec]}
- const cmap=photo===3&&T[320]?T[320]:null;
- return{W:OW,H:OH,bands,gt,epsg:epsg&&epsg!==32767?epsg:null,geoEpsg:geoCode&&geoCode!==32767?geoCode:null,model,citation,dec,origW:W,origH:H,bps,fmt:fmtS,cmap,photo,nodata:nd,comp:CN[comp]}}
+ const cmap=photo===3&&T[320]?T[320]:null;const desc=[];if(T[42112]){for(const m of String(T[42112]).matchAll(/<Item[^>]*name="DESCRIPTION"[^>]*sample="(\d+)"[^>]*>([^<]*)<\/Item>/g))desc[+m[1]]=m[2].trim()}
+ return{desc,W:OW,H:OH,bands,gt,epsg:epsg&&epsg!==32767?epsg:null,geoEpsg:geoCode&&geoCode!==32767?geoCode:null,model,citation,dec,origW:W,origH:H,bps,fmt:fmtS,cmap,photo,nodata:nd,comp:CN[comp]}}
 /* escreve GeoTIFF: Float32 (um plano por banda) ou 8 bits (RGB intercalado ou banda única), sem compressão */
 function tiffWrite(bands,W,H,gt,epsg,opts={}){const u8=!!opts.u8,nb=bands.length,B=u8?1:4,n=W*H,chunky=u8&&nb>1,geo=epsg>=4000&&epsg<5000;
  const nStrips=chunky?1:nb,stripLen=chunky?n*nb:n*B;const tags=[];const T=(tag,typ,vals)=>tags.push({tag,typ,vals});
- T(256,4,[W]);T(257,4,[H]);T(258,3,Array(nb).fill(B*8));T(259,3,[1]);T(262,3,[u8&&nb===3?2:1]);T(273,4,Array(nStrips).fill(0));T(277,3,[nb]);T(278,4,[H]);T(279,4,Array(nStrips).fill(stripLen));T(284,3,[chunky||nb===1?1:2]);
+ T(256,4,[W]);T(257,4,[H]);T(258,3,Array(nb).fill(B*8));T(259,3,[1]);T(262,3,[u8&&nb===3?2:opts.palette?3:1]);if(opts.palette){const cm=new Array(768).fill(0);opts.palette.forEach((c,i)=>{if(c&&i<256){cm[i]=c[0]*257;cm[i+256]=c[1]*257;cm[i+512]=c[2]*257}});T(320,3,cm)}T(273,4,Array(nStrips).fill(0));T(277,3,[nb]);T(278,4,[H]);T(279,4,Array(nStrips).fill(stripLen));T(284,3,[chunky||nb===1?1:2]);
  if(nb>1&&!(u8&&nb===3))T(338,3,Array(nb-1).fill(0));T(339,3,Array(nb).fill(u8?1:3));
  T(33550,12,[gt[1],-gt[5],0]);T(33922,12,[0,0,0,gt[0],gt[3],0]);
  const keys=[[1024,0,1,geo?2:1],[1025,0,1,1]];if(epsg)keys.push(geo?[2048,0,1,epsg]:[3072,0,1,epsg]);if(!geo)keys.push([3076,0,1,9001]);keys.sort((a,b)=>a[0]-b[0]);T(34735,3,[1,1,0,keys.length,...keys.flat()]);
- if(!u8)T(42113,2,'nan');
+ if(!u8)T(42113,2,'nan');else if(opts.nodata!=null)T(42113,2,String(opts.nodata));
  tags.sort((a,b)=>a.tag-b.tag);const SZ={2:1,3:2,4:4,12:8},blen=t=>t.typ===2?t.vals.length+1:t.vals.length*SZ[t.typ];
  let p=8+2+tags.length*12+4;for(const t of tags){const len=blen(t);t.off=len>4?p:null;if(len>4)p+=len+(len&1)}
  const dataOff=Math.ceil(p/8)*8;tags.find(t=>t.tag===273).vals=Array.from({length:nStrips},(_,i)=>dataOff+i*stripLen);
@@ -1795,7 +1810,7 @@ function rasDefaultStyle(L,info){const R=L.ras,nb=R.bands.length,s=Object.assign
 /* ---------- classes (fatiamento) ---------- */
 function rasClassify(L,s){s=s||L.style;const st=rasStats(L,s.band),ramp=CRAMPS[s.cramp]||RAMPS.Verdes;let cl=[];
  const col=(i,n)=>rampAt(ramp,n===1?0.5:i/(n-1)),dd=decimalsFor(st.min,st.max);
- if(s.method==='unique'){const u=st.uniq||[];cl=u.slice(0,60).map((v,i)=>({v,min:v,max:v,label:String(v),color:u.length>12?catColor(i):col(i,u.length)}))}
+ if(s.method==='unique'){const u=st.uniq||[];cl=u.slice(0,60).map((v,i)=>({v,min:v,max:v,label:String(v),color:u.length>12?DISTINCT[i%DISTINCT.length]:col(i,u.length)}))}
  else if(s.method==='slope'){cl=SLOPE_EMBRAPA.map(([a,b,l,c])=>({min:a,max:b,label:l,color:c}))}
  else if(s.method==='ndvi'){cl=NDVI_CL.map(([a,b,l,c])=>({min:a,max:b,label:l,color:c}))}
  else{const n=Math.max(2,Math.min(12,s.n|0||5));let br=[];if(s.method==='quantile'){const h=st.hist,NB=h.length,w=(st.max-st.min)||1;let c=0,k=1;br.push(st.min);for(let i=0;i<NB&&k<n;i++){c+=h[i];while(k<n&&c>=st.n*k/n){br.push(st.min+(i+1)/NB*w);k++}}br.push(st.max)}else{for(let i=0;i<=n;i++)br.push(st.min+(st.max-st.min)*i/n)}
@@ -1870,7 +1885,7 @@ async function openRaster(g){const f=g.tif||g.tiff,name=g.base;geoBusy(`Lendo �
  if(r.dec>1)toast(`A imagem tem ${fmt(r.origW)} × ${fmt(r.origH)} pixels: foi lida reduzida 1:${r.dec} (pixel de ${fmt(Math.abs(gt[1]),2)}) para caber na memória. Recorte a área de estudo para usar a resolução total.`,9000);
  if(!S.layers.length){let u=utmOf(crs);const mid=toGeo((corners[0][0]+corners[1][0])/2,(corners[0][1]+corners[1][1])/2,crs);S.crs=utm(u?u.zone:Math.floor((mid[0]+180)/6)+1,mid[1]<0);fillCrsSelect()}
  const resamp=r.cmap||r.bps===8?'nearest':'bilinear';geoBusy('Projetando para o SRC do projeto…',0);let w;try{w=await rasWarp(r,gt,crs,resamp,p=>geoBusy('Projetando para o SRC do projeto…',Math.round(p*100)))}finally{geoBusy(false)}
- const nb=w.bands.length,names=Array.from({length:nb},(_,i)=>nb===1?name:'Banda '+(i+1));
+ const nb=w.bands.length,names=Array.from({length:nb},(_,i)=>r.desc&&r.desc[i]?r.desc[i]:nb===1?name:'Banda '+(i+1));
  const L=addRasterLayer(name,w,names,crs,{cmap:r.cmap,bps:r.bps,zeroNA:r.nodata==null&&r.fmt!==3&&!r.cmap&&(()=>{const a=r.bands[0],W=r.W,H=r.H;return[0,W-1,(H-1)*W,H*W-1].some(i=>a[i]===0)})()});
  toast(`Raster “${name}” carregado: ${fmt(r.W)} × ${fmt(r.H)} pixels, ${nb} banda(s), ${r.comp}. SRC de origem: ${crsName(crs)}${w.warped?` · reprojetado para ${crsName(S.crs)} (pixel ${pixLabel(w)}, ${resamp==='nearest'?'vizinho mais próximo':'bilinear'})`:''}.`,7000);return L}
 function addRasterLayer(name,w,names,srcCrs,info){const L={id:nid('L'),name,gtype:'raster',feats:[],fields:[],visible:true,srcCrs:typeof srcCrs==='string'?srcCrs:crsName(srcCrs),ras:{W:w.W,H:w.H,x0:w.x0,y0:w.y0,rx:w.rx,ry:w.ry,bands:w.bands,names,ver:rasNew()}};L.style=rasDefaultStyle(L,info);
@@ -2018,7 +2033,355 @@ async function rasExportDialog(L){L=L&&L.gtype==='raster'?L:(activeLayer()&&acti
  const ab=tiffWrite(bands,R.W,R.H,gt,ep,{u8}),base=v.L.name.replace(/[^\w\-À-ÿ ]+/g,'_').trim()||'raster';
  if(ep)download(base+'.tif',new Blob([ab],{type:'image/tiff'}));else download(base+'.zip',zipStore([{name:base+'.tif',data:new Uint8Array(ab)},{name:base+'.prj',data:new TextEncoder().encode(prjWkt(S.crs))}]));toast('GeoTIFF exportado.')}
 
-$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:rasSlopeDialog,zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
+/* ============ classificação de imagens: algoritmos (v1.5) ============
+   Funções puras: rodam num Web Worker. F = atributos por pixel (Uint8, d valores 0–255 por pixel); M = máscara (1 = pixel válido). */
+function clsNormInv(p){const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771682,-13.28068155288572],c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416],pl=0.02425;let q,r;
+ if(p<pl){q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ if(p>1-pl){q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+ q=p-0.5;r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+/* qui-quadrado inverso (Wilson–Hilferty): distância de Mahalanobis² limite para o limiar de aceitação */
+function clsChi2Inv(p,k){const z=clsNormInv(p),t=2/(9*k);return k*Math.pow(1-t+z*Math.sqrt(t),3)}
+/* segmentação por crescimento de regiões (como no SPRING): similaridade = distância euclidiana máxima entre médias; área mínima em pixels */
+function clsSegment(F,M,W,H,d,T,minA,prog){const N=W*H,lab=new Int32Array(N).fill(-1),T2=T*T,q=new Int32Array(N),m=new Float64Array(d);let nr=0,last=0;
+ // 1) crescimento a partir de sementes, em ordem de varredura
+ for(let s=0;s<N;s++){if(lab[s]!==-1||!M[s])continue;let qh=0,qt=0,cnt=1;q[qt++]=s;lab[s]=nr;for(let k=0;k<d;k++)m[k]=F[s*d+k];
+  while(qh<qt){const p=q[qh++],x=p%W;
+   for(let t=0;t<4;t++){const n=t===0?(x>0?p-1:-1):t===1?(x<W-1?p+1:-1):t===2?(p>=W?p-W:-1):(p+W<N?p+W:-1);if(n<0||lab[n]!==-1||!M[n])continue;let dd=0;for(let k=0;k<d;k++){const v=F[n*d+k]-m[k];dd+=v*v}if(dd<=T2){lab[n]=nr;q[qt++]=n;cnt++;for(let k=0;k<d;k++)m[k]+=(F[n*d+k]-m[k])/cnt}}}
+  nr++;if(prog&&s-last>200000){last=s;prog(Math.round(s/N*40))}}
+ // estatísticas das regiões
+ const par=new Int32Array(nr),cnt=new Float64Array(nr),sum=new Float64Array(nr*d);for(let r=0;r<nr;r++)par[r]=r;
+ for(let i=0;i<N;i++){const r=lab[i];if(r<0)continue;cnt[r]++;for(let k=0;k<d;k++)sum[r*d+k]+=F[i*d+k]}
+ const find=r=>{while(par[r]!==r){par[r]=par[par[r]];r=par[r]}return r};
+ const dist2=(a,b)=>{let s=0;for(let k=0;k<d;k++){const v=sum[a*d+k]/cnt[a]-sum[b*d+k]/cnt[b];s+=v*v}return s};
+ const merge=(a,b)=>{par[b]=a;cnt[a]+=cnt[b];for(let k=0;k<d;k++)sum[a*d+k]+=sum[b*d+k]};
+ // pares de regiões vizinhas: lidos dos pixels uma vez; depois só remapeados pelas fusões
+ const uniqPairs=(keys,n)=>{const ks=keys.subarray(0,n).sort();let m=0;for(let i=0;i<n;i++)if(i===0||ks[i]!==ks[i-1])ks[m++]=ks[i];const A=new Int32Array(m),B=new Int32Array(m);for(let i=0;i<m;i++){A[i]=Math.floor(ks[i]/nr);B[i]=ks[i]-A[i]*nr}return[A,B]};
+ let PA,PB;{const keys=new Float64Array(2*N);let n=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,a=lab[i];if(a<0)continue;if(x<W-1){const b=lab[i+1];if(b>=0&&a!==b)keys[n++]=a<b?a*nr+b:b*nr+a}if(y<H-1){const b=lab[i+W];if(b>=0&&a!==b)keys[n++]=a<b?a*nr+b:b*nr+a}}[PA,PB]=uniqPairs(keys,n)}
+ const adjacency=()=>{const keys=new Float64Array(PA.length);let n=0;for(let k=0;k<PA.length;k++){const a=find(PA[k]),b=find(PB[k]);if(a!==b)keys[n++]=a<b?a*nr+b:b*nr+a}[PA,PB]=uniqPairs(keys,n);
+  const deg=new Int32Array(nr+1);for(let k=0;k<PA.length;k++){deg[PA[k]]++;deg[PB[k]]++}const off=new Int32Array(nr+1);for(let r=0;r<nr;r++)off[r+1]=off[r]+deg[r];const fill=off.slice(0,nr),nb=new Int32Array(off[nr]);
+  for(let k=0;k<PA.length;k++){const a=PA[k],b=PB[k];nb[fill[a]++]=b;nb[fill[b]++]=a}return{off,nb}};
+ // 2) fusão de regiões vizinhas mutuamente mais semelhantes, enquanto a distância for menor que a similaridade
+ for(let pass=0;pass<40;pass++){const{off,nb}=adjacency(),best=new Int32Array(nr).fill(-1),bd=new Float64Array(nr).fill(Infinity);
+  for(let r=0;r<nr;r++){if(par[r]!==r)continue;for(let j=off[r];j<off[r+1];j++){const n=nb[j],dd=dist2(r,n);if(dd<bd[r]||(dd===bd[r]&&n<best[r])){bd[r]=dd;best[r]=n}}}
+  // pares candidatos em ordem crescente de distância; a distância é conferida com as médias já atualizadas
+  const cand=[];for(let r=0;r<nr;r++)if(best[r]>=0&&bd[r]<=T2)cand.push(r);cand.sort((x,y)=>bd[x]-bd[y]);let merged=0;
+  for(const r of cand){const a=find(r),b=find(best[r]);if(a===b||dist2(a,b)>T2)continue;if(cnt[a]>=cnt[b])merge(a,b);else merge(b,a);merged++}
+  if(prog)prog(40+Math.min(30,pass*3));if(!merged)break}
+ // 3) regiões menores que a área mínima vão para a vizinha mais semelhante
+ for(let pass=0;pass<30&&minA>1;pass++){const{off,nb}=adjacency();let changed=0;const order=[];for(let r=0;r<nr;r++)if(par[r]===r&&cnt[r]<minA)order.push(r);order.sort((a,b)=>cnt[a]-cnt[b]);
+  for(const r0 of order){const r=find(r0);if(cnt[r]>=minA)continue;let bb=-1,bv=Infinity;for(let j=off[r0];j<off[r0+1];j++){const n=find(nb[j]);if(n===r)continue;const dd=dist2(r,n);if(dd<bv){bv=dd;bb=n}}if(bb>=0){if(cnt[bb]>=cnt[r])merge(bb,r);else merge(r,bb);changed++}}
+  if(prog)prog(70+Math.min(25,pass*5));if(!changed)break}
+ // rótulos finais compactos
+ const id=new Int32Array(nr).fill(-1);let n=0;for(let i=0;i<N;i++){const r0=lab[i];if(r0<0)continue;const r=find(r0);if(id[r]<0)id[r]=n++;lab[i]=id[r]}
+ if(prog)prog(100);return{labels:lab,n}}
+/* estatísticas por região: área, média e matriz de covariância */
+function clsRegionStats(F,lab,n,d){const cnt=new Float64Array(n),s=new Float64Array(n*d),ss=new Float64Array(n*d*d);
+ for(let i=0;i<lab.length;i++){const r=lab[i];if(r<0)continue;cnt[r]++;for(let a=0;a<d;a++){const va=F[i*d+a];s[r*d+a]+=va;for(let b=a;b<d;b++)ss[(r*d+a)*d+b]+=va*F[i*d+b]}}
+ const mean=new Float64Array(n*d),cov=new Float64Array(n*d*d);for(let r=0;r<n;r++){const c=cnt[r]||1;for(let a=0;a<d;a++)mean[r*d+a]=s[r*d+a]/c;for(let a=0;a<d;a++)for(let b=a;b<d;b++){const v=ss[(r*d+a)*d+b]/c-mean[r*d+a]*mean[r*d+b];cov[(r*d+a)*d+b]=cov[(r*d+b)*d+a]=v}}
+ return{cnt,mean,cov}}
+function clsInv(A,d){const M=new Float64Array(d*2*d);for(let i=0;i<d;i++){for(let j=0;j<d;j++)M[i*2*d+j]=A[i*d+j];M[i*2*d+d+i]=1}
+ for(let c=0;c<d;c++){let p=c;for(let r=c+1;r<d;r++)if(Math.abs(M[r*2*d+c])>Math.abs(M[p*2*d+c]))p=r;if(Math.abs(M[p*2*d+c])<1e-12)return null;if(p!==c)for(let j=0;j<2*d;j++){const t=M[c*2*d+j];M[c*2*d+j]=M[p*2*d+j];M[p*2*d+j]=t}
+  const v=M[c*2*d+c];for(let j=0;j<2*d;j++)M[c*2*d+j]/=v;for(let r=0;r<d;r++){if(r===c)continue;const f=M[r*2*d+c];if(f)for(let j=0;j<2*d;j++)M[r*2*d+j]-=f*M[c*2*d+j]}}
+ const R=new Float64Array(d*d);for(let i=0;i<d;i++)for(let j=0;j<d;j++)R[i*d+j]=M[i*2*d+d+j];return R}
+/* Isoseg (Bins et al., 1993; SPRING): agrupa regiões pela distância de Mahalanobis com limiar de aceitação qui-quadrado */
+function clsIsoseg(st,n,d,acc,prog){const thr=clsChi2Inv(acc,d),{cnt,mean,cov}=st,order=Array.from({length:n},(_,i)=>i).sort((a,b)=>cnt[b]-cnt[a]);
+ const floor=4;const regInv=r=>{const A=new Float64Array(d*d);for(let i=0;i<d*d;i++)A[i]=cov[r*d*d+i];for(let i=0;i<d;i++)A[i*d+i]+=floor;return clsInv(A,d)};
+ const maha=(r,cm,ci)=>{let s=0;for(let a=0;a<d;a++){const da=mean[r*d+a]-cm[a];let t=0;for(let b=0;b<d;b++)t+=ci[a*d+b]*(mean[r*d+b]-cm[b]);s+=da*t}return s};
+ const asg=new Int32Array(n).fill(-1),C=[];
+ // 1) a maior região ainda livre vira protótipo; as regiões dentro do limiar entram na classe
+ for(let oi=0;oi<order.length;oi++){const r=order[oi];if(asg[r]>=0)continue;const ci=regInv(r);const cm=Float64Array.from({length:d},(_,a)=>mean[r*d+a]);const c=C.length;C.push({m:cm,inv:ci});asg[r]=c;
+  for(const s of order)if(asg[s]<0&&maha(s,cm,ci)<thr)asg[s]=c;if(prog&&oi%200===0)prog(Math.round(oi/n*60))}
+ // 2) recalcula as médias (ponderadas pela área) e reassocia até estabilizar
+ for(let it=0;it<20;it++){const acc2=C.map(()=>({w:0,s:new Float64Array(d)}));for(let r=0;r<n;r++){const a=acc2[asg[r]];a.w+=cnt[r];for(let k=0;k<d;k++)a.s[k]+=mean[r*d+k]*cnt[r]}
+  C.forEach((c,i)=>{if(acc2[i].w)for(let k=0;k<d;k++)c.m[k]=acc2[i].s[k]/acc2[i].w});let ch=0;
+  for(let r=0;r<n;r++){let bc=asg[r],bv=maha(r,C[bc].m,C[bc].inv);for(let c=0;c<C.length;c++){if(c===bc)continue;const v=maha(r,C[c].m,C[c].inv);if(v<thr&&v<bv){bv=v;bc=c}}if(bc!==asg[r]){asg[r]=bc;ch++}}
+  if(prog)prog(60+it*2);if(!ch)break}
+ return clsFinish(asg,n,d,cnt,mean)}
+/* K-Médias com inicialização k-means++ (semente fixa: resultado reprodutível) */
+function clsKmeans(X,w,m,d,k,maxIt,prog){let seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+ const C=new Float64Array(k*d),D=new Float64Array(m).fill(Infinity);let tot=0;for(let i=0;i<m;i++)tot+=w[i];let t=rnd()*tot,i0=0;for(;i0<m-1;i0++){t-=w[i0];if(t<=0)break}for(let a=0;a<d;a++)C[a]=X[i0*d+a];
+ for(let c=1;c<k;c++){let s=0;for(let i=0;i<m;i++){let dd=0;for(let a=0;a<d;a++){const v=X[i*d+a]-C[(c-1)*d+a];dd+=v*v}if(dd<D[i])D[i]=dd;s+=D[i]*w[i]}let u=rnd()*s,j=0;for(;j<m-1;j++){u-=D[j]*w[j];if(u<=0)break}for(let a=0;a<d;a++)C[c*d+a]=X[j*d+a]}
+ const asg=new Int32Array(m);for(let it=0;it<maxIt;it++){let ch=0;const S=new Float64Array(k*d),Wt=new Float64Array(k);
+  for(let i=0;i<m;i++){let bc=0,bv=Infinity;for(let c=0;c<k;c++){let dd=0;for(let a=0;a<d;a++){const v=X[i*d+a]-C[c*d+a];dd+=v*v}if(dd<bv){bv=dd;bc=c}}if(asg[i]!==bc||it===0){if(asg[i]!==bc)ch++;asg[i]=bc}Wt[bc]+=w[i];for(let a=0;a<d;a++)S[bc*d+a]+=X[i*d+a]*w[i]}
+  for(let c=0;c<k;c++)if(Wt[c])for(let a=0;a<d;a++)C[c*d+a]=S[c*d+a]/Wt[c];if(prog)prog(Math.round(it/maxIt*80));if(it>0&&ch<=m*0.0005)break}
+ return C}
+function clsNearest(X,M,m,d,C,k){const asg=new Int32Array(m);for(let i=0;i<m;i++){if(M&&!M[i]){asg[i]=-1;continue}let bc=0,bv=Infinity;for(let c=0;c<k;c++){let dd=0;for(let a=0;a<d;a++){const v=X[i*d+a]-C[c*d+a];dd+=v*v}if(dd<bv){bv=dd;bc=c}}asg[i]=bc}return asg}
+/* renumera as classes por área (1 = a maior) e calcula médias e áreas */
+function clsFinish(asg,n,d,cnt,mean){let K=0;for(let r=0;r<n;r++)if(asg[r]+1>K)K=asg[r]+1;const area=new Float64Array(K),sm=new Float64Array(K*d);
+ for(let r=0;r<n;r++){const c=asg[r];if(c<0)continue;area[c]+=cnt[r];for(let a=0;a<d;a++)sm[c*d+a]+=mean[r*d+a]*cnt[r]}
+ const ord=Array.from({length:K},(_,i)=>i).filter(i=>area[i]>0).sort((a,b)=>area[b]-area[a]),re=new Int32Array(K).fill(-1);ord.forEach((c,i)=>re[c]=i);
+ const out=new Int32Array(n);for(let r=0;r<n;r++)out[r]=asg[r]<0?-1:re[asg[r]];
+ return{asg:out,K:ord.length,area:ord.map(c=>area[c]),means:ord.map(c=>Array.from({length:d},(_,a)=>sm[c*d+a]/area[c]))}}
+/* eliminação de áreas pequenas (código 0 = sem dado): manchas com menos de minPx pixels assumem a classe vizinha de maior contato */
+function clsSieve(codes,W,H,minPx,prog){const N=W*H,comp=new Int32Array(N).fill(-1),q=new Int32Array(N);let changed=0;
+ for(let pass=0;pass<6;pass++){comp.fill(-1);let nc=0,ch=0;
+  for(let s=0;s<N;s++){if(comp[s]>=0||codes[s]<=0)continue;const v=codes[s];let qh=0,qt=0;q[qt++]=s;comp[s]=nc;
+   while(qh<qt){const p=q[qh++],x=p%W;if(x>0&&comp[p-1]<0&&codes[p-1]===v){comp[p-1]=nc;q[qt++]=p-1}if(x<W-1&&comp[p+1]<0&&codes[p+1]===v){comp[p+1]=nc;q[qt++]=p+1}if(p>=W&&comp[p-W]<0&&codes[p-W]===v){comp[p-W]=nc;q[qt++]=p-W}if(p+W<N&&comp[p+W]<0&&codes[p+W]===v){comp[p+W]=nc;q[qt++]=p+W}}
+   if(qt<minPx){const tally=new Map();for(let i=0;i<qt;i++){const p=q[i],x=p%W;for(const n of[x>0?p-1:-1,x<W-1?p+1:-1,p>=W?p-W:-1,p+W<N?p+W:-1]){if(n<0)continue;const c=codes[n];if(c>0&&c!==v)tally.set(c,(tally.get(c)||0)+1)}}
+    let bc=-1,bn=0;for(const[c,k]of tally)if(k>bn||(k===bn&&c<bc)){bn=k;bc=c}if(bc>=0){for(let i=0;i<qt;i++)codes[q[i]]=bc;ch++}}
+   nc++}
+  changed+=ch;if(prog)prog(Math.min(95,(pass+1)*20));if(!ch)break}
+ return{codes,changed}}
+/* raster de classes → polígonos (um por mancha contínua, com furos), arestas na grade dos pixels */
+function clsPolygonize(codes,W,H,x0,y0,rx,ry,prog){const N=W*H,comp=new Int32Array(N).fill(-1),q=new Int32Array(N),cc=[];let nc=0;
+ for(let s=0;s<N;s++){if(comp[s]>=0||codes[s]<=0)continue;const v=codes[s];let qh=0,qt=0;q[qt++]=s;comp[s]=nc;
+  while(qh<qt){const p=q[qh++],x=p%W;if(x>0&&comp[p-1]<0&&codes[p-1]===v){comp[p-1]=nc;q[qt++]=p-1}if(x<W-1&&comp[p+1]<0&&codes[p+1]===v){comp[p+1]=nc;q[qt++]=p+1}if(p>=W&&comp[p-W]<0&&codes[p-W]===v){comp[p-W]=nc;q[qt++]=p-W}if(p+W<N&&comp[p+W]<0&&codes[p+W]===v){comp[p+W]=nc;q[qt++]=p+W}}
+  cc.push({code:v,n:qt});nc++}
+ if(prog)prog(20);
+ // arestas de fronteira com o interior à esquerda (x para a direita, y para baixo); direção: 0 L, 1 S, 2 O, 3 N
+ const W1=W+1;let ne=0;for(let i=0;i<N;i++){const c=comp[i];if(c<0)continue;const x=i%W;if(i<W||comp[i-W]!==c)ne++;if(i+W>=N||comp[i+W]!==c)ne++;if(x===0||comp[i-1]!==c)ne++;if(x===W-1||comp[i+1]!==c)ne++}
+ const es=new Int32Array(ne),ed=new Int8Array(ne),ec=new Int32Array(ne);let k=0;
+ for(let i=0;i<N;i++){const c=comp[i];if(c<0)continue;const x=i%W,y=(i-x)/W;
+  if(i<W||comp[i-W]!==c){es[k]=y*W1+x+1;ed[k]=2;ec[k++]=c}
+  if(x===0||comp[i-1]!==c){es[k]=y*W1+x;ed[k]=1;ec[k++]=c}
+  if(i+W>=N||comp[i+W]!==c){es[k]=(y+1)*W1+x;ed[k]=0;ec[k++]=c}
+  if(x===W-1||comp[i+1]!==c){es[k]=(y+1)*W1+x+1;ed[k]=3;ec[k++]=c}}
+ const DX=[1,0,-1,0],DY=[0,1,0,-1],end=e=>{const v=es[e],vx=v%W1,vy=(v-vx)/W1;return(vy+DY[ed[e]])*W1+vx+DX[ed[e]]};
+ const key=(c,v)=>c*(W1*(H+1))+v,m1=new Map(),m2=new Map();for(let e=0;e<ne;e++){const kk=key(ec[e],es[e]);if(m1.has(kk))m2.set(kk,e);else m1.set(kk,e)}
+ const used=new Uint8Array(ne),rings=Array.from({length:nc},()=>[]);
+ for(let e0=0;e0<ne;e0++){if(used[e0])continue;const c=ec[e0],pts=[];let e=e0,guard=0;
+  while(!used[e]&&guard++<4*N){used[e]=1;const v=es[e],vx=v%W1,vy=(v-vx)/W1;if(!pts.length||ed[e]!==pts.dir){pts.push(vx,vy);pts.dir=ed[e]}const ve=end(e),kk=key(c,ve);let a=m1.get(kk),b=m2.get(kk);
+   if(b!==undefined&&!used[a]&&!used[b]){const lt=(ed[e]+1)%4;e=ed[a]===lt?a:ed[b]===lt?b:a /* na pinça, vira para o lado que separa os pixels diagonais (anéis simples) */}else if(a!==undefined&&!used[a])e=a;else if(b!==undefined&&!used[b])e=b;else break}
+  // fecha o anel e converte para coordenadas do mapa
+  if(pts.length>=6){const r=new Float64Array(pts.length+2);for(let i=0;i<pts.length;i+=2){r[i]=x0+pts[i]*rx;r[i+1]=y0-pts[i+1]*ry}r[pts.length]=r[0];r[pts.length+1]=r[1];rings[c].push(r)}
+  if(prog&&e0%200000===0)prog(20+Math.round(e0/ne*75))}
+ return{comps:cc.map((c,i)=>({code:c.code,n:c.n,rings:rings[i]})).filter(c=>c.rings.length)}}
+/* chamadas completas usadas pelo aplicativo (devolvem o código da classe por pixel: 1…K, 0 = sem dado) */
+function clsPixelCodes(lab,asg){const out=new Int32Array(lab.length);for(let i=0;i<lab.length;i++)out[i]=lab[i]<0?0:asg[lab[i]]+1;return out}
+function clsRunIsoseg(F,lab,n,d,acc,prog){const st=clsRegionStats(F,lab,n,d),r=clsIsoseg(st,n,d,acc,prog);return{codes:clsPixelCodes(lab,r.asg),K:r.K,area:r.area,means:r.means}}
+function clsRunKmeansRegions(F,lab,n,d,k,maxIt,prog){const st=clsRegionStats(F,lab,n,d),C=clsKmeans(st.mean,st.cnt,n,d,Math.min(k,n),maxIt,prog),asg=clsNearest(st.mean,null,n,d,C,Math.min(k,n)),r=clsFinish(asg,n,d,st.cnt,st.mean);return{codes:clsPixelCodes(lab,r.asg),K:r.K,area:r.area,means:r.means}}
+function clsRunKmeansPixels(F,M,N,d,k,maxIt,prog){const idx=[];let nv=0;for(let i=0;i<N;i++)if(M[i])nv++;const step=Math.max(1,Math.floor(nv/200000));let c=0;for(let i=0;i<N;i++)if(M[i]&&(c++%step===0))idx.push(i);
+ const m=idx.length,X=new Float64Array(m*d);idx.forEach((p,j)=>{for(let a=0;a<d;a++)X[j*d+a]=F[p*d+a]});const C=clsKmeans(X,new Float64Array(m).fill(1),m,d,Math.min(k,m),maxIt,prog),K0=Math.min(k,m),asg=clsNearest(F,M,N,d,C,K0);
+ const area=new Float64Array(K0),sm=new Float64Array(K0*d);for(let i=0;i<N;i++){const a=asg[i];if(a<0)continue;area[a]++;for(let b=0;b<d;b++)sm[a*d+b]+=F[i*d+b]}
+ const ord=Array.from({length:K0},(_,i)=>i).filter(i=>area[i]>0).sort((a,b)=>area[b]-area[a]),re=new Int32Array(K0).fill(-1);ord.forEach((c,i)=>re[c]=i);const codes=new Int32Array(N);for(let i=0;i<N;i++)codes[i]=asg[i]<0?0:re[asg[i]]+1;
+ return{codes,K:ord.length,area:ord.map(c=>area[c]),means:ord.map(c=>Array.from({length:d},(_,b)=>sm[c*d+b]/area[c]))}}
+
+/* ============ GeoPackage: escritor de SQLite sem bibliotecas externas (v1.5) ============ */
+const SQ_PS=4096;
+function sqVarint(v){let x=BigInt.asUintN(64,BigInt(v));if(x<=0x7fn)return[Number(x)];if(x>0x00ffffffffffffffn){const out=new Array(9);out[8]=Number(x&0xffn);x>>=8n;for(let i=7;i>=0;i--){out[i]=Number(x&0x7fn)|0x80;x>>=7n}return out}const t=[];while(x>0n){t.push(Number(x&0x7fn));x>>=7n}t.reverse();return t.map((b,i)=>i<t.length-1?b|0x80:b)}
+class SqReal{constructor(v){this.v=v}}
+function sqRecord(vals){const types=[],chunks=[];const enc=new TextEncoder();
+ for(const v0 of vals){let v=v0;if(v==null){types.push(0);continue}
+  if(v instanceof SqReal){types.push(7);const b=new Uint8Array(8);new DataView(b.buffer).setFloat64(0,v.v,false);chunks.push(b);continue}
+  if(typeof v==='number'&&Number.isInteger(v)&&Math.abs(v)<2**53){if(v===0){types.push(8);continue}if(v===1){types.push(9);continue}const bi=BigInt(v);for(const[t,n]of[[1,1],[2,2],[3,3],[4,4],[5,6],[6,8]]){const lim=1n<<BigInt(8*n-1);if(bi>=-lim&&bi<lim){types.push(t);let u=BigInt.asUintN(8*n,bi);const b=new Uint8Array(n);for(let i=n-1;i>=0;i--){b[i]=Number(u&0xffn);u>>=8n}chunks.push(b);break}}continue}
+  if(typeof v==='number'){types.push(7);const b=new Uint8Array(8);new DataView(b.buffer).setFloat64(0,v,false);chunks.push(b);continue}
+  if(v instanceof Uint8Array){types.push(v.length*2+12);chunks.push(v);continue}
+  const b=enc.encode(String(v));types.push(b.length*2+13);chunks.push(b)}
+ const tv=types.flatMap(t=>sqVarint(t));let hl=tv.length+1;while(sqVarint(hl).length+tv.length!==hl)hl=sqVarint(hl).length+tv.length;
+ const blen=chunks.reduce((a,c)=>a+c.length,0),out=new Uint8Array(hl+blen);out.set([...sqVarint(hl),...tv],0);let o=hl;for(const c of chunks){out.set(c,o);o+=c.length}return out}
+/* monta o arquivo: tabelas com linhas {rowid, rec} e índices (uma folha) */
+function sqBuild(tables){const pages=[null,null];const newPage=()=>{pages.push(new Uint8Array(SQ_PS));return pages.length-1};const U=SQ_PS;
+ const cellFor=(payload,head,isIndex)=>{const P=payload.length,X=isIndex?Math.floor((U-12)*64/255)-23:U-35,M=Math.floor((U-12)*32/255)-23;let local=P;if(P>X){const K=M+((P-M)%(U-4));local=K<=X?K:M}
+  const hdr=[...sqVarint(P),...head],cell=new Uint8Array(hdr.length+local+(local<P?4:0));cell.set(hdr,0);cell.set(payload.subarray(0,local),hdr.length);
+  if(local<P){let rest=payload.subarray(local),first=0,prev=null;while(rest.length){const pn=newPage();if(!first)first=pn;if(prev)new DataView(prev.buffer).setUint32(0,pn);const pg=pages[pn],n=Math.min(U-4,rest.length);pg.set(rest.subarray(0,n),4);rest=rest.subarray(n);prev=pg}new DataView(cell.buffer).setUint32(hdr.length+local,first)}return cell};
+ const writeLeaf=(pn,cells,flag,off0=0)=>{const pg=pages[pn],dv=new DataView(pg.buffer);let top=U;const ptrs=[];for(const c of cells){top-=c.length;pg.set(c,top);ptrs.push(top)}pg[off0]=flag;dv.setUint16(off0+1,0);dv.setUint16(off0+3,cells.length);dv.setUint16(off0+5,top===65536?0:top);pg[off0+7]=0;ptrs.forEach((p,i)=>dv.setUint16(off0+8+i*2,p))};
+ const fits=(cells,extra,hdr,off0)=>off0+hdr+cells.length*2+cells.reduce((a,c)=>a+c.length,0)+extra<=U;
+ const buildTable=(rows,firstPage)=>{// rows ordenadas por rowid
+  const cells=rows.map(r=>({c:cellFor(r.rec,sqVarint(r.rowid),false),k:r.rowid}));let level=[];let cur=[];
+  const flush=()=>{const pn=firstPage&&!level.length&&cells.length&&fits(cells.map(x=>x.c),0,8,100)?firstPage:newPage();writeLeaf(pn,cur.map(x=>x.c),0x0d,pn===1?100:0);level.push({pn,k:cur[cur.length-1]?cur[cur.length-1].k:0});cur=[]};
+  if(firstPage){if(!fits(cells.map(x=>x.c),0,8,100))throw new Error('tabela de esquema grande demais');writeLeaf(1,cells.map(x=>x.c),0x0d,100);return 1}
+  for(const x of cells){if(!fits([...cur.map(y=>y.c),x.c],0,8,0)&&cur.length)flush();cur.push(x)}flush();
+  while(level.length>1){const next=[];let grp=[];const flushI=()=>{const pn=newPage(),pg=pages[pn],dv=new DataView(pg.buffer),right=grp[grp.length-1],cs=grp.slice(0,-1).map(e=>{const kv=sqVarint(e.k),c=new Uint8Array(4+kv.length);new DataView(c.buffer).setUint32(0,e.pn);c.set(kv,4);return c});
+    let top=U;const ptrs=[];for(const c of cs){top-=c.length;pg.set(c,top);ptrs.push(top)}pg[0]=0x05;dv.setUint16(1,0);dv.setUint16(3,cs.length);dv.setUint16(5,top);pg[7]=0;dv.setUint32(8,right.pn);ptrs.forEach((p,i)=>dv.setUint16(12+i*2,p));next.push({pn,k:right.k});grp=[]};
+   for(const e of level){const size=12+(grp.length+1)*2+grp.reduce((a,g)=>a+4+sqVarint(g.k).length,0)+4+sqVarint(e.k).length;if(size>U&&grp.length>1)flushI();grp.push(e)}if(grp.length)flushI();level=next}
+  return level[0].pn};
+ const buildIndex=recs=>{const pn=newPage(),cells=recs.map(r=>cellFor(r,[],true));if(!fits(cells,0,8,0))throw new Error('índice grande demais');writeLeaf(pn,cells,0x0a);return pn};
+ const master=[];for(const t of tables){const root=buildTable(t.rows);master.push(['table',t.name,t.name,root,t.sql]);for(const ix of t.indexes||[])master.push(['index',ix.name,t.name,buildIndex(ix.recs),null])}
+ pages[1]=new Uint8Array(SQ_PS);buildTable(master.map((m,i)=>({rowid:i+1,rec:sqRecord(m)})),1);
+ const p1=pages[1],dv=new DataView(p1.buffer),magic='SQLite format 3\u0000';for(let i=0;i<16;i++)p1[i]=magic.charCodeAt(i);
+ dv.setUint16(16,SQ_PS);p1[18]=1;p1[19]=1;p1[20]=0;p1[21]=64;p1[22]=32;p1[23]=32;dv.setUint32(24,1);dv.setUint32(28,pages.length-1);dv.setUint32(32,0);dv.setUint32(36,0);dv.setUint32(40,1);dv.setUint32(44,4);dv.setUint32(48,0);dv.setUint32(52,0);dv.setUint32(56,1);dv.setUint32(60,10200);dv.setUint32(64,0);dv.setUint32(68,0x47504B47);dv.setUint32(92,1);dv.setUint32(96,3045001);
+ const out=new Uint8Array((pages.length-1)*SQ_PS);for(let i=1;i<pages.length;i++)out.set(pages[i],(i-1)*SQ_PS);return out}
+/* geometria GeoPackage: cabeçalho GP + envelope + WKB (little endian) */
+function gpkgGeom(rings,gt,srs,groupFn){const parts=[];const u8=v=>parts.push(new Uint8Array([v])),u32=v=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,v,true);parts.push(b)},pt=(x,y)=>{const b=new Uint8Array(16),d=new DataView(b.buffer);d.setFloat64(0,x,true);d.setFloat64(8,y,true);parts.push(b)};
+ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;const ext=(x,y)=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y};
+ if(gt==='polygon'){const polys=groupFn(rings);u8(1);u32(6);u32(polys.length);for(const P of polys){u8(1);u32(3);u32(P.length);for(const r of P){const cl=r.length&&(r[0][0]!==r[r.length-1][0]||r[0][1]!==r[r.length-1][1]);u32(r.length+(cl?1:0));for(const p of r){pt(p[0],p[1]);ext(p[0],p[1])}if(cl)pt(r[0][0],r[0][1])}}}
+ else if(gt==='line'){u8(1);u32(5);u32(rings.length);for(const r of rings){u8(1);u32(2);u32(r.length);for(const p of r){pt(p[0],p[1]);ext(p[0],p[1])}}}
+ else{u8(1);u32(4);u32(rings.length);for(const r of rings){u8(1);u32(1);pt(r[0][0],r[0][1]);ext(r[0][0],r[0][1])}}
+ const head=new Uint8Array(8+32),hd=new DataView(head.buffer);head[0]=0x47;head[1]=0x50;head[2]=0;head[3]=0b00000011;hd.setInt32(4,srs,true);hd.setFloat64(8,x0,true);hd.setFloat64(16,x1,true);hd.setFloat64(24,y0,true);hd.setFloat64(32,y1,true);
+ const n=parts.reduce((a,p)=>a+p.length,head.length),out=new Uint8Array(n);let o=0;out.set(head,0);o=head.length;for(const p of parts){out.set(p,o);o+=p.length}return{blob:out,bb:[x0,y0,x1,y1]}}
+/* uma camada vetorial → arquivo .gpkg */
+function gpkgWrite(name,gtype,fields,feats,srsId,srsName,wkt,groupFn){const tn=(String(name).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_]/g,'_').replace(/^(\d)/,'_$1')||'camada').slice(0,60);
+ const GT={polygon:'MULTIPOLYGON',line:'MULTILINESTRING',point:'MULTIPOINT'}[gtype];const used=new Set(['fid','geom']);
+ const cols=fields.map(f=>{let n=String(f.name).replace(/"/g,'');let k=n,j=2;while(used.has(k.toLowerCase()))k=n+'_'+j++;used.add(k.toLowerCase());const isInt=f.t==='N'&&feats.every(x=>{const v=x.p[f.name];return v==null||v===''||Number.isInteger(+v)});return{src:f.name,n:k,t:f.t==='N'?(isInt?'INTEGER':'REAL'):'TEXT'}});
+ const q=s=>'"'+s+'"';let bb=[Infinity,Infinity,-Infinity,-Infinity];
+ const rows=feats.map((f,i)=>{const g=gpkgGeom(f.g,gtype,srsId,groupFn);bb=[Math.min(bb[0],g.bb[0]),Math.min(bb[1],g.bb[1]),Math.max(bb[2],g.bb[2]),Math.max(bb[3],g.bb[3])];
+  const vals=[null,g.blob,...cols.map(c=>{const v=f.p[c.src];if(v==null||v==='')return null;if(c.t==='TEXT')return String(v);const n=+v;return isFinite(n)?(c.t==='REAL'?new SqReal(n):Math.round(n)):null})];
+  return{rowid:i+1,rec:sqRecord(vals)}});
+ const now=new Date().toISOString().replace(/\.\d+Z$/,'.000Z'),ok=isFinite(bb[0]);
+ const srsRows=[[-1,['Undefined cartesian SRS',null,'NONE',-1,'undefined','undefined cartesian coordinate reference system']],[0,['Undefined geographic SRS',null,'NONE',0,'undefined','undefined geographic coordinate reference system']],[4326,['WGS 84 geodetic',null,'EPSG',4326,'GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]]','longitude/latitude coordinates in decimal degrees on the WGS 84 spheroid']]];
+ if(srsId!==4326)srsRows.push([srsId,[srsName,null,srsId<100000?'EPSG':'NONE',srsId,wkt,srsName]]);srsRows.sort((a,b)=>a[0]-b[0]);
+ const tables=[
+  {name:'gpkg_spatial_ref_sys',sql:'CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT NOT NULL, srs_id INTEGER NOT NULL PRIMARY KEY, organization TEXT NOT NULL, organization_coordsys_id INTEGER NOT NULL, definition  TEXT NOT NULL, description TEXT)',rows:srsRows.map(([id,v])=>({rowid:id,rec:sqRecord(v)}))},
+  {name:'gpkg_contents',sql:"CREATE TABLE gpkg_contents (table_name TEXT NOT NULL PRIMARY KEY, data_type TEXT NOT NULL, identifier TEXT UNIQUE, description TEXT DEFAULT '', last_change DATETIME NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), min_x DOUBLE, min_y DOUBLE, max_x DOUBLE, max_y DOUBLE, srs_id INTEGER, CONSTRAINT fk_gc_r_srs_id FOREIGN KEY (srs_id) REFERENCES gpkg_spatial_ref_sys(srs_id))",
+   rows:[{rowid:1,rec:sqRecordTyped([tn,'features',tn,'',now,ok?bb[0]:null,ok?bb[1]:null,ok?bb[2]:null,ok?bb[3]:null,srsId],[0,0,0,0,0,7,7,7,7,0])}],indexes:[{name:'sqlite_autoindex_gpkg_contents_1',recs:[sqRecord([tn,1])]},{name:'sqlite_autoindex_gpkg_contents_2',recs:[sqRecord([tn,1])]}]},
+  {name:'gpkg_geometry_columns',sql:'CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL, column_name TEXT NOT NULL, geometry_type_name TEXT NOT NULL, srs_id INTEGER NOT NULL, z TINYINT NOT NULL, m TINYINT NOT NULL, CONSTRAINT pk_geom_cols PRIMARY KEY (table_name, column_name), CONSTRAINT uk_gc_table_name UNIQUE (table_name), CONSTRAINT fk_gc_tn FOREIGN KEY (table_name) REFERENCES gpkg_contents(table_name), CONSTRAINT fk_gc_srs FOREIGN KEY (srs_id) REFERENCES gpkg_spatial_ref_sys (srs_id))',
+   rows:[{rowid:1,rec:sqRecord([tn,'geom',GT,srsId,0,0])}],indexes:[{name:'sqlite_autoindex_gpkg_geometry_columns_1',recs:[sqRecord([tn,'geom',1])]},{name:'sqlite_autoindex_gpkg_geometry_columns_2',recs:[sqRecord([tn,1])]}]},
+  {name:tn,sql:`CREATE TABLE ${q(tn)} (fid INTEGER PRIMARY KEY, geom ${GT}${cols.map(c=>`, ${q(c.n)} ${c.t}`).join('')})`,rows}];
+ return{bytes:sqBuild(tables),table:tn,renamed:cols.filter(c=>c.n!==c.src)}}
+function sqRecordTyped(vals,force){return sqRecord(vals.map((v,i)=>force[i]===7&&typeof v==="number"?new SqReal(v):v))}
+
+/* ============ classificação não supervisionada: painel em etapas, como no SPRING (v1.5) ============ */
+const CLS_FNS=[clsNormInv,clsChi2Inv,clsSegment,clsRegionStats,clsInv,clsIsoseg,clsKmeans,clsNearest,clsFinish,clsSieve,clsPolygonize,clsPixelCodes,clsRunIsoseg,clsRunKmeansRegions,clsRunKmeansPixels];
+let clsW=null,clsCur=null;
+function clsRun(fn,args,msg){return new Promise((res,rej)=>{let w;try{w=new Worker(URL.createObjectURL(new Blob([CLS_FNS.map(f=>f.toString()).join('\n')+'\nonmessage=e=>{const{fn,args}=e.data;try{const r=self[fn](...args,p=>postMessage({p}));postMessage({done:true,r})}catch(err){postMessage({err:String(err&&err.message||err)})}}'],{type:'text/javascript'})))}catch(e){
+  // sem Web Worker (raro): roda na própria página
+  geoBusy(msg,0);setTimeout(()=>{try{res(self[fn](...args,()=>{}))}catch(err){rej(err)}finally{geoBusy(false)}},30);return}
+ clsW=w;clsCur={rej};geoBusy(msg,0);w.onmessage=e=>{const d=e.data;if(d.p!=null){geoBusy(msg,d.p);return}w.terminate();clsW=null;clsCur=null;geoBusy(false);d.err?rej(new Error(d.err)):res(d.r)};w.onerror=e=>{w.terminate();clsW=null;clsCur=null;geoBusy(false);rej(new Error(e.message||'falha no processamento'))};w.postMessage({fn,args})})}
+$('#gbC').addEventListener('click',()=>{if(clsW){clsW.terminate();clsW=null}if(clsCur){clsCur.rej(new Error('cancelada'));clsCur=null}});
+const CL={step:1,sel:null,mask:'',F:null,M:null,d:0,G:null,N:0,nv:0,bnames:[],seg:null,segLid:null,res:null,resLid:null,themes:[],themeLid:null,polyLid:null,edit:false,undo:[],hi:null};
+const THEME_SUG=['Água','Mata / floresta','Cerrado','Mata ciliar','Pastagem','Agricultura','Solo exposto','Área urbana','Queimada','Sombra / nuvem','Não classificado'];
+const clsHa=px=>px*CL.G.rx*CL.G.ry/1e4;
+function clsLayer(id){const L=id&&layerById(id);return L&&S.layers.includes(L)?L:null}
+/* ---------- painel ---------- */
+function clsOpen(){if(!needRaster())return;setTab('map');let p=$('#clsPanel');if(!p){p=document.createElement('div');p.id='clsPanel';$('#mapView').appendChild(p);
+  p.addEventListener('click',clsClick);p.addEventListener('change',clsChange)}
+ // recupera uma classificação feita antes (camada de classes espectrais salva no projeto)
+ if(!CL.res){const L=S.layers.find(l=>l.gtype==='raster'&&l.ras.meta&&l.ras.meta.kind==='cls');if(L){const m=L.ras.meta;CL.res={K:m.K,area:m.area,means:m.means,method:m.method};CL.resLid=L.id;CL.bnames=m.bnames;CL.themes=m.themes||[];CL.G=gridOf(L);CL.step=4;const T=S.layers.find(l=>l.gtype==='raster'&&l.ras.meta&&l.ras.meta.kind==='theme');if(T)CL.themeLid=T.id}}
+ p.style.display='block';clsRender()}
+function clsClose(){const p=$('#clsPanel');if(p)p.style.display='none';clsSetEdit(false)}
+const CLS_STEPS=['Imagem','Segmentação','Classificação','Classes','Mapa temático'];
+function clsRender(){const p=$('#clsPanel');if(!p||p.style.display==='none')return;const st=CL.step;
+ let h=`<div class="clh"><b>Classificação não supervisionada</b><span><button class="sm" data-c="min" title="Recolher ou abrir o painel">${CL.min?'▢':'—'}</button> <button class="sm" data-c="close" title="Fechar">✕</button></span></div>${CL.min?'':`<div class="clsteps">${CLS_STEPS.map((t,i)=>`<button class="${st===i+1?'cur':''} ${clsDone(i+1)?'done':''}" data-c="go" data-s="${i+1}" ${clsCan(i+1)?'':'disabled'}><span>${i+1}</span>${t}</button>`).join('')}</div><div class="clb">`}`;
+ if(CL.min){p.innerHTML=h;return}h+=[clsStep1,clsStep2,clsStep3,clsStep4,clsStep5][st-1]();p.innerHTML=h+'</div>'}
+const clsDone=s=>s===1?!!CL.F:s===2?!!CL.seg:s===3?!!CL.res:s===4?!!clsLayer(CL.themeLid):!!clsLayer(CL.polyLid);
+const clsCan=s=>s===1||(s===2&&!!CL.F)||(s===3&&!!CL.F)||(s>=4&&!!CL.res&&!!clsLayer(CL.resLid))||(s===5&&!!clsLayer(CL.themeLid));
+/* etapa 1: imagem e bandas */
+function clsStep1(){const rs=rasters().filter(l=>!(l.ras.meta&&l.ras.meta.kind));const act=activeLayer();
+ if(!CL.sel){const base=act&&act.gtype==='raster'&&!(act.ras.meta&&act.ras.meta.kind)&&act.ras.bands.length>1?act:null;CL.sel=new Set(base?base.ras.names.map((n,b)=>base.id+':'+b):rs.filter(l=>l.ras.bands.length===1&&!/ndvi|ndwi|savi|evi|declividade|sombread|compos/.test(norm(l.name))).map(l=>l.id+':0'))}
+ const polys=S.layers.filter(l=>l.gtype==='polygon');
+ return`<p class="cltx">Escolha as <b>bandas espectrais</b> que entram na classificação. Use bandas de reflectância, como as do Landsat 8/9 OLI (B2 a B7) ou do Sentinel-2 (B2, B3, B4, B8, B11 e B12). Índices como o NDVI também podem entrar.</p>
+ <div class="clbands">${rs.map(L=>L.ras.names.map((n,b)=>{const k=L.id+':'+b;return`<label><input type="checkbox" data-c="band" value="${k}" ${CL.sel.has(k)?'checked':''}> ${esc(L.name)}${L.ras.names.length>1?' — '+esc(n):''} <span class="muted">${pixLabel(L.ras)}</span></label>`}).join('')).join('')}</div>
+ <div class="row"><label>Área de estudo</label><select data-c="mask" style="flex:1"><option value="">(imagem inteira)</option>${polys.map(l=>`<option value="${l.id}" ${CL.mask===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select></div>
+ <p class="cltx muted">Bandas com resoluções diferentes são reamostradas para a grade da primeira. Cada banda é convertida para 0–255 com corte de 2% e 98% (como uma imagem de 8 bits no SPRING); os parâmetros das próximas etapas usam essa escala.</p>
+ <div class="clact"><button class="pri" data-c="prep">Preparar imagem →</button></div>${CL.F?`<p class="clok">✓ ${fmt(CL.nv)} pixels válidos · ${CL.d} bandas · ${fmt(clsHa(CL.nv),1)} ha</p>`:''}`}
+async function clsPrepare(){const sel=[...CL.sel].map(bandOf).filter(x=>x.L);if(!sel.length)return toast('Marque ao menos uma banda.');if(sel.length>12)return toast('Use no máximo 12 bandas.');
+ const G=gridOf(sel[0].L),N=G.W*G.H;if(N>30e6)return toast(`A imagem tem ${fmt(N)} pixels. Recorte a área de estudo (no máximo 30 milhões de pixels) para classificar.`,7000);
+ const d=sel.length,F=new Uint8Array(N*d),M=new Uint8Array(N).fill(1);
+ await rasBusy('Preparando a imagem…',async prog=>{sel.forEach((x,k)=>{const A=rasSampler(x.L,x.b,G),z=!!x.L.style.zeroNA,st=rasStats(x.L,x.b),lo=st.p2,sc=255/((st.p98-st.p2)||1);for(let i=0;i<N;i++){const v=A[i];if(v!==v||(z&&v===0)){M[i]=0;continue}let t=Math.round((v-lo)*sc);F[i*d+k]=t<0?0:t>255?255:t}prog((k+1)/d*0.9)});
+  if(CL.mask){const P=layerById(CL.mask);if(P){const inn=new Uint8Array(N),R={...G};for(const f of P.feats)zonalScan(R,f,p=>{inn[p]=1});for(let i=0;i<N;i++)if(!inn[i])M[i]=0}}});
+ let nv=0;for(let i=0;i<N;i++)nv+=M[i];if(!nv)return toast('Nenhum pixel válido: confira as bandas e a área de estudo.',6000);
+ Object.assign(CL,{F,M,d,G,N,nv,bnames:sel.map(x=>x.L.ras.names.length>1?x.L.ras.names[x.b]:x.L.name),srcLid:sel[0].L.id,seg:null,res:null});CL.step=2;clsRender()}
+/* etapa 2: segmentação */
+function clsStep2(){const px=CL.G.rx*CL.G.ry,T=CL.T??10,A=CL.A??Math.max(4,Math.round(2000/px));
+ return`<p class="cltx"><b>Crescimento de regiões</b>: pixels vizinhos parecidos são agrupados em regiões homogêneas. Duas regiões se unem quando a distância entre suas médias é menor que a <b>similaridade</b>; regiões menores que a <b>área mínima</b> são incorporadas à vizinha mais parecida.</p>
+ <div class="row"><label>Similaridade</label><input type="number" data-c="T" min="1" max="100" step="1" value="${T}" style="width:70px"><span class="muted">níveis de cinza (0–255); maior = regiões maiores</span></div>
+ <div class="row"><label>Área mínima</label><input type="number" data-c="A" min="1" step="1" value="${A}" style="width:70px"><span class="muted">pixels = ${fmt(A*px/1e4,2)} ha</span></div>
+ <p class="cltx muted">Valores de partida: similaridade 8 a 12 e área mínima de 10 a 30 pixels. Confira os contornos sobre a composição colorida e ajuste: alvos diferentes não devem cair na mesma região.</p>
+ <div class="clact"><button class="pri" data-c="seg">Segmentar</button>${CL.seg?`<label style="min-width:0"><input type="checkbox" data-c="segvis" ${clsLayer(CL.segLid)&&clsLayer(CL.segLid).visible?'checked':''}> mostrar contornos</label><button data-c="go" data-s="3">Próxima etapa →</button>`:`<button data-c="skip">Pular (classificar por pixel) →</button>`}</div>
+ ${CL.seg?`<p class="clok">✓ ${fmt(CL.seg.n)} regiões · média de ${fmt(CL.nv/CL.seg.n,0)} pixels (${fmt(clsHa(CL.nv/CL.seg.n),2)} ha) por região</p>`:''}`}
+async function clsSegmentRun(){const T=+CL.T||10,A=Math.max(1,+CL.A||20);const r=await clsRun('clsSegment',[CL.F,CL.M,CL.G.W,CL.G.H,CL.d,T,A],'Segmentando a imagem…').catch(e=>{toast('Segmentação interrompida: '+e.message,5000);return null});if(!r)return;
+ CL.seg={labels:r.labels,n:r.n,T,A};CL.res=null;
+ // contornos das regiões como camada raster (1 = borda)
+ const{W,H}=CL.G,lab=r.labels,B=new Float32Array(W*H).fill(NaN);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,a=lab[i];if(a<0)continue;if((x<W-1&&lab[i+1]!==a)||(y<H-1&&lab[i+W]!==a))B[i]=1}
+ const name=`Segmentos (similaridade ${T}, área ${A})`;let L=clsLayer(CL.segLid);
+ if(L){L.ras.bands=[B];L.ras.ver=rasNew();L._st=null;L.name=name;L.style.legendName='Limites das regiões';L.visible=true}else{L=addRasterLayer(name,{...CL.G,bands:[B]},['Borda'],layerById(CL.srcLid).srcCrs,{});CL.segLid=L.id}
+ Object.assign(L.style,{mode:'class',method:'unique',classes:[{v:1,min:1,max:1,label:'Limite de região',color:'#ffea00'}],showInLegend:false,legendName:'Limites das regiões'});L.ras.meta={kind:'seg'};
+ // os contornos ficam acima das outras imagens
+ const i=S.layers.indexOf(L),j=S.layers.findIndex(l=>l.gtype==='raster');if(i>j){S.layers.splice(i,1);S.layers.splice(j,0,L)}
+ S.dataVer++;styleChanged();renderLayers();renderStyle();clsRender()}
+/* etapa 3: classificação */
+function clsStep3(){const m=CL.method||(CL.seg?'isoseg':'kmeans'),acc=CL.acc||0.95;
+ return`<div class="row"><label style="min-width:0"><input type="radio" name="clm" data-c="method" value="isoseg" ${m==='isoseg'?'checked':''} ${CL.seg?'':'disabled'}> <b>Isoseg</b> (por regiões, como no SPRING)</label></div>
+ <div class="row"><label style="min-width:0"><input type="radio" name="clm" data-c="method" value="kmeans" ${m==='kmeans'?'checked':''}> <b>K-Médias</b> ${CL.seg?'(por regiões)':'(por pixel)'}</label></div>
+ ${m==='isoseg'?`<p class="cltx">O <b>Isoseg</b> toma a maior região ainda livre como protótipo de classe (média e covariância) e junta a ela todas as regiões cuja <b>distância de Mahalanobis</b> fica abaixo do limiar. Repete até todas as regiões terem classe e recalcula as médias até estabilizar.</p>
+ <div class="row"><label>Limiar de aceitação</label><select data-c="acc">${[0.75,0.9,0.95,0.99,0.999].map(v=>`<option value="${v}" ${v===acc?'selected':''}>${fmt(v*100,v===0.999?1:0)}%</option>`).join('')}</select></div><p class="cltx muted">Limiar maior = mais regiões aceitas em cada classe = menos classes. Comece com 95% e compare com 75% e 99%.</p>`
+ :`<p class="cltx">O <b>K-Médias</b> divide ${CL.seg?'as regiões':'os pixels'} em <b>K</b> grupos, minimizando a distância de cada um à média do seu grupo. Use um K maior que o número de temas esperado e junte as classes na etapa seguinte.</p><div class="row"><label>Número de classes (K)</label><input type="number" data-c="k" min="2" max="40" value="${CL.k||10}" style="width:70px"></div><div class="row"><label>Iterações máx.</label><input type="number" data-c="it" min="5" max="100" value="${CL.it||40}" style="width:70px"></div>`}
+ <div class="clact"><button class="pri" data-c="classify">Classificar</button>${CL.res?'<button data-c="go" data-s="4">Próxima etapa →</button>':''}</div>${CL.res?`<p class="clok">✓ ${CL.res.K} classes espectrais (${esc(CL.res.method)})</p>`:''}`}
+async function clsClassifyRun(){const m=CL.method||(CL.seg?'isoseg':'kmeans');let r,lab;
+ try{if(m==='isoseg'){if(!CL.seg)return toast('O Isoseg classifica regiões: faça a segmentação antes.',5000);r=await clsRun('clsRunIsoseg',[CL.F,CL.seg.labels,CL.seg.n,CL.d,+(CL.acc||0.95)],'Classificando (Isoseg)…')}
+  else if(CL.seg)r=await clsRun('clsRunKmeansRegions',[CL.F,CL.seg.labels,CL.seg.n,CL.d,+(CL.k||10),+(CL.it||40)],'Classificando (K-Médias por regiões)…');
+  else r=await clsRun('clsRunKmeansPixels',[CL.F,CL.M,CL.N,CL.d,+(CL.k||10),+(CL.it||40)],'Classificando (K-Médias por pixel)…')}catch(e){return toast('Classificação interrompida: '+e.message,5000)}
+ const method=m==='isoseg'?`Isoseg ${fmt((CL.acc||0.95)*100,CL.acc==0.999?1:0)}%`:`K-Médias K=${CL.k||10}${CL.seg?' por regiões':' por pixel'}`;
+ const B=new Float32Array(CL.N);for(let i=0;i<CL.N;i++)B[i]=r.codes[i]?r.codes[i]:NaN;
+ CL.res={K:r.K,area:r.area,means:r.means,method};CL.themes=Array(r.K).fill('');CL.hi=null;
+ const name='Classes espectrais — '+method;let L=clsLayer(CL.resLid);
+ if(L){L.ras.bands=[B];L.ras.ver=rasNew();L._st=null;L._ar=null;L.name=name;L.visible=true}else{L=addRasterLayer(name,{...CL.G,bands:[B]},['Classe'],layerById(CL.srcLid).srcCrs,{});CL.resLid=L.id}
+ Object.assign(L.style,{mode:'class',method:'unique',legendName:'Classes espectrais',classes:Array.from({length:r.K},(_,i)=>({v:i+1,min:i+1,max:i+1,label:'Classe '+(i+1),color:DISTINCT[i%DISTINCT.length]})),srcRes:layerById(CL.srcLid).style.srcRes});
+ clsSaveMeta();const sl=clsLayer(CL.segLid);if(sl){const i=S.layers.indexOf(L);S.layers.splice(i,1);S.layers.splice(S.layers.indexOf(sl)+1,0,L)}
+ S.dataVer++;styleChanged();renderLayers();renderStyle();CL.step=4;clsRender();toast(`${r.K} classes espectrais. Agora identifique cada uma e dê o nome do tema.`,6000)}
+function clsSaveMeta(){const L=clsLayer(CL.resLid);if(L)L.ras.meta={kind:'cls',K:CL.res.K,area:CL.res.area,means:CL.res.means,method:CL.res.method,bnames:CL.bnames,themes:CL.themes}}
+/* etapa 4: análise e definição das classes */
+function clsSigSVG(){const R=CL.res,d=CL.bnames.length,W=360,H=130,l=26,b=28,t=8,X=i=>l+(d===1?(W-l-8)/2:i*(W-l-8)/(d-1)),Y=v=>t+(1-v/255)*(H-t-b);const L=clsLayer(CL.resLid),cls=L?L.style.classes:[];
+ let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">`;for(const v of[0,128,255])o+=`<line x1="${l}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e8ec"/><text x="${l-4}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#57606a">${v}</text>`;
+ CL.bnames.forEach((n,i)=>o+=`<text x="${X(i)}" y="${H-b+12}" font-size="9" text-anchor="middle" fill="#57606a">${esc(String(n).replace(/^.*?(B\d+[A-Z]?)\b.*$/i,'$1').slice(0,8))}</text>`);
+ R.means.forEach((m,k)=>{const c=cls[k],dim=CL.hi!=null&&CL.hi!==k;o+=`<polyline points="${m.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="${c?c.color:'#888'}" stroke-width="${CL.hi===k?3:1.6}" opacity="${dim?0.15:1}"/>`});
+ return o+`<text x="${l}" y="${H-4}" font-size="9" fill="#57606a">assinatura espectral média de cada classe (escala 0–255 por banda)</text></svg>`}
+function clsStep4(){const R=CL.res,L=clsLayer(CL.resLid);if(!L)return'<p>A camada de classes foi removida. Classifique de novo.</p>';const tot=R.area.reduce((a,b)=>a+b,0);
+ return`<p class="cltx">Identifique cada <b>classe espectral</b>: use <b>Realçar</b> para vê-la sozinha sobre a composição colorida, compare as assinaturas e escreva o <b>tema</b>. Classes com o mesmo nome serão unidas no mapa temático.</p>${clsSigSVG()}
+ <datalist id="clThemes">${[...new Set([...THEME_SUG,...CL.themes.filter(Boolean)])].map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+ <table class="clt"><thead><tr><th></th><th>Classe</th><th>Área (ha)</th><th>%</th><th>Tema</th><th></th></tr></thead><tbody>${R.means.map((m,k)=>{const c=L.style.classes[k];return`<tr class="${CL.hi===k?'hi':''}"><td><input type="color" data-c="ccol" data-k="${k}" value="${c?c.color:'#888888'}"></td><td>${k+1}</td><td style="text-align:right">${fmt(clsHa(R.area[k]),1)}</td><td style="text-align:right">${fmt(R.area[k]/tot*100,1)}</td><td><input type="text" list="clThemes" data-c="theme" data-k="${k}" value="${esc(CL.themes[k]||'')}" placeholder="nome do tema" style="width:120px"></td><td><button class="sm" data-c="hi" data-k="${k}" title="Mostrar só esta classe">${CL.hi===k?'Todas':'Realçar'}</button></td></tr>`}).join('')}</tbody></table>
+ <div class="clact"><button class="pri" data-c="theme-go">Gerar mapa temático →</button></div><p class="cltx muted">Classes sem nome entram no mapa como “Classe N”. Para descartar uma classe (nuvem, sombra), use o tema “Não classificado” e oculte-o depois no painel Estilo.</p>`}
+function clsHighlight(k){const L=clsLayer(CL.resLid);if(!L)return;CL.hi=CL.hi===k?null:k;L.style.classes.forEach((c,i)=>c.hidden=CL.hi!=null&&i!==CL.hi);L.visible=true;styleChanged();clsRender()}
+/* mapa temático */
+function clsThemeNames(){return CL.res.means.map((m,k)=>(CL.themes[k]||'').trim()||'Classe '+(k+1))}
+function clsMakeTheme(){const R=CL.res,L=clsLayer(CL.resLid);if(!L)return;if(CL.hi!=null)clsHighlight(CL.hi);const names=clsThemeNames(),order=[];
+ // temas na ordem de área total (o maior primeiro)
+ const areaOf=new Map();names.forEach((n,k)=>areaOf.set(n,(areaOf.get(n)||0)+R.area[k]));[...areaOf.keys()].sort((a,b)=>areaOf.get(b)-areaOf.get(a)).forEach(n=>order.push(n));
+ const code=new Map(order.map((n,i)=>[n,i+1])),lut=names.map(n=>code.get(n)),A=L.ras.bands[0],B=new Float32Array(A.length);for(let i=0;i<A.length;i++){const v=A[i];B[i]=v===v?lut[v-1]:NaN}
+ let T=clsLayer(CL.themeLid);const old=T?new Map(T.style.classes.map(c=>[c.label,c.color])):new Map(),used=new Set(),spec=new Map(names.map((n,k)=>[n,L.style.classes[k].color]));
+ const cls=order.map((n,i)=>{let col=old.get(n);if(!col&&LANDUSE.some(([re])=>re.test(norm(n))))col=catColor(n,i,'Uso da terra (sugestão)',used);if(!col)col=spec.get(n);used.add(col);return{v:i+1,min:i+1,max:i+1,label:n,color:col}});
+ if(T){T.ras.bands=[B];T.ras.ver=rasNew();T._st=null;T._ar=null;T.visible=true}else{T=addRasterLayer('Mapa temático',{...CL.G,bands:[B]},['Tema'],L.srcCrs,{});CL.themeLid=T.id}
+ Object.assign(T.style,{mode:'class',method:'unique',classes:cls,legendName:T.style.legendName&&T.style.legendName!=='Mapa temático'?T.style.legendName:'Uso e cobertura da terra',srcRes:L.style.srcRes,op:1});T.ras.meta={kind:'theme',src:L.id};
+ const ti=S.layers.indexOf(T);S.layers.splice(ti,1);S.layers.splice(S.layers.indexOf(L),0,T);L.visible=false;const sg=clsLayer(CL.segLid);if(sg)sg.visible=false;
+ CL.undo=[];clsSaveMeta();S.active=T.id;S.dataVer++;styleChanged();renderLayers();renderStyle();CL.step=5;clsRender()}
+/* etapa 5: pós-classificação, edição e exportação */
+function clsStep5(){const T=clsLayer(CL.themeLid);if(!T)return'<p>Gere o mapa temático na etapa 4.</p>';const ar=rasAreas(T)||new Map(),tot=[...ar.values()].reduce((a,b)=>a+b,0)||1,P=clsLayer(CL.polyLid);
+ return`<p class="cltx">O <b>mapa temático</b> já está na lista de camadas, com legenda e área por tema, pronto para o layout. Cores e nomes também podem ser mudados no painel Estilo.</p>
+ <table class="clt"><thead><tr><th></th><th>Tema</th><th>Área (ha)</th><th>%</th></tr></thead><tbody>${T.style.classes.map((c,i)=>`<tr><td><span class="sw" style="background:${c.color}"></span></td><td>${esc(c.label)}</td><td style="text-align:right">${fmt((ar.get(i)||0)/1e4,1)}</td><td style="text-align:right">${fmt((ar.get(i)||0)/tot*100,1)}</td></tr>`).join('')}</tbody></table>
+ <h5>Pós-classificação</h5><div class="row"><label>Eliminar manchas menores que</label><input type="number" data-c="sieve" min="2" value="${CL.sv||Math.max(4,Math.round(5000/(CL.G.rx*CL.G.ry)))}" style="width:60px"> px <button class="sm" data-c="sieve-go">Aplicar</button></div><p class="cltx muted">Manchas pequenas (pixels isolados, bordas) passam para o tema vizinho de maior contato.</p>
+ <h5>Edição no mapa</h5><div class="row"><select data-c="etheme" style="flex:1">${T.style.classes.map((c,i)=>`<option value="${i+1}" ${CL.et==i+1?'selected':''}>${esc(c.label)}</option>`).join('')}</select><button class="sm ${CL.edit?'on':''}" data-c="edit">${CL.edit?'Parar edição':'Editar no mapa'}</button><button class="sm" data-c="undo" ${CL.undo.length?'':'disabled'}>Desfazer</button></div><p class="cltx muted">Clique numa ${CL.seg?'região':'mancha'} do mapa para passá-la ao tema escolhido.</p>
+ <h5>Exportar</h5><div class="clact" style="flex-wrap:wrap"><button data-c="x-tif">GeoTIFF (classes e cores)</button><button data-c="x-poly">${P?'Atualizar polígonos':'Converter em polígonos'}</button><button data-c="x-shp">Shapefile</button><button data-c="x-gpkg">GeoPackage</button><button data-c="x-lay">Tabela de áreas no layout</button></div>
+ ${P?`<p class="clok">✓ “${esc(P.name)}”: ${fmt(P.feats.length)} polígonos</p>`:'<p class="cltx muted">Shapefile e GeoPackage saem dos polígonos do mapa temático (criados automaticamente).</p>'}`}
+function clsPushUndo(T){CL.undo.push(T.ras.bands[0].slice());if(CL.undo.length>10)CL.undo.shift()}
+function clsThemeChanged(T){T.ras.ver=rasNew();T._st=null;T._ar=null;S.dataVer++;styleChanged();clsRender()}
+async function clsSieveRun(){const T=clsLayer(CL.themeLid);if(!T)return;const n=Math.max(2,+CL.sv||20),A=T.ras.bands[0],codes=new Int32Array(A.length);for(let i=0;i<A.length;i++)codes[i]=A[i]===A[i]?A[i]:0;
+ const r=await clsRun('clsSieve',[codes,T.ras.W,T.ras.H,n],'Eliminando manchas pequenas…').catch(e=>{toast(e.message);return null});if(!r)return;clsPushUndo(T);const B=T.ras.bands[0];for(let i=0;i<B.length;i++)B[i]=r.codes[i]?r.codes[i]:NaN;clsThemeChanged(T);toast(`${fmt(r.changed)} manchas incorporadas aos temas vizinhos.`,5000)}
+function clsSetEdit(on){CL.edit=on;cv.style.cursor=on?'cell':(S.tool==='pan'?'':'crosshair');clsRender()}
+let clsDown=null;cv.addEventListener('pointerdown',e=>{if(CL.edit)clsDown=[e.clientX,e.clientY]},true);
+cv.addEventListener('click',e=>{if(!CL.edit||!clsDown)return;const moved=Math.hypot(e.clientX-clsDown[0],e.clientY-clsDown[1])>4;clsDown=null;if(moved)return;e.stopImmediatePropagation();e.preventDefault();
+ const T=clsLayer(CL.themeLid);if(!T)return clsSetEdit(false);const r=cv.getBoundingClientRect(),[X,Y]=s2w(e.clientX-r.left,e.clientY-r.top),R=T.ras,c=Math.floor((X-R.x0)/R.rx),w=Math.floor((R.y0-Y)/R.ry);if(c<0||w<0||c>=R.W||w>=R.H)return;
+ const p=w*R.W+c,B=R.bands[0],to=+(CL.et||1);if(B[p]!==B[p])return;clsPushUndo(T);let n=0;
+ if(CL.seg&&CL.seg.labels.length===B.length){const id=CL.seg.labels[p],lab=CL.seg.labels;for(let i=0;i<B.length;i++)if(lab[i]===id&&B[i]===B[i]){B[i]=to;n++}}
+ else{const v=B[p],W=R.W,q=[p];B[p]=-1;while(q.length){const i=q.pop();n++;const x=i%W;for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,i-W,i+W])if(j>=0&&j<B.length&&B[j]===v){B[j]=-1;q.push(j)}}for(let i=0;i<B.length;i++)if(B[i]===-1)B[i]=to}
+ clsThemeChanged(T);toast(`${fmt(n)} pixels (${fmt(n*R.rx*R.ry/1e4,2)} ha) passaram para “${T.style.classes[to-1].label}”.`,3000)},true);
+async function clsPolygonsRun(){const T=clsLayer(CL.themeLid);if(!T)return null;const R=T.ras,A=R.bands[0],codes=new Int32Array(A.length);for(let i=0;i<A.length;i++)codes[i]=A[i]===A[i]?A[i]:0;
+ const r=await clsRun('clsPolygonize',[codes,R.W,R.H,R.x0,R.y0,R.rx,R.ry],'Convertendo em polígonos…').catch(e=>{toast(e.message);return null});if(!r)return null;
+ const px=R.rx*R.ry,names=T.style.classes,feats=r.comps.map(c=>({g:c.rings.map(f=>{const a=[];for(let k=0;k<f.length;k+=2)a.push([f[k],f[k+1]]);return a}),p:{CLASSE:names[c.code-1]?names[c.code-1].label:'Classe '+c.code,CODIGO:c.code,AREA_HA:Math.round(c.n*px/1e4*1e4)/1e4}}));
+ if(feats.length>200000&&!await modal('Muitos polígonos',`<p>O mapa gera ${fmt(feats.length)} polígonos, o que deixa o programa lento. Use antes “Eliminar manchas menores que…”.</p>`,[{t:'Cancelar',v:false},{t:'Continuar assim',primary:true,v:true}]))return null;
+ const old=clsLayer(CL.polyLid);if(old){S.layers.splice(S.layers.indexOf(old),1)}
+ await addLayer({name:'Mapa temático (polígonos)',gtype:'polygon',feats,fields:[{name:'CLASSE',t:'C'},{name:'CODIGO',t:'N'},{name:'AREA_HA',t:'N'}],crs:S.crs,note:'convertido do mapa temático'});
+ const P=S.layers.find(l=>l.name==='Mapa temático (polígonos)'&&l.feats===feats);if(!P)return null;CL.polyLid=P.id;
+ Object.assign(P.style,{mode:'cat',field:'CLASSE',classes:names.map(c=>({v:c.label,label:c.label,color:c.color,pattern:'solid'})),outline:true,sw:0.05,legendName:T.style.legendName});P.visible=false;S.active=P.id;S.styleVer++;renderLayers();renderStyle();redraw();clsRender();return P}
+async function clsExport(kind){const T=clsLayer(CL.themeLid);if(!T)return;
+ if(kind==='tif'){const R=T.ras,A=R.bands[0],u=new Uint8Array(A.length);for(let i=0;i<A.length;i++)u[i]=A[i]===A[i]?A[i]:0;const pal=[[0,0,0],...T.style.classes.map(c=>hex2rgb(c.color))],ar=rasAreas(T)||new Map();
+  const ab=tiffWrite([u],R.W,R.H,[R.x0,R.rx,0,R.y0,0,-R.ry],crsEPSG(S.crs),{u8:true,palette:pal,nodata:0}),enc=new TextEncoder(),base=safeName(T.name);
+  const csv='﻿codigo;classe;cor;area_ha;percentual\r\n'+T.style.classes.map((c,i)=>`${i+1};${c.label.replace(/;/g,',')};${c.color};${String(Math.round((ar.get(i)||0)/100)/100).replace('.',',')};${String(Math.round((ar.get(i)||0)/[...ar.values()].reduce((a,b)=>a+b,0)*10000)/100).replace('.',',')}`).join('\r\n');
+  const files=[{name:base+'.tif',data:new Uint8Array(ab)},{name:base+'_legenda.csv',data:enc.encode(csv)}];if(!crsEPSG(S.crs))files.push({name:base+'.prj',data:enc.encode(prjWkt(S.crs))});download(base+'.zip',zipStore(files));toast('GeoTIFF do mapa temático exportado (com tabela de cores e legenda CSV).',5000);return}
+ if(kind==='lay'){setTab('layout');const e=S.lay.els.find(x=>x.type==='areas');if(e){e.layerId=T.id;e.hidden=false}else{addElement('areas');const n=S.lay.els.at(-1);n.layerId=T.id}invalidateLayout();renderLayout();toast('Tabela de áreas por tema adicionada ao layout.',4000);return}
+ let P=clsLayer(CL.polyLid);if(kind==='poly'||!P){P=await clsPolygonsRun();if(!P||kind==='poly'){if(P)toast(`${fmt(P.feats.length)} polígonos criados na camada “${P.name}” (oculta; marque para ver).`,6000);return}}
+ S.active=P.id;renderLayers();if(kind==='shp')exportShpDialog();else exportGpkgDialog(P)}
+/* eventos do painel */
+async function clsClick(e){const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(b.tagName==='INPUT'||b.tagName==='SELECT')return;
+ if(c==='close')return clsClose();if(c==='min'){CL.min=!CL.min;return clsRender()}if(c==='go'){CL.step=+b.dataset.s;return clsRender()}if(c==='prep')return clsPrepare();if(c==='seg')return clsSegmentRun();if(c==='skip'){CL.seg=null;CL.method='kmeans';CL.step=3;return clsRender()}
+ if(c==='classify')return clsClassifyRun();if(c==='hi')return clsHighlight(+b.dataset.k);if(c==='theme-go')return clsMakeTheme();if(c==='sieve-go')return clsSieveRun();
+ if(c==='edit')return clsSetEdit(!CL.edit);if(c==='undo'){const T=clsLayer(CL.themeLid);if(T&&CL.undo.length){T.ras.bands=[CL.undo.pop()];clsThemeChanged(T)}return}
+ if(c.startsWith('x-'))return clsExport(c.slice(2))}
+function clsChange(e){const t=e.target,c=t.dataset.c;if(!c)return;
+ if(c==='band'){t.checked?CL.sel.add(t.value):CL.sel.delete(t.value);CL.F=null;return}if(c==='mask'){CL.mask=t.value;CL.F=null;return}
+ if(c==='T'||c==='A'){CL[c]=+t.value;if(c==='A')clsRender();return}if(c==='method'){CL.method=t.value;return clsRender()}if(c==='acc'){CL.acc=+t.value;return}if(c==='k'||c==='it'){CL[c]=+t.value;return}
+ if(c==='theme'){CL.themes[+t.dataset.k]=t.value.trim();clsSaveMeta();return}
+ if(c==='ccol'){const L=clsLayer(CL.resLid);if(L){L.style.classes[+t.dataset.k].color=t.value;styleChanged();clsRender()}return}
+ if(c==='segvis'){const L=clsLayer(CL.segLid);if(L){L.visible=t.checked;renderLayers();redraw();invalidateLayout()}return}
+ if(c==='sieve'){CL.sv=+t.value;return}if(c==='etheme'){CL.et=+t.value;return}}
+/* ---------- GeoPackage para qualquer camada vetorial ---------- */
+async function exportGpkgDialog(L){L=L||activeLayer();if(!L||L.gtype==='raster')return toast('Selecione uma camada vetorial no painel Camadas.',4000);const sel=selectedIdx(L),ep=crsEPSG(S.crs);
+ const r=await modal(`Exportar “${esc(L.name)}” em GeoPackage`,`<div class="row"><label>Coordenadas</label><select id="mC" style="flex:1"><option value="prj">${esc(crsName(S.crs))}${ep?' (EPSG:'+ep+')':''}</option><option value="geo">SIRGAS 2000 geográficas (EPSG:4674)</option></select></div>${sel?`<div class="row"><label style="min-width:0"><input type="checkbox" id="mS" checked> Somente as ${sel.length} feições selecionadas</label></div>`:''}<p class="muted">O GeoPackage (.gpkg) é o formato aberto da OGC usado pelo QGIS: um único arquivo com geometria, atributos (nomes longos e acentos preservados) e sistema de referência.</p>`,[{t:'Cancelar',v:null},{t:'Exportar',primary:true,v:m=>({c:m.querySelector('#mC').value,s:!!(m.querySelector('#mS')&&m.querySelector('#mS').checked)})}]);
+ if(!r)return;const feats0=r.s?sel.map(i=>L.feats[i]):L.feats;let feats=feats0,srs=ep||100000,nm=crsName(S.crs),wkt=prjWkt(S.crs);
+ if(r.c==='geo'){feats=feats0.map(f=>({p:f.p,g:f.g.map(rg=>rg.map(q=>{const[lo,la]=tmI(q[0],q[1],S.crs);return[lo,la]}))}));srs=4674;nm='SIRGAS 2000';wkt=prjWkt({kind:'geo',datum:'SIRGAS2000'})}
+ const out=gpkgWrite(L.name,L.gtype,L.fields,feats,srs,nm,wkt,groupRings);download(safeName(L.name)+'.gpkg',new Blob([out.bytes],{type:'application/geopackage+sqlite3'}));toast(`GeoPackage exportado: ${fmt(feats.length)} feições${out.renamed.length?' · campos renomeados: '+out.renamed.map(c=>c.src+'→'+c.n).join(', '):''}.`,5000)}
+
+$('#bExpGpkg').onclick=()=>exportGpkgDialog();
+$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:rasSlopeDialog,zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
 fillCrsSelect();resizeCanvas();renderLayers();renderStyle();renderBM();H.reset();offerRecovery();
 </script>
 </body>
