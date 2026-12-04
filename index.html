@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#24292f">
+<meta name="description" content="Editor leve de mapas temáticos para o ensino de Sensoriamento Remoto e SIG: importa Shapefile, GeoJSON e DXF, simboliza, monta o layout e exporta PDF e PNG.">
+<title>CartoLab — Editor de Mapas Temáticos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2324292f'/%3E%3Cpath d='M10 18l14-6 16 6 14-6v34l-14 6-16-6-14 6z' fill='%23e9df82'/%3E%3Cpath d='M24 12v34M40 18v34' stroke='%2324292f' stroke-width='2'/%3E%3Cpath d='M10 30c8-4 14 6 22 2s14-8 22-4v18l-14 6-16-6-14 6z' fill='%232e7d32'/%3E%3Cpath d='M10 40c10 0 14-6 22-4s12 4 22-2' stroke='%233d85c6' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style id="pageStyle"></style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:13px/1.35 "Segoe UI",Arial,Helvetica,sans-serif;color:#1f2328;background:#eef0f3}
+button,select,input,textarea{font:inherit}
+button{background:#fff;border:1px solid #c4c9d0;border-radius:4px;padding:3px 8px;cursor:pointer}
+button:hover{background:#f2f5f9}
+button.pri{background:#1f6feb;border-color:#1f6feb;color:#fff}
+button.pri:hover{background:#1a5fd0}
+button.on{background:#dbe8ff;border-color:#1f6feb}
+button.sm{padding:1px 5px;font-size:12px}
+input[type=number]{width:70px}
+input[type=color]{width:34px;height:22px;padding:0 1px;border:1px solid #c4c9d0;background:#fff;vertical-align:middle}
+select,input[type=text],input[type=number],textarea{border:1px solid #c4c9d0;border-radius:3px;padding:2px 4px;background:#fff}
+#app{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:5px 8px;background:#24292f;color:#fff}
+header .brand{font-weight:700;margin-right:8px;letter-spacing:.3px}
+header .sep{width:1px;height:20px;background:#57606a;margin:0 4px}
+header button{background:#32383f;border-color:#57606a;color:#fff}
+header button:hover{background:#424a53}
+header button.on{background:#1f6feb;border-color:#1f6feb}
+header select{background:#32383f;color:#fff;border-color:#57606a}
+header label{font-size:12px;color:#c9d1d9}
+main{display:grid;grid-template-columns:290px 1fr 0;min-height:0}
+main.lay{grid-template-columns:290px 1fr 280px}
+aside{background:#fff;border-right:1px solid #d0d7de;overflow:auto;min-height:0}
+#right{border-left:1px solid #d0d7de;border-right:0;display:none}
+main.lay #right{display:block}
+.sec{border-bottom:1px solid #e5e8ec;padding:8px}
+.sec h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#57606a;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.row>label{min-width:78px;color:#444}
+.lyr{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:4px;cursor:pointer;border:1px solid transparent}
+.lyr:hover{background:#f3f6fa}
+.lyr.act{background:#e6efff;border-color:#9ec1ff}
+.lyr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lyr .gt{font-size:10px;color:#6e7781;border:1px solid #d0d7de;border-radius:3px;padding:0 3px}
+.cls{display:grid;grid-template-columns:18px 34px 1fr 74px;gap:4px;align-items:center;margin:2px 0}
+.cls.g{grid-template-columns:34px 58px 58px 1fr}
+.cls input[type=text]{width:100%}
+.cls.g input[type=number]{width:58px}
+.muted{color:#6e7781;font-size:12px}
+#center{position:relative;display:grid;grid-template-rows:1fr auto;min-height:0;min-width:0}
+#views{position:relative;min-height:0}
+#mapView,#layoutView{position:absolute;inset:0}
+#mapView{background:#fff}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#bmAttr{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.8);font-size:11px;padding:1px 5px;color:#333;pointer-events:none}
+#bmAttr:empty{display:none}
+#maptools{position:absolute;top:8px;left:8px;display:flex;gap:4px;z-index:2}
+#layoutView{display:none;overflow:auto;background:#8c959f}
+#paperWrap{margin:20px auto;box-shadow:0 2px 12px rgba(0,0,0,.35);background:#fff;width:max-content}
+#lsvg{display:block;touch-action:none}
+#laytools{position:sticky;top:0;left:0;z-index:3;display:flex;gap:4px;flex-wrap:wrap;padding:6px;background:rgba(36,41,47,.85)}
+#laytools button{background:#32383f;color:#fff;border-color:#57606a}
+#attr{display:none;height:240px;border-top:2px solid #d0d7de;background:#fff;flex-direction:column}
+#attr.open{display:flex}
+#attrBar{display:flex;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid #e5e8ec;flex-wrap:wrap}
+#attrWrap{overflow:auto;flex:1}
+table.at{border-collapse:collapse;font-size:12px;min-width:100%}
+table.at th,table.at td{border:1px solid #e1e4e8;padding:2px 6px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+table.at th{background:#f6f8fa;position:sticky;top:0;text-align:left}
+table.at tr.sel td{background:#fff3c4}
+table.at td input{width:100%;border:1px solid #1f6feb;padding:0 2px}
+footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px solid #d0d7de;font-size:12px;color:#57606a}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:8px;min-width:340px;max-width:640px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.modal h3{margin:0;padding:10px 14px;border-bottom:1px solid #e5e8ec;font-size:15px}
+.modal .mb{padding:12px 14px;overflow:auto}
+.modal .mf{padding:8px 14px;border-top:1px solid #e5e8ec;display:flex;gap:6px;justify-content:flex-end}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{padding:4px 0;border-bottom:1px solid #f0f2f4}
+.chk .ok{color:#1a7f37}.chk .warn{color:#9a6700}.chk .err{color:#cf222e}
+.chk small{display:block;color:#6e7781;margin-left:20px}
+#toast{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);background:#24292f;color:#fff;padding:7px 14px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:200;max-width:80%}
+#toast.show{opacity:1}
+#drop{position:fixed;inset:0;background:rgba(31,111,235,.15);border:4px dashed #1f6feb;display:none;align-items:center;justify-content:center;font-size:22px;color:#1f6feb;z-index:90;pointer-events:none}
+#printArea{display:none}
+@media print{
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block}
+ #printArea svg{display:block}
+ html,body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <span class="brand">CartoLab</span>
+ <button id="bOpen" title="Selecione TODOS os arquivos do shapefile (.shp .shx .dbf .prj .cpg) com Ctrl, ou um .zip; também GeoJSON e DXF">Abrir dados</button>
+ <button id="bOpenDir" title="Abre todos os shapefiles, GeoJSON e DXF de uma pasta">Abrir pasta</button>
+ <button id="bOpenProj">Abrir projeto</button>
+ <button id="bSaveProj">Salvar projeto</button>
+ <span class="sep"></span>
+ <button id="tabMap" class="on">Mapa</button>
+ <button id="tabLay">Layout</button>
+ <button id="bAttr">Tabela de atributos</button>
+ <span class="sep"></span>
+ <label>SRC do projeto</label>
+ <select id="selCrs"></select>
+ <span class="sep"></span>
+ <button id="bCheck">Verificar mapa</button>
+ <button id="bPDF">PDF</button>
+ <button id="bPNG">PNG</button>
+ <button id="bSVG">SVG</button>
+ <button id="bGeo">GeoJSON da camada</button>
+ <span style="flex:1"></span>
+ <button id="bInstall" title="Criar atalho na área de trabalho que abre o CartoLab em janela própria">Instalar</button>
+ <button id="bFull" title="Tela cheia (F11)">Tela cheia</button>
+ <button id="bHelp">Ajuda</button>
+</header>
+<main id="main">
+ <aside id="left">
+  <div class="sec"><h4>Imagem de fundo</h4><div id="bmPanel"></div></div>
+  <div class="sec"><h4>Camadas <span><button class="sm" id="bZoomAll" title="Ver tudo">Ver tudo</button></span></h4><div id="layers"></div></div>
+  <div class="sec" id="styleSec"><h4>Estilo da camada</h4><div id="style"><p class="muted">Abra um arquivo para começar. Você também pode arrastar os arquivos para a janela.</p></div></div>
+ </aside>
+ <div id="center">
+  <div id="views">
+   <div id="mapView">
+    <div id="maptools">
+     <button id="bPan" class="on" title="Navegar e selecionar">Navegar</button>
+     <button id="bEdit" title="Editar vértices da feição selecionada">Editar geometria</button>
+     <button id="bUndo" title="Desfazer edição (Ctrl+Z)">Desfazer</button>
+    </div>
+    <canvas id="cv"></canvas>
+    <div id="bmAttr"></div>
+   </div>
+   <div id="layoutView">
+    <div id="laytools">
+     <button data-add="map">+ Mapa</button><button data-add="title">+ Título</button><button data-add="legend">+ Legenda</button><button data-add="scalebar">+ Escala</button><button data-add="north">+ Norte</button><button data-add="text">+ Texto</button><button data-add="areas">+ Tabela de áreas</button><button data-add="image">+ Imagem</button>
+     <span style="flex:1"></span>
+     <button id="bZout">−</button><button id="bZfit">Ajustar</button><button id="bZin">+</button>
+    </div>
+    <div id="paperWrap"><svg id="lsvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+   </div>
+  </div>
+  <div id="attr"><div id="attrBar"></div><div id="attrWrap"></div></div>
+ </div>
+ <aside id="right"><div id="props"></div></aside>
+</main>
+<footer><span id="stCoord">—</span><span id="stScale"></span><span id="stInfo"></span></footer>
+</div>
+<input type="file" id="fIn" multiple accept=".shp,.shx,.dbf,.prj,.cpg,.zip,.geojson,.json,.dxf,.gpkg,.cartolab" hidden>
+<input type="file" id="fDir" webkitdirectory multiple hidden>
+<input type="file" id="fDbf" accept=".dbf,.cpg" multiple hidden>
+<input type="file" id="fProj" accept=".json,.cartolab" hidden>
+<input type="file" id="fImg" accept="image/*" hidden>
+<div id="drop">Solte os arquivos aqui</div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+/* ============ utilidades ============ */
+const $=s=>document.querySelector(s);
+const D2R=Math.PI/180,R2D=180/Math.PI;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const r2=v=>Math.round(v*100)/100;
+let _uid=1;const nid=p=>(p||'e')+(_uid++)+Math.random().toString(36).slice(2,6);
+const PT=0.3528; // mm por ponto tipográfico
+const FONT='Arial, Helvetica, sans-serif';
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function modal(title,body,buttons=[{t:'OK',v:true,primary:true}]){return new Promise(res=>{const m=document.createElement('div');m.className='modal-bg';m.innerHTML=`<div class="modal"><h3>${title}</h3><div class="mb">${body}</div><div class="mf">${buttons.map((b,i)=>`<button data-i="${i}" class="${b.primary?'pri':''}">${b.t}</button>`).join('')}</div></div>`;document.body.append(m);m.querySelector('.mf').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;const b=buttons[i];const v=typeof b.v==='function'?b.v(m):b.v;m.remove();res(v)})})}
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+/* ============ geodésia ============ */
+const ELL={GRS80:[6378137,1/298.257222101],WGS84:[6378137,1/298.257223563],GRS67:[6378160,1/298.25],INT24:[6378388,1/297]};
+// d = parâmetros de translação para SIRGAS 2000 (IBGE)
+const DATUM={SIRGAS2000:{n:'SIRGAS 2000',e:'GRS80',d:[0,0,0]},WGS84:{n:'WGS 84',e:'WGS84',d:[0,0,0]},SAD69:{n:'SAD69',e:'GRS67',d:[-67.35,3.88,-38.22]},CA:{n:'Córrego Alegre',e:'INT24',d:[-206.05,168.28,-3.82]}};
+function geo2ecef(lon,lat,[a,f]){const e2=f*(2-f),p=lat*D2R,l=lon*D2R,sp=Math.sin(p),N=a/Math.sqrt(1-e2*sp*sp);return[N*Math.cos(p)*Math.cos(l),N*Math.cos(p)*Math.sin(l),N*(1-e2)*sp]}
+function ecef2geo(X,Y,Z,[a,f]){const e2=f*(2-f),b=a*(1-f),ep2=(a*a-b*b)/(b*b),p=Math.hypot(X,Y),th=Math.atan2(Z*a,p*b);const lat=Math.atan2(Z+ep2*b*Math.sin(th)**3,p-e2*a*Math.cos(th)**3);return[Math.atan2(Y,X)*R2D,lat*R2D]}
+function datumShift(lon,lat,from,to){if(from===to)return[lon,lat];const A=DATUM[from],B=DATUM[to];let[X,Y,Z]=geo2ecef(lon,lat,ELL[A.e]);X+=A.d[0]-B.d[0];Y+=A.d[1]-B.d[1];Z+=A.d[2]-B.d[2];return ecef2geo(X,Y,Z,ELL[B.e])}
+function mArc(phi,a,e2){const e4=e2*e2,e6=e4*e2;return a*((1-e2/4-3*e4/64-5*e6/256)*phi-(3*e2/8+3*e4/32+45*e6/1024)*Math.sin(2*phi)+(15*e4/256+45*e6/1024)*Math.sin(4*phi)-(35*e6/3072)*Math.sin(6*phi))}
+function tmF(lon,lat,c){const[a,f]=ELL[DATUM[c.datum].e],e2=f*(2-f),ep2=e2/(1-e2),k0=c.k0;const phi=lat*D2R,sp=Math.sin(phi),cp=Math.cos(phi),tp=Math.tan(phi);const N=a/Math.sqrt(1-e2*sp*sp),T=tp*tp,C=ep2*cp*cp,A=cp*(lon-c.lon0)*D2R;const M=mArc(phi,a,e2),M0=mArc((c.lat0||0)*D2R,a,e2);const x=c.FE+k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120);const y=c.FN+k0*(M-M0+N*tp*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));return[x,y]}
+function tmI(x,y,c){const[a,f]=ELL[DATUM[c.datum].e],e2=f*(2-f),ep2=e2/(1-e2),k0=c.k0;const M0=mArc((c.lat0||0)*D2R,a,e2);const M=M0+(y-c.FN)/k0;const e4=e2*e2,e6=e4*e2;const mu=M/(a*(1-e2/4-3*e4/64-5*e6/256));const e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));const p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);const s1=Math.sin(p1),c1=Math.cos(p1),t1=Math.tan(p1);const N1=a/Math.sqrt(1-e2*s1*s1),T1=t1*t1,C1=ep2*c1*c1,R1=a*(1-e2)/Math.pow(1-e2*s1*s1,1.5),D=(x-c.FE)/(N1*k0);const lat=p1-(N1*t1/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*D**6/720);const lon=c.lon0+(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*D**5/120)/c1*R2D;return[lon,lat*R2D]}
+function utm(zone,south,datum='SIRGAS2000'){return{kind:'tm',datum,lon0:zone*6-183,k0:0.9996,FE:500000,FN:south?10000000:0,lat0:0}}
+function utmOf(c){if(!c||c.kind!=='tm'||Math.abs(c.k0-0.9996)>1e-7||Math.abs(c.FE-500000)>1e-6||c.lat0)return null;const z=(c.lon0+183)/6;if(Math.abs(z-Math.round(z))>1e-6)return null;return{zone:Math.round(z),south:c.FN>5e6}}
+function crsName(c){if(!c)return'?';const dn=DATUM[c.datum].n;if(c.kind==='geo')return dn+' (coordenadas geográficas)';const u=utmOf(c);return u?`${dn} / UTM zona ${u.zone}${u.south?'S':'N'}`:`${dn} / Transversa de Mercator (MC ${c.lon0}°)`}
+function crsEPSG(c){const u=utmOf(c);if(c.kind==='geo')return{SIRGAS2000:4674,WGS84:4326,SAD69:4618,CA:4225}[c.datum];if(u&&u.south&&c.datum==='SIRGAS2000')return 31960+u.zone;if(u&&u.south&&c.datum==='WGS84')return 32700+u.zone;return null}
+const sameCrs=(a,b)=>a.kind===b.kind&&a.datum===b.datum&&(a.kind==='geo'||(a.lon0===b.lon0&&a.k0===b.k0&&a.FE===b.FE&&a.FN===b.FN&&(a.lat0||0)===(b.lat0||0)));
+const toGeo=(x,y,c)=>c.kind==='geo'?[x,y]:tmI(x,y,c);
+const fromGeo=(lo,la,c)=>c.kind==='geo'?[lo,la]:tmF(lo,la,c);
+function transformer(src,dst){if(sameCrs(src,dst))return null;return(x,y)=>{let[lo,la]=toGeo(x,y,src);[lo,la]=datumShift(lo,la,src.datum,dst.datum);return fromGeo(lo,la,dst)}}
+function parsePrj(w){const u=w.toUpperCase();let datum='SIRGAS2000';if(/SAD[_ ]?69|SOUTH[_ ]AMERICAN[_ ](DATUM[_ ])?1969/.test(u))datum='SAD69';else if(/C[OÓ]RREGO|CORREGO/.test(u))datum='CA';else if(/WGS[_ ]?(19)?84/.test(u)&&!/SIRGAS/.test(u))datum='WGS84';
+ if(/^\s*PROJCS|PROJCRS/.test(u)){if(!/TRANSVERSE[_ ]MERCATOR/.test(u))return{unsupported:true};const p=n=>{const m=u.match(new RegExp('PARAMETER\\["'+n+'"\\s*,\\s*([-\\d.eE+]+)'));return m?+m[1]:null};
+  let lon0=p('CENTRAL_MERIDIAN'),FN=p('FALSE_NORTHING'),FE=p('FALSE_EASTING'),k0=p('SCALE_FACTOR'),lat0=p('LATITUDE_OF_ORIGIN');
+  const zm=u.match(/UTM[_ ]ZONE[_ ](\d{1,2})\s*([NS])/);if(lon0==null&&zm){lon0=+zm[1]*6-183;FN=zm[2]==='S'?1e7:0}
+  if(lon0==null)return{unsupported:true};return{kind:'tm',datum,lon0,k0:k0??0.9996,FE:FE??500000,FN:FN??0,lat0:lat0||0}}
+ return{kind:'geo',datum}}
+function crsOptions(sel){let h='';for(const d of Object.keys(DATUM))h+=`<option value="geo:${d}">${DATUM[d].n} — geográficas (lat/long)</option>`;for(const d of Object.keys(DATUM)){h+=`<optgroup label="${DATUM[d].n} / UTM">`;for(let z=18;z<=25;z++)h+=`<option value="utm:${d}:${z}:S">${DATUM[d].n} / UTM ${z}S</option>`;for(let z=18;z<=22;z++)h+=`<option value="utm:${d}:${z}:N">${DATUM[d].n} / UTM ${z}N</option>`;h+='</optgroup>'}return sel?h.replace(`value="${sel}"`,`value="${sel}" selected`):h}
+function crsFromKey(k){const p=k.split(':');return p[0]==='geo'?{kind:'geo',datum:p[1]}:utm(+p[2],p[3]==='S',p[1])}
+function crsKey(c){if(c.kind==='geo')return'geo:'+c.datum;const u=utmOf(c);return u?`utm:${c.datum}:${u.zone}:${u.south?'S':'N'}`:''}
+function dms(v,pos,neg,sec=true){const s=v<0?neg:pos;v=Math.abs(v);let d=Math.floor(v),m=Math.floor((v-d)*60),ss=Math.round(((v-d)*60-m)*60);if(ss===60){ss=0;m++}if(m===60){m=0;d++}return sec?`${d}°${String(m).padStart(2,'0')}'${String(ss).padStart(2,'0')}"${s}`:`${d}°${String(m).padStart(2,'0')}'${s}`}
+
+/* ============ estado ============ */
+const S={bm:{id:'none',op:1,layout:true,url:'',attr:'',max:20},crs:utm(23,true),layers:[],active:null,sel:null,dataVer:1,styleVer:1,edit:false,undo:[],lay:{paper:'A4',orient:'landscape',frame:true,els:[]},selEl:null,lz:0,tab:'map',dirty:false};
+const layerById=id=>S.layers.find(l=>l.id===id);
+const activeLayer=()=>layerById(S.active);
+
+/* ============ leitura de arquivos ============ */
+async function unzip(buf){const dv=new DataView(buf),out=[];let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-66000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)throw new Error('ZIP inválido');const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const td=new TextDecoder();
+ for(let k=0;k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);const name=td.decode(new Uint8Array(buf,p+46,nl));p+=46+nl+el+cl;if(name.endsWith('/'))continue;const nl2=dv.getUint16(lho+26,true),el2=dv.getUint16(lho+28,true);const data=new Uint8Array(buf,lho+30+nl2+el2,cs);let ab;
+  if(meth===0)ab=data.slice().buffer;else if(meth===8){if(typeof DecompressionStream==='undefined')throw new Error('Este navegador não descompacta ZIP; extraia os arquivos antes.');const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));ab=await new Response(ds).arrayBuffer()}else continue;
+  out.push({name:name.split('/').pop(),buf:ab})}return out}
+function parseShp(buf){const dv=new DataView(buf),len=buf.byteLength,out=[];let o=100;const st0=dv.getInt32(32,true)%10;while(o+8<=len){const cl=dv.getInt32(o+4,false)*2,b=o+8;if(b+4>len)break;const st=dv.getInt32(b,true),bt=st%10;
+ if(st===0)out.push(null);else if(bt===1)out.push([[[dv.getFloat64(b+4,true),dv.getFloat64(b+12,true)]]]);else if(bt===8){const np=dv.getInt32(b+36,true),g=[];for(let i=0;i<np;i++)g.push([[dv.getFloat64(b+40+i*16,true),dv.getFloat64(b+48+i*16,true)]]);out.push(g)}
+ else if(bt===3||bt===5){const npa=dv.getInt32(b+36,true),npt=dv.getInt32(b+40,true),pa=[];for(let i=0;i<npa;i++)pa.push(dv.getInt32(b+44+i*4,true));const pb=b+44+npa*4,g=[];for(let i=0;i<npa;i++){const s=pa[i],e=i+1<npa?pa[i+1]:npt,r=[];for(let j=s;j<e;j++)r.push([dv.getFloat64(pb+j*16,true),dv.getFloat64(pb+j*16+8,true)]);g.push(r)}out.push(g)}else out.push(null);o=b+cl}
+ return{gtype:st0===5?'polygon':st0===3?'line':'point',geoms:out}}
+function cpgEnc(t){t=(t||'').trim().toUpperCase();if(!t)return null;if(/UTF-?8/.test(t))return'utf-8';if(/1252|LATIN1|8859-1|8859_1|ANSI/.test(t))return'windows-1252';if(/850/.test(t))return'ibm850';return null}
+function parseDbf(buf,enc){const dv=new DataView(buf),n=dv.getUint32(4,true),hl=dv.getUint16(8,true),rl=dv.getUint16(10,true),fields=[];const asc=new TextDecoder('ascii');
+ for(let o=32;o+32<=hl&&dv.getUint8(o)!==0x0D;o+=32){let nm=asc.decode(new Uint8Array(buf,o,11));nm=nm.replace(/\0.*$/,'').trim();fields.push({name:nm,t:String.fromCharCode(dv.getUint8(o+11)),len:dv.getUint8(o+16),dec:dv.getUint8(o+17)})}
+ if(!enc){try{new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(buf,hl,Math.max(0,Math.min(buf.byteLength-hl,n*rl))));enc='utf-8'}catch(e){enc='windows-1252'}}
+ const td=new TextDecoder(enc),recs=[];for(let i=0;i<n;i++){const ro=hl+i*rl;if(ro+rl>buf.byteLength)break;let fo=ro+1;const p={};for(const f of fields){let s=td.decode(new Uint8Array(buf,fo,f.len)).replace(/\0/g,'').trim();fo+=f.len;
+  if(f.t==='N'||f.t==='F'){const v=parseFloat(s.replace(',','.'));p[f.name]=isNaN(v)?null:v}else if(f.t==='L')p[f.name]=/^[YyTtSs]/.test(s);else if(f.t==='D'&&s.length===8)p[f.name]=`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`;else p[f.name]=s}recs.push(p)}
+ return{fields:fields.map(f=>({name:f.name,t:(f.t==='N'||f.t==='F')?'N':'C'})),recs,enc}}
+function parseGeoJSON(o){const feats={};let gt=null;const push=(g,p)=>{if(!g)return;const t=g.type,c=g.coordinates;let geom,ty;
+ if(t==='Point'){geom=[[c.slice(0,2)]];ty='point'}else if(t==='MultiPoint'){geom=c.map(q=>[q.slice(0,2)]);ty='point'}else if(t==='LineString'){geom=[c.map(q=>q.slice(0,2))];ty='line'}else if(t==='MultiLineString'){geom=c.map(l=>l.map(q=>q.slice(0,2)));ty='line'}else if(t==='Polygon'){geom=c.map(r=>r.map(q=>q.slice(0,2)));ty='polygon'}else if(t==='MultiPolygon'){geom=c.flat().map(r=>r.map(q=>q.slice(0,2)));ty='polygon'}else if(t==='GeometryCollection'){g.geometries.forEach(x=>push(x,p));return}else return;
+ (feats[ty]=feats[ty]||[]).push({g:geom,p:{...(p||{})}})};
+ if(o.type==='FeatureCollection')o.features.forEach(f=>push(f.geometry,f.properties));else if(o.type==='Feature')push(o.geometry,o.properties);else push(o,{});
+ let crs=null;const cn=o.crs&&o.crs.properties&&o.crs.properties.name;if(cn){const m=String(cn).match(/(\d{4,5})\s*$/);if(m)crs=crsFromEPSG(+m[1])}
+ return{byType:feats,crs}}
+function crsFromEPSG(e){const g={4674:'SIRGAS2000',4326:'WGS84',4618:'SAD69',4225:'CA'};if(g[e])return{kind:'geo',datum:g[e]};if(e>=31978&&e<=31985)return utm(e-31960,true);if(e>=32718&&e<=32725)return utm(e-32700,true,'WGS84');if(e>=29188&&e<=29195)return utm(e-29170,true,'SAD69');return null}
+function parseDxf(text){const L=text.split(/\r?\n/),pr=[];for(let i=0;i+1<L.length;i+=2)pr.push([parseInt(L[i]),L[i+1].trim()]);let i=pr.findIndex((p,k)=>p[0]===2&&p[1]==='ENTITIES'&&pr[k-1]&&pr[k-1][1]==='SECTION');if(i<0)i=0;
+ const ents=[];let cur=null;for(i++;i<pr.length;i++){const[c,v]=pr[i];if(c===0){if(v==='ENDSEC')break;cur={t:v,c:[]};ents.push(cur)}else if(cur)cur.c.push([c,v])}
+ const get=(e,c)=>{const f=e.c.find(x=>x[0]===c);return f?f[1]:null},num=(e,c,d=0)=>{const v=get(e,c);return v==null?d:parseFloat(v)};
+ const out={polygon:[],line:[],point:[]};let skipped=0;
+ for(let k=0;k<ents.length;k++){const e=ents[k],lay=get(e,8)||'0';
+  if(e.t==='LWPOLYLINE'){const pts=[];let x=null;for(const[c,v]of e.c){if(c===10)x=+v;else if(c===20&&x!=null){pts.push([x,+v]);x=null}}const closed=(num(e,70)&1)===1;if(pts.length<2)continue;if(closed&&pts.length>2)out.polygon.push({g:[pts],p:{camada:lay}});else out.line.push({g:[pts],p:{camada:lay}})}
+  else if(e.t==='POLYLINE'){const pts=[];const closed=(num(e,70)&1)===1;k++;while(k<ents.length&&ents[k].t==='VERTEX'){pts.push([num(ents[k],10),num(ents[k],20)]);k++}if(pts.length<2)continue;if(closed&&pts.length>2)out.polygon.push({g:[pts],p:{camada:lay}});else out.line.push({g:[pts],p:{camada:lay}})}
+  else if(e.t==='LINE')out.line.push({g:[[[num(e,10),num(e,20)],[num(e,11),num(e,21)]]],p:{camada:lay}});
+  else if(e.t==='POINT'||e.t==='INSERT')out.point.push({g:[[[num(e,10),num(e,20)]]],p:{camada:lay,bloco:get(e,2)||''}});
+  else if(e.t==='TEXT'||e.t==='MTEXT')out.point.push({g:[[[num(e,10),num(e,20)]]],p:{camada:lay,texto:(get(e,1)||'').replace(/\\P/g,' ')}});
+  else if(e.t==='CIRCLE'){const cx=num(e,10),cy=num(e,20),r=num(e,40),pts=[];for(let a=0;a<64;a++)pts.push([cx+r*Math.cos(a/64*2*Math.PI),cy+r*Math.sin(a/64*2*Math.PI)]);out.polygon.push({g:[pts],p:{camada:lay}})}
+  else if(e.t==='ARC'){const cx=num(e,10),cy=num(e,20),r=num(e,40);let a0=num(e,50),a1=num(e,51);if(a1<a0)a1+=360;const pts=[];for(let a=0;a<=32;a++){const t=(a0+(a1-a0)*a/32)*D2R;pts.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}out.line.push({g:[pts],p:{camada:lay}})}
+  else if(e.t!=='SEQEND'&&e.t!=='VERTEX')skipped++}
+ return{out,skipped}}
+
+function fileEntry(f){return{name:f.name,buf:null,file:f,async ab(){return this.buf||(this.buf=await this.file.arrayBuffer())},async text(){return this.file?await this.file.text():new TextDecoder().decode(this.buf)}}}
+let missingDbf=[];
+function attachDbf(L,d){L.fields=d.fields;for(const f of L.feats)f.p=d.recs[f._i]||{};S.dataVer++;S.styleVer++;
+ const nUniq=fl=>new Set(L.feats.map(x=>x.p[fl.name])).size;const cf=autoClassField(L.fields,nUniq);if(cf&&L.gtype==='polygon'&&nUniq(cf)<=40){L.style.mode='cat';L.style.field=cf.name;L.style.palette='Uso da terra (sugestão)';L.style.classes=[];classifyCat(L)}
+ renderLayers();renderStyle();renderTable();redraw();invalidateLayout();toast(`Tabela de atributos anexada a "${L.name}": ${d.fields.length} campos (${d.enc}).`,5000)}
+function autoClassField(fields,nUniq){const txtF=fields.filter(f=>f.t==='C');return txtF.find(f=>/^(classe|class|classes|classname|class_name|nome_classe|nm_classe|nome|tema|uso|uso_solo|legenda|categoria|descricao|desc|lulc|cobertura|tipo|label)$/i.test(f.name))||txtF.find(f=>/class|tema|uso|cobert|legend|categ/i.test(f.name))||txtF.find(f=>{const n=nUniq(f);return n>=2&&n<=30})||fields.find(f=>/^(dn|gridcode|grid_code|value|valor|classe_id|class_id|id_classe|codigo|cod_classe)$/i.test(f.name))}
+async function warnMissingDbf(){if(!missingDbf.length)return;const list=missingDbf.slice();missingDbf=[];const L=S.layers.find(l=>l.name===list[0]);if(L){S.active=L.id;renderLayers();renderStyle()}
+ const r=await modal('Tabela de atributos não encontrada',`<p>O shapefile <b>${esc(list.join(', '))}</b> foi aberto <b>sem o arquivo .dbf</b>, que guarda a tabela de atributos (as classes). Por isso o campo de classes aparece vazio.</p><p>O navegador só lê os arquivos que você seleciona; ele não busca sozinho os arquivos vizinhos, como faz o QGIS.</p><p>Para corrigir:</p><ul><li><b>Selecionar o .dbf agora</b>: escolha <code>${esc(list[0])}.dbf</code> (e o .cpg, se houver). A tabela é anexada à camada já aberta.</li><li>Da próxima vez, use <b>Abrir pasta</b>, ou selecione todos os arquivos do shapefile juntos (Ctrl+clique ou Ctrl+A), ou abra o .zip.</li></ul>`,[{t:'Agora não',v:false},{t:'Selecionar o .dbf agora',primary:true,v:true}]);
+ if(r)$('#fDbf').click()}
+async function handleFiles(list){await handleFiles0(list);await warnMissingDbf()}
+async function handleFiles0(list){let ents=[...list].map(fileEntry);const exp=[];for(const e of ents){if(/\.zip$/i.test(e.name)){try{const z=await unzip(await e.ab());z.forEach(x=>exp.push({name:x.name,buf:x.buf,async ab(){return this.buf},async text(){return new TextDecoder().decode(this.buf)}}))}catch(err){toast('Erro no ZIP: '+err.message,5000)}}else exp.push(e)}
+ const groups={};for(const e of exp){const m=e.name.match(/^(.*)\.([^.]+)$/);if(!m)continue;const b=m[1],x=m[2].toLowerCase();(groups[b.toLowerCase()]=groups[b.toLowerCase()]||{base:b})[x]=e}
+ for(const g of Object.values(groups)){try{
+  if(g.cartolab){loadProject(JSON.parse(await g.cartolab.text()));continue}
+  if(g.shp){const shp=parseShp(await g.shp.ab());let dbf={fields:[],recs:[]};if(g.dbf)dbf=parseDbf(await g.dbf.ab(),g.cpg?cpgEnc(await g.cpg.text()):null);let crs=null;if(g.prj){crs=parsePrj(await g.prj.text());if(crs.unsupported){toast('Projeção do .prj não suportada; informe o SRC.',4000);crs=null}}
+   const feats=[];shp.geoms.forEach((gm,i)=>{if(gm&&gm.length)feats.push({g:gm,p:dbf.recs[i]||{},_i:i})});
+   if(g.dbf&&dbf.recs.length!==shp.geoms.length)toast(`Atenção: o .dbf tem ${dbf.recs.length} registros e o .shp tem ${shp.geoms.length} geometrias.`,6000);
+   if(!g.dbf)missingDbf.push(g.base);
+   await addLayer({name:g.base,gtype:shp.gtype,feats,fields:dbf.fields,crs,note:g.dbf?'DBF: '+dbf.enc:''})}
+  else if(g.geojson||g.json){const o=JSON.parse(await(g.geojson||g.json).text());if(o.app==='cartolab'){loadProject(o);continue}const r=parseGeoJSON(o);let crs=r.crs;for(const ty of['polygon','line','point'])if(r.byType[ty]&&r.byType[ty].length){await addLayer({name:g.base+(Object.keys(r.byType).length>1?' — '+{polygon:'polígonos',line:'linhas',point:'pontos'}[ty]:''),gtype:ty,feats:r.byType[ty],fields:null,crs,geojson:true});crs=layerCrsMemo}}
+  else if(g.dxf){const r=parseDxf(await g.dxf.text());let crs=null;const names={polygon:'polígonos',line:'linhas',point:'pontos'};for(const ty of['polygon','line','point'])if(r.out[ty].length){await addLayer({name:g.base+' — '+names[ty],gtype:ty,feats:r.out[ty],fields:null,crs,dxf:true});crs=layerCrsMemo}if(r.skipped)toast(r.skipped+' entidades DXF não suportadas foram ignoradas.',4000)}
+  else if(g.gpkg){await modal('GeoPackage','<p>A leitura de GeoPackage entra na próxima versão do CartoLab.</p><p>Por enquanto, exporte a camada como <b>Shapefile</b> ou <b>GeoJSON</b> (no SPRING, QGIS ou TerraView) e abra aqui.</p>')}
+  else if(g.dbf){const L=S.layers.find(l=>norm(l.name)===norm(g.base)&&l.feats.length&&l.feats[0]._i!=null);if(L){const d=parseDbf(await g.dbf.ab(),g.cpg?cpgEnc(await g.cpg.text()):null);attachDbf(L,d)}else toast(`"${g.base}.dbf": selecione também o arquivo .shp (ou use Abrir pasta).`,6000)}
+  else if(g.shx||g.prj){toast(`"${g.base}": selecione também o arquivo .shp.`,4000)}
+ }catch(err){console.error(err);toast(`Erro ao ler "${g.base}": ${err.message}`,6000)}}
+}
+let layerCrsMemo=null;
+function guessCrsKey(feats){let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const f of feats.slice(0,500))for(const r of f.g)for(const p of r){if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]}
+ if(x0>=-180&&x1<=180&&y0>=-90&&y1<=90)return'geo:SIRGAS2000';const u=utmOf(S.crs);return u?`utm:SIRGAS2000:${u.zone}:${u.south?'S':'N'}`:'utm:SIRGAS2000:23:S'}
+async function askCrs(name,feats,why){const k=guessCrsKey(feats);return modal('Sistema de referência de "'+esc(name)+'"',`<p>${why}</p><p>Escolha o SRC em que as coordenadas deste arquivo estão:</p><select id="mCrs" style="width:100%">${crsOptions(k)}</select><p class="muted">Sugestão baseada nas coordenadas. Dados do SPRING geralmente usam o SRC do banco de dados (ex.: SIRGAS 2000 / UTM).</p>`,[{t:'Cancelar',v:null},{t:'Usar este SRC',primary:true,v:m=>crsFromKey(m.querySelector('#mCrs').value)}])}
+function bboxOf(g){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const r of g)for(const p of r){if(p[0]<a)a=p[0];if(p[0]>c)c=p[0];if(p[1]<b)b=p[1];if(p[1]>d)d=p[1]}return[a,b,c,d]}
+async function addLayer({name,gtype,feats,fields,crs,note,geojson,dxf}){
+ if(!feats.length){toast(`"${name}" não tem feições.`);return}
+ if(!crs){if(geojson){const k=guessCrsKey(feats);crs=k.startsWith('geo')?{kind:'geo',datum:'WGS84'}:null}if(!crs)crs=await askCrs(name,feats,dxf?'Arquivos DXF não guardam o sistema de referência.':'O arquivo não informa o sistema de referência (.prj ausente).');if(!crs)return}
+ layerCrsMemo=crs;
+ if(!S.layers.length){let u=utmOf(crs);if(u&&crs.datum!=='SIRGAS2000')u=u;if(!u){let lo=0,la=0,n=0;for(const f of feats.slice(0,200)){const p=f.g[0][0];const q=toGeo(p[0],p[1],crs);lo+=q[0];la+=q[1];n++}lo/=n;la/=n;u={zone:Math.floor((lo+180)/6)+1,south:la<0}}S.crs=utm(u.zone,u.south);fillCrsSelect()}
+ const tf=transformer(crs,S.crs);if(tf)for(const f of feats)f.g=f.g.map(r=>r.map(p=>tf(p[0],p[1])));
+ for(const f of feats)f.bb=bboxOf(f.g);
+ if(!fields){const keys=new Map();for(const f of feats)for(const[k,v]of Object.entries(f.p)){const t=typeof v==='number'?'N':'C';if(!keys.has(k)||keys.get(k)==='N'&&t==='C'&&v!=null)keys.set(k,t)}fields=[...keys].map(([name,t])=>({name,t}))}
+ const L={id:nid('L'),name,gtype,feats,fields,visible:true,srcCrs:crsName(crs),style:defaultStyle(gtype,S.layers.length)};L.style.legendName=name;
+ // sugestão automática de classificação por categoria (resultado de classificação)
+ const nUniq=f=>new Set(feats.map(x=>x.p[f.name])).size;const cf=autoClassField(fields,nUniq);
+ if(cf&&gtype==='polygon'){const nu=nUniq(cf);if(nu>=1&&nu<=40){L.style.mode='cat';L.style.field=cf.name;L.style.palette='Uso da terra (sugestão)';classifyCat(L)}}
+ S.layers.unshift(L);S.active=L.id;S.dataVer++;S.dirty=true;
+ if(S.layers.length===1)zoomAll();
+ renderLayers();renderStyle();renderTable();redraw();invalidateLayout();
+ toast(`Camada "${name}" carregada: ${feats.length} feições. SRC de origem: ${crsName(crs)}${note?' · '+note:''}`,4500)}
+
+/* ============ estilos e classificação ============ */
+const QUAL={'Uso da terra (sugestão)':null,'Qualitativa forte':['#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#e6ab02','#a6761d','#666666'],'Qualitativa suave':['#8dd3c7','#ffffb3','#bebada','#fb8072','#80b1d3','#fdb462','#b3de69','#fccde5','#d9d9d9','#bc80bd','#ccebc5','#ffed6f'],'Pareada':['#a6cee3','#1f78b4','#b2df8a','#33a02c','#fb9a99','#e31a1c','#fdbf6f','#ff7f00','#cab2d6','#6a3d9a','#ffff99','#b15928'],'Tons de cinza':['#f0f0f0','#bdbdbd','#969696','#636363','#252525']};
+// ordem importa: termos mais específicos primeiro
+const LANDUSE=[[/agua|rio|lago|represa|reservat|hidrog|corpo d|piscina/,'#3d85c6'],[/futebol|campo esport|gramado esport/,'#66bd63'],[/quadra.*areia|areia/,'#f1d9a0'],[/quadra|poliesport|esportiv/,'#8073ac'],[/telhado.*(ceram|barro)|ceramic/,'#c0504d'],[/telhado|fibrocim|metalic|amianto|cobertura met/,'#9fb7c9'],[/solo|expost|nao paviment|terra batida|minera/,'#c9a27e'],[/asfalto|pavimento escuro|pavimentad/,'#525252'],[/calcad|concreto|cimento|pavimento claro|pavimento/,'#cfcfcf'],[/urban|cidade|edific|constru|area constr/,'#d9534f'],[/cerrado/,'#9ccc65'],[/silvicult|eucalip|pinus|reflorest/,'#8d6e63'],[/arbor|arvore|mata|flores|nativa|ciliar|capoeira|caatinga/,'#2e7d32'],[/herbac|gramad|grama|rasteir|arbust/,'#a6d96a'],[/vegeta/,'#4caf50'],[/varzea|umid|brejo|alagad|mangue/,'#80cbc4'],[/pastag|pasto|campo|gramin/,'#e9df82'],[/cana/,'#c0dc6c'],[/cafe/,'#a1683a'],[/agric|cultur|lavour|soja|milho|plant|cultivo|irrig|pivo|horta/,'#f4b350'],[/nuvem/,'#f5f5f5'],[/sombra/,'#616161'],[/estrada|rodov|via/,'#9e9e9e']];
+const DISTINCT=['#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#e6ab02','#a6761d','#1f78b4','#b2df8a','#fb9a99','#fdbf6f','#cab2d6','#ffff99','#b15928','#8dd3c7','#bebada','#80b1d3','#fccde5','#bc80bd','#ccebc5','#ffed6f','#999999'];
+const RAMPS={'Verdes':['#edf8e9','#74c476','#006d2c'],'Azuis':['#eff3ff','#6baed6','#08519c'],'Vermelhos':['#fee5d9','#fb6a4a','#a50f15'],'Laranjas':['#feedde','#fd8d3c','#a63603'],'Roxos':['#f2f0f7','#9e9ac8','#54278f'],'Cinzas':['#f7f7f7','#969696','#252525'],'Amarelo–Vermelho':['#ffffb2','#fd8d3c','#bd0026'],'Amarelo–Verde':['#ffffcc','#78c679','#006837'],'Vermelho–Verde (divergente)':['#d7191c','#ffffbf','#1a9641'],'Marrom–Azul (divergente)':['#a6611a','#f5f5f5','#018571'],'Hipsométrica':['#1a9850','#fee08b','#d73027','#7f3b08']};
+const PATS=[['solid','Sólido'],['none','Sem preenchimento'],['diag','Hachura /'],['diag2','Hachura \\'],['cross','Hachura cruzada'],['horiz','Linhas horizontais'],['vert','Linhas verticais'],['dots','Pontilhado']];
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgb2hex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+function rampAt(st,t){const n=st.length-1,i=Math.min(n-1,Math.floor(t*n)),u=t*n-i,a=hex2rgb(st[i]),b=hex2rgb(st[i+1]);return rgb2hex(a.map((v,k)=>v+(b[k]-v)*u))}
+function rampN(name,n,inv){const st=RAMPS[name]||RAMPS.Verdes,o=[];for(let i=0;i<n;i++)o.push(rampAt(st,n===1?.5:i/(n-1)));return inv?o.reverse():o}
+const DEFCOL=['#8dd3c7','#fdb462','#80b1d3','#b3de69','#fb8072','#bebada','#fccde5','#ccebc5'];
+function defaultStyle(gt,i){return{mode:'single',fill:gt==='line'?'#1f78b4':gt==='point'?'#e31a1c':DEFCOL[i%DEFCOL.length],pattern:'solid',stroke:gt==='point'?'#000000':'#4d4d4d',sw:gt==='point'?0.15:0.1,lw:0.35,outline:true,op:1,psize:2.2,pshape:'circle',field:'',palette:'Qualitativa suave',ramp:'Verdes',inv:false,method:'jenks',n:5,classes:[],nodata:'#cccccc',lbl:{field:'',fs:7,color:'#000000',halo:true},legendName:'',showInLegend:true}}
+function catColor(v,i,pal,used){const pick=c=>{if(!used||!used.has(c)){used&&used.add(c);return c}const f=DISTINCT.find(d=>!used.has(d))||DISTINCT[i%DISTINCT.length];used.add(f);return f};
+ if(pal==='Uso da terra (sugestão)'){const s=norm(v);for(const[re,c]of LANDUSE)if(re.test(s))return pick(c);return pick(DISTINCT[i%DISTINCT.length])}const p=QUAL[pal]||QUAL['Qualitativa suave'];return p[i%p.length]}
+function classifyCat(L){const s=L.style;if(!s.field)return;const vals=[...new Set(L.feats.map(f=>String(f.p[s.field]??'')))];vals.sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));if(vals.length>80){toast(`O campo tem ${vals.length} valores distintos; mostrando os 80 primeiros.`,4000);vals.length=80}
+ // primeiro as classes reconhecidas pelo nome, para que recebam a cor típica; as demais recebem cores distintas
+ const used=new Set(),col=new Map();if(s.palette==='Uso da terra (sugestão)'){vals.forEach(v=>{const n=norm(v);if(LANDUSE.some(([re])=>re.test(n)))col.set(v,catColor(v,0,s.palette,used))})}vals.forEach((v,i)=>{if(!col.has(v))col.set(v,catColor(v,i,s.palette,s.palette==='Uso da terra (sugestão)'?used:null))});
+ const old=new Map(s.classes.map(c=>[c.v,c]));s.classes=vals.map(v=>old.get(v)&&s._keep?old.get(v):{v,label:v===''?'(vazio)':v,color:col.get(v),pattern:'solid'});s._keep=false}
+function numVals(L,f){return L.feats.map(x=>x.p[f]).filter(v=>v!=null&&v!==''&&isFinite(+v)).map(Number)}
+function jenks(data,k){data=data.slice().sort((a,b)=>a-b);const n=data.length;if(n<=k)return[...new Set(data)];const lo=Array.from({length:n+1},()=>new Array(k+1).fill(0)),va=Array.from({length:n+1},()=>new Array(k+1).fill(0));for(let i=1;i<=k;i++){lo[1][i]=1;for(let j=2;j<=n;j++)va[j][i]=Infinity}
+ for(let l=2;l<=n;l++){let s1=0,s2=0,w=0,v=0;for(let m=1;m<=l;m++){const i3=l-m+1,val=data[i3-1];s2+=val*val;s1+=val;w++;v=s2-s1*s1/w;const i4=i3-1;if(i4!==0)for(let j=2;j<=k;j++)if(va[l][j]>=v+va[i4][j-1]){lo[l][j]=i3;va[l][j]=v+va[i4][j-1]}}lo[l][1]=1;va[l][1]=v}
+ const br=new Array(k+1);br[k]=data[n-1];br[0]=data[0];let kk=n;for(let j=k;j>=2;j--){const id=lo[kk][j]-2;br[j-1]=data[Math.max(0,id)];kk=lo[kk][j]-1}return br}
+function decimalsFor(min,max){const r=Math.abs(max-min);return r<1?3:r<10?2:r<100?1:0}
+function classifyGrad(L){const s=L.style;if(!s.field)return;let v=numVals(L,s.field);if(!v.length){toast('O campo escolhido não tem valores numéricos.');return}v.sort((a,b)=>a-b);const n=Math.max(2,Math.min(12,+s.n||5)),mn=v[0],mx=v[v.length-1];let br;
+ if(s.method==='manual'&&s.classes.length){return}
+ if(s.method==='equal'){br=[];for(let i=0;i<=n;i++)br.push(mn+(mx-mn)*i/n)}
+ else if(s.method==='quantile'){br=[mn];for(let i=1;i<n;i++)br.push(v[Math.round(i*(v.length-1)/n)]);br.push(mx)}
+ else if(s.method==='stddev'){const mean=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)**2,0)/v.length)||1;br=[mn];for(let i=1;i<n;i++){const b=mean+(i-n/2)*sd;if(b>mn&&b<mx)br.push(b)}br.push(mx)}
+ else{let smp=v;if(v.length>1500){smp=[];for(let i=0;i<1500;i++)smp.push(v[Math.round(i*(v.length-1)/1499)])}br=jenks(smp,n);br[0]=mn;br[br.length-1]=mx}
+ br=[...new Set(br)];const k=br.length-1,cols=rampN(s.ramp,Math.max(1,k),s.inv),d=decimalsFor(mn,mx);s.classes=[];for(let i=0;i<k;i++)s.classes.push({min:br[i],max:br[i+1],color:cols[i],label:`${fmt(br[i],d)} – ${fmt(br[i+1],d)}`});if(!k)s.classes=[{min:mn,max:mx,color:cols[0],label:fmt(mn,d)}]}
+function regradColors(L){const s=L.style,c=rampN(s.ramp,s.classes.length,s.inv);s.classes.forEach((k,i)=>k.color=c[i])}
+function symbol(L,f){const s=L.style;let fill=s.fill,pat=s.pattern;
+ if(s.mode==='cat'){const v=String(f.p[s.field]??'');const c=s.classes.find(c=>c.v===v);if(!c)return null;if(c.hidden)return null;fill=c.color;pat=c.pattern||'solid'}
+ else if(s.mode==='grad'){const raw=f.p[s.field];if(raw==null||raw===''||!isFinite(+raw)){fill=s.nodata}else{const v=+raw;const c=s.classes.find((c,i)=>v>=c.min-1e-12&&v<=c.max+1e-12)||(s.classes.length?(v<s.classes[0].min?s.classes[0]:s.classes[s.classes.length-1]):null);if(c)fill=c.color}}
+ return{fill,pat,stroke:s.stroke,sw:s.outline?s.sw:0,lw:s.lw,op:s.op,psize:s.psize,pshape:s.pshape}}
+function legendEntries(L){const s=L.style,base={stroke:s.stroke,sw:s.outline?s.sw:0,lw:s.lw,op:s.op,psize:s.psize,pshape:s.pshape};if(s.mode==='single')return[{label:s.legendName||L.name,sym:{...base,fill:s.fill,pat:s.pattern}}];
+ const used=s.mode==='cat'?new Set(L.feats.map(f=>String(f.p[s.field]??''))):null;
+ return s.classes.filter(c=>!c.hidden&&(!used||used.has(c.v))).map(c=>({label:c.label,sym:{...base,fill:c.color,pat:s.mode==='cat'?(c.pattern||'solid'):'solid'}}))}
+
+/* ============ geometria ============ */
+function ringArea(r){let a=0;for(let i=0,n=r.length,j=n-1;i<n;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return a/2}
+function pip(x,y,r){let c=false;for(let i=0,n=r.length,j=n-1;i<n;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+function depths(g){return g.map((r,i)=>{let d=0;const p=r[0];g.forEach((o,j)=>{if(i!==j&&pip(p[0],p[1],o))d++});return d})}
+function featArea(f){const g=f.g;if(g.length===1)return Math.abs(ringArea(g[0]));const d=depths(g);return g.reduce((a,r,i)=>a+(d[i]%2?-1:1)*Math.abs(ringArea(r)),0)}
+function groupRings(g){if(g.length===1)return[[g[0]]];const d=depths(g),polys=[];g.forEach((r,i)=>{if(d[i]%2===0)polys.push({o:r,h:[]})});g.forEach((r,i)=>{if(d[i]%2===1){const p=polys.find(P=>pip(r[0][0],r[0][1],P.o));if(p)p.h.push(r)}});return polys.map(p=>[p.o,...p.h])}
+function labelPoint(f,gt){if(gt==='point')return f.g[0][0];if(gt==='line'){const r=f.g[0];return r[Math.floor(r.length/2)]}
+ let best=f.g[0],ba=0;for(const r of f.g){const a=Math.abs(ringArea(r));if(a>ba){ba=a;best=r}}const bb=bboxOf([best]);let y=(bb[1]+bb[3])/2;const xs=[];for(const r of f.g)for(let i=0,n=r.length,j=n-1;i<n;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y))xs.push(xi+(y-yi)*(xj-xi)/(yj-yi))}xs.sort((a,b)=>a-b);let bx=(bb[0]+bb[2])/2,bw=-1;for(let i=0;i+1<xs.length;i+=2){if(xs[i+1]-xs[i]>bw){bw=xs[i+1]-xs[i];bx=(xs[i]+xs[i+1])/2}}return[bx,y]}
+function dataExtent(onlyVisible=true){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const L of S.layers){if(onlyVisible&&!L.visible)continue;for(const f of L.feats){const q=f.bb;if(q[0]<a)a=q[0];if(q[1]<b)b=q[1];if(q[2]>c)c=q[2];if(q[3]>d)d=q[3]}}return isFinite(a)?[a,b,c,d]:null}
+
+/* ============ imagem de fundo (tiles XYZ em Web Mercator, reprojetados para o UTM do projeto) ============ */
+const BM={esri:{n:'Esri — Imagem de satélite',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',max:19,attr:'Imagem: Esri, Maxar, Earthstar Geographics e comunidade de usuários GIS'},
+ esritopo:{n:'Esri — Mapa topográfico',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',max:19,attr:'Mapa: Esri e colaboradores'},
+ osm:{n:'OpenStreetMap',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',max:19,attr:'© colaboradores do OpenStreetMap'},
+ custom:{n:'Servidor XYZ personalizado',url:'',max:20,attr:''}};
+function bmDef(){if(S.bm.id==='none'||!BM[S.bm.id])return null;const d=BM[S.bm.id];return S.bm.id==='custom'?{url:S.bm.url,max:+S.bm.max||20,attr:S.bm.attr||''}:d}
+const tileCache=new Map();let tileErr=0;
+const tileUrl=(t,z,x,y)=>t.replace('{z}',z).replace('{x}',x).replace('{y}',y).replace('{-y}',(1<<z)-1-y);
+function getTile(url,cb){let im=tileCache.get(url);if(im){tileCache.delete(url);tileCache.set(url,im);return im}im=new Image();im.crossOrigin='anonymous';im._ok=false;im.onload=()=>{im._ok=true;cb&&cb()};im.onerror=()=>{im._err=true;tileErr++;if(tileErr===4)toast('Não foi possível carregar a imagem de fundo. Verifique a conexão com a internet ou o endereço do servidor.',6000)};im.src=url;tileCache.set(url,im);if(tileCache.size>600)tileCache.delete(tileCache.keys().next().value);return im}
+const lon2t=(lo,z)=>(lo+180)/360*2**z,lat2t=(la,z)=>{const r=la*D2R;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
+const t2lon=(x,z)=>x/2**z*360-180,t2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*R2D;
+function tilePlan(bb,res,maxZ,maxTiles=160){let lo0=Infinity,lo1=-Infinity,la0=Infinity,la1=-Infinity;for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const[lo,la]=tmI(bb[0]+(bb[2]-bb[0])*i/4,bb[1]+(bb[3]-bb[1])*j/4,S.crs);lo0=Math.min(lo0,lo);lo1=Math.max(lo1,lo);la0=Math.min(la0,la);la1=Math.max(la1,la)}
+ la0=Math.max(la0,-85);la1=Math.min(la1,85);if(!(lo1>lo0))return[];let z=Math.round(Math.log2(156543.034*Math.cos((la0+la1)/2*D2R)/res));z=Math.max(0,Math.min(maxZ,z));
+ for(;z>=0;z--){const x0=Math.floor(lon2t(lo0,z)),x1=Math.floor(lon2t(lo1,z)),y0=Math.max(0,Math.floor(lat2t(la1,z))),y1=Math.min(2**z-1,Math.floor(lat2t(la0,z)));if((x1-x0+1)*(y1-y0+1)<=maxTiles){const n=2**z,t=[];for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)t.push([z,((x%n)+n)%n,y,x]);return t}}return[]}
+// cada tile é desenhado com uma transformação afim definida por três cantos já projetados em UTM
+function drawTiles(c,d,tiles,w2p,k,cb){for(const[z,x,y,xr]of tiles){const im=getTile(tileUrl(d.url,z,x,y),cb);if(!im._ok)continue;const P=(tx,ty)=>{const[X,Y]=tmF(t2lon(tx,z),t2lat(ty,z),S.crs);return w2p(X,Y)};const tl=P(xr,y),tr=P(xr+1,y),bl=P(xr,y+1);
+ c.setTransform(k*(tr[0]-tl[0])/256,k*(tr[1]-tl[1])/256,k*(bl[0]-tl[0])/256,k*(bl[1]-tl[1])/256,k*tl[0],k*tl[1]);c.drawImage(im,-0.4,-0.4,256.8,256.8)}c.setTransform(k,0,0,k,0,0)}
+const bmL=new Map();
+function layoutBMKey(m){const d=bmDef();return d&&d.url&&S.bm.layout?JSON.stringify([d.url,r2(m.w),r2(m.h),m.scale,Math.round(m.cx*10),Math.round(m.cy*10),S.crs.lon0,S.crs.FN]):null}
+function layoutBMImage(m){const key=layoutBMKey(m);if(!key)return'';let e=bmL.get(m.id);if(e&&e.key===key)return e.url?`<image href="${e.url}" x="0" y="0" width="${r2(m.w)}" height="${r2(m.h)}" preserveAspectRatio="none" opacity="${S.bm.op}"/>`:'';
+ if(e)clearTimeout(e.t);e={key,url:null};bmL.set(m.id,e);e.p=new Promise(res=>{e.t=setTimeout(()=>buildLayoutBM(m,e).then(res,res),ld?500:30)});return''}
+async function buildLayoutBM(m,e){const d=bmDef();if(!d)return;const pxmm=Math.min(8,Math.sqrt(14e6/(m.w*m.h))),W=Math.ceil(m.w*pxmm),H=Math.ceil(m.h*pxmm),k=1000/m.scale*pxmm;const bb=[m.cx-W/2/k,m.cy-H/2/k,m.cx+W/2/k,m.cy+H/2/k];const tiles=tilePlan(bb,1/k,d.max,400);
+ await Promise.all(tiles.map(([z,x,y])=>new Promise(r=>{const im=getTile(tileUrl(d.url,z,x,y),null);if(im._ok||im._err)return r();im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true});setTimeout(r,20000)})));
+ if(bmL.get(m.id)!==e)return;const c2=document.createElement('canvas');c2.width=W;c2.height=H;const c=c2.getContext('2d');drawTiles(c,d,tiles,(X,Y)=>[(X-m.cx)*k+W/2,H/2-(Y-m.cy)*k],1,null);
+ try{e.url=c2.toDataURL('image/jpeg',0.9)}catch(err){e.url=null;toast('O servidor da imagem não permite usá-la na exportação (CORS).',6000)}invalidateLayout()}
+async function ensureBasemaps(){if(!bmDef())return;if(S.tab!=='layout')setTab('layout');for(const m of mapEls())layoutBMImage(m);const ps=mapEls().map(m=>bmL.get(m.id)).filter(e=>e&&!e.url).map(e=>e.p);if(ps.length){toast('Carregando a imagem de fundo para exportação…',8000);await Promise.all(ps)}renderLayout()}
+function renderBM(){const b=S.bm,d=BM[b.id];$('#bmPanel').innerHTML=`<div class="row"><select id="bmSel" style="flex:1"><option value="none">Nenhuma</option>${Object.entries(BM).map(([k,v])=>`<option value="${k}" ${k===b.id?'selected':''}>${v.n}</option>`).join('')}</select></div>
+ ${b.id==='custom'?`<div class="row"><input id="bmUrl" type="text" style="flex:1" placeholder="https://.../{z}/{x}/{y}.png" value="${esc(b.url)}"></div><div class="row"><label>Atribuição</label><input id="bmAttrIn" type="text" style="flex:1" value="${esc(b.attr)}"></div><div class="row"><label>Zoom máx.</label><input id="bmMax" type="number" min="1" max="23" value="${b.max}"></div>`:''}
+ ${b.id!=='none'?`<div class="row"><label>Opacidade</label><input id="bmOp" type="range" min="0.1" max="1" step="0.05" value="${b.op}" style="flex:1"></div><div class="row"><label style="min-width:0"><input id="bmLay" type="checkbox" ${b.layout?'checked':''}> Usar no layout e na exportação</label></div><p class="muted">Requer internet. Para conferir o georreferenciamento, as feições devem coincidir com a imagem. Reduza a opacidade da camada para ver por baixo.</p>`:''}`}
+$('#bmPanel').addEventListener('change',e=>{const t=e.target,b=S.bm;if(t.id==='bmSel'){b.id=t.value;tileErr=0;renderBM()}if(t.id==='bmUrl'){b.url=t.value.trim();tileErr=0}if(t.id==='bmAttrIn')b.attr=t.value;if(t.id==='bmMax')b.max=+t.value;if(t.id==='bmOp')b.op=+t.value;if(t.id==='bmLay')b.layout=t.checked;S.dirty=true;redraw();invalidateLayout()});
+$('#bmPanel').addEventListener('input',e=>{if(e.target.id==='bmOp'){S.bm.op=+e.target.value;redraw()}});
+
+/* ============ vista do mapa (canvas) ============ */
+const cv=$('#cv'),ctx=cv.getContext('2d');let CW=1,CH=1;const V={cx:500000,cy:7500000,res:50};const PXMM=3.78;
+let DPR=1;
+function resizeCanvas(){const r=cv.getBoundingClientRect(),dpr=DPR=window.devicePixelRatio||1;CW=Math.max(1,r.width);CH=Math.max(1,r.height);cv.width=Math.round(CW*dpr);cv.height=Math.round(CH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);redraw()}
+const w2s=(x,y)=>[(x-V.cx)/V.res+CW/2,(V.cy-y)/V.res+CH/2],s2w=(sx,sy)=>[V.cx+(sx-CW/2)*V.res,V.cy-(sy-CH/2)*V.res];
+function zoomBB(bb,pad=1.08){if(!bb)return;V.cx=(bb[0]+bb[2])/2;V.cy=(bb[1]+bb[3])/2;V.res=Math.max((bb[2]-bb[0])/CW,(bb[3]-bb[1])/CH,1e-3)*pad;redraw()}
+function zoomAll(){zoomBB(dataExtent(false))}
+let _rp=false;function redraw(){if(_rp)return;_rp=true;requestAnimationFrame(()=>{_rp=false;drawMap()})}
+const patCache=new Map();
+function cvPattern(type,color){const k=type+color;if(patCache.has(k))return patCache.get(k);const s=8,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');x.strokeStyle=color;x.fillStyle=color;x.lineWidth=1;x.beginPath();if(type==='diag'||type==='cross'){x.moveTo(0,s);x.lineTo(s,0);x.moveTo(-1,1);x.lineTo(1,-1);x.moveTo(s-1,s+1);x.lineTo(s+1,s-1)}if(type==='diag2'||type==='cross'){x.moveTo(0,0);x.lineTo(s,s);x.moveTo(s-1,-1);x.lineTo(s+1,1);x.moveTo(-1,s-1);x.lineTo(1,s+1)}if(type==='horiz'){x.moveTo(0,s/2);x.lineTo(s,s/2)}if(type==='vert'){x.moveTo(s/2,0);x.lineTo(s/2,s)}x.stroke();if(type==='dots'){x.beginPath();x.arc(s/2,s/2,1.3,0,7);x.fill()}const p=ctx.createPattern(c,'repeat');patCache.set(k,p);return p}
+function tracePath(g,closed){for(const r of g){let lx=null,ly=null;for(let i=0;i<r.length;i++){const sx=(r[i][0]-V.cx)/V.res+CW/2,sy=(V.cy-r[i][1])/V.res+CH/2;if(i===0){ctx.moveTo(sx,sy);lx=sx;ly=sy}else if(Math.abs(sx-lx)+Math.abs(sy-ly)>0.6||i===r.length-1){ctx.lineTo(sx,sy);lx=sx;ly=sy}}if(closed)ctx.closePath()}}
+function pointShape(c,x,y,r,shape){c.beginPath();if(shape==='square')c.rect(x-r,y-r,2*r,2*r);else if(shape==='triangle'){c.moveTo(x,y-r*1.2);c.lineTo(x+r*1.1,y+r*.8);c.lineTo(x-r*1.1,y+r*.8);c.closePath()}else if(shape==='diamond'){c.moveTo(x,y-r*1.3);c.lineTo(x+r,y);c.lineTo(x,y+r*1.3);c.lineTo(x-r,y);c.closePath()}else c.arc(x,y,r,0,Math.PI*2)}
+function drawMap(){ctx.fillStyle='#fff';ctx.fillRect(0,0,CW,CH);const[vx0,vy1]=s2w(0,0),[vx1,vy0]=s2w(CW,CH);
+ const bd=bmDef();if(bd&&bd.url){ctx.globalAlpha=S.bm.op;drawTiles(ctx,bd,tilePlan([vx0,vy0,vx1,vy1],V.res,bd.max),w2s,DPR,redraw);ctx.globalAlpha=1}$('#bmAttr').textContent=bd?bd.attr:'';
+ for(let li=S.layers.length-1;li>=0;li--){const L=S.layers[li];if(!L.visible)continue;ctx.globalAlpha=L.style.op;
+  for(const f of L.feats){const b=f.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;const s=symbol(L,f);if(!s)continue;
+   if(L.gtype==='polygon'){ctx.beginPath();tracePath(f.g,true);if(s.pat!=='none'){ctx.fillStyle=s.pat==='solid'?s.fill:cvPattern(s.pat,s.fill);ctx.fill('evenodd')}if(s.sw>0){ctx.strokeStyle=s.stroke;ctx.lineWidth=Math.max(.5,s.sw*PXMM);ctx.stroke()}}
+   else if(L.gtype==='line'){ctx.beginPath();tracePath(f.g,false);ctx.strokeStyle=s.fill;ctx.lineWidth=Math.max(.6,s.lw*PXMM);ctx.lineJoin='round';ctx.stroke()}
+   else{const r=s.psize*PXMM/2;for(const pt of f.g){const[x,y]=w2s(pt[0][0],pt[0][1]);pointShape(ctx,x,y,r,s.pshape);ctx.fillStyle=s.fill;ctx.fill();if(s.sw>0){ctx.strokeStyle=s.stroke;ctx.lineWidth=Math.max(.5,s.sw*PXMM);ctx.stroke()}}}}
+  ctx.globalAlpha=1;const lb=L.style.lbl;if(lb.field){ctx.font=`${Math.max(8,lb.fs*PT*PXMM)}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';for(const f of L.feats){const b=f.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;if(L.gtype==='polygon'&&(b[2]-b[0])/V.res<20)continue;const v=f.p[lb.field];if(v==null||v==='')continue;const p=f._lp||(f._lp=labelPoint(f,L.gtype));const[x,y]=w2s(p[0],p[1]);const t=typeof v==='number'?fmt(v,Number.isInteger(v)?0:2):String(v);if(lb.halo){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeText(t,x,y)}ctx.fillStyle=lb.color;ctx.fillText(t,x,y)}}}
+ // seleção
+ if(S.sel){const L=layerById(S.sel.l),f=L&&L.feats[S.sel.i];if(f){ctx.beginPath();if(L.gtype==='point'){for(const pt of f.g){const[x,y]=w2s(pt[0][0],pt[0][1]);ctx.moveTo(x+7,y);ctx.arc(x,y,7,0,7)}}else tracePath(f.g,L.gtype==='polygon');ctx.strokeStyle='#00b7ff';ctx.lineWidth=3;ctx.stroke();
+  if(S.edit&&L.gtype!=='point'){ctx.fillStyle='#fff';ctx.strokeStyle='#d6336c';ctx.lineWidth=1.5;for(const r of f.g)for(const p of r){const[x,y]=w2s(p[0],p[1]);if(x<-5||y<-5||x>CW+5||y>CH+5)continue;ctx.fillRect(x-3.5,y-3.5,7,7);ctx.strokeRect(x-3.5,y-3.5,7,7)}}}}
+ const sc=V.res/0.000264583;$('#stScale').textContent='Escala da tela ≈ 1:'+fmt(Math.round(sc/10)*10);$('#stInfo').textContent=`${S.layers.length} camada(s) · SRC: ${crsName(S.crs)}`}
+function hitTest(sx,sy){const[x,y]=s2w(sx,sy),tol=6*V.res;const order=S.active?[activeLayer(),...S.layers.filter(l=>l.id!==S.active)]:S.layers;
+ for(const L of order){if(!L||!L.visible)continue;for(let i=L.feats.length-1;i>=0;i--){const f=L.feats[i],b=f.bb;if(x<b[0]-tol||x>b[2]+tol||y<b[1]-tol||y>b[3]+tol)continue;if(!symbol(L,f))continue;
+  if(L.gtype==='polygon'){let c=false;for(const r of f.g)if(pip(x,y,r))c=!c;if(c)return{l:L.id,i}}else if(L.gtype==='line'){for(const r of f.g)for(let k=1;k<r.length;k++)if(segDist(x,y,r[k-1],r[k])<tol)return{l:L.id,i}}else{for(const p of f.g)if(Math.hypot(p[0][0]-x,p[0][1]-y)<tol)return{l:L.id,i}}}}return null}
+function segDist(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;drag={sx,sy,cx:V.cx,cy:V.cy,moved:false};
+ if(S.edit&&S.sel){const L=layerById(S.sel.l),f=L&&L.feats[S.sel.i];if(f&&L.gtype!=='point'){for(let ri=0;ri<f.g.length;ri++)for(let pi=0;pi<f.g[ri].length;pi++){const[x,y]=w2s(f.g[ri][pi][0],f.g[ri][pi][1]);if(Math.abs(x-sx)<6&&Math.abs(y-sy)<6){pushUndo(L,S.sel.i);if(e.altKey){const min=L.gtype==='polygon'?4:2;if(f.g[ri].length>min){const ring=f.g[ri],last=ring.length-1,closed=L.gtype==='polygon'&&ring[0][0]===ring[last][0]&&ring[0][1]===ring[last][1];if(closed&&(pi===0||pi===last)){ring.splice(last,1);ring.splice(0,1);ring.push(ring[0].slice())}else ring.splice(pi,1);geomChanged(L,f)}else toast('Mínimo de vértices atingido.');drag=null;return}drag.v=[ri,pi];cv.setPointerCapture(e.pointerId);return}}}}
+ cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;const[x,y]=s2w(sx,sy);const[lo,la]=tmI(x,y,S.crs);$('#stCoord').textContent=`E ${fmt(x,1)}  N ${fmt(y,1)}  |  ${dms(la,'N','S')}  ${dms(lo,'E','W')}`;
+ if(!drag)return;if(Math.abs(sx-drag.sx)+Math.abs(sy-drag.sy)>3)drag.moved=true;if(!drag.moved)return;
+ if(drag.v){const L=layerById(S.sel.l),f=L.feats[S.sel.i],[ri,pi]=drag.v,ring=f.g[ri];ring[pi]=[x,y];if(L.gtype==='polygon'&&ring.length>3){const last=ring.length-1;if(pi===0&&ring[last])ring[last]=[x,y];else if(pi===last)ring[0]=[x,y]}redraw()}
+ else{V.cx=drag.cx-(sx-drag.sx)*V.res;V.cy=drag.cy+(sy-drag.sy)*V.res;redraw()}});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.v){if(d.moved){const L=layerById(S.sel.l);geomChanged(L,L.feats[S.sel.i])}else S.undo.pop();return}
+ if(!d.moved){const h=hitTest(d.sx,d.sy);S.sel=h;if(h&&h.l!==S.active){S.active=h.l;renderLayers();renderStyle()}renderTable(true);redraw()}});
+cv.addEventListener('dblclick',e=>{if(!S.edit||!S.sel)return;const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;const L=layerById(S.sel.l),f=L.feats[S.sel.i];if(L.gtype==='point')return;const[x,y]=s2w(sx,sy),tol=6*V.res;for(const ring of f.g)for(let k=1;k<ring.length;k++)if(segDist(x,y,ring[k-1],ring[k])<tol){pushUndo(L,S.sel.i);ring.splice(k,0,[x,y]);geomChanged(L,f);return}});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;const[x,y]=s2w(sx,sy);const k=e.deltaY>0?1.25:0.8;V.res*=k;V.cx=x-(sx-CW/2)*V.res;V.cy=y+(sy-CH/2)*V.res;redraw()},{passive:false});
+function geomChanged(L,f){f.bb=bboxOf(f.g);delete f._lp;S.dataVer++;S.dirty=true;redraw();invalidateLayout()}
+function pushUndo(L,i){S.undo.push({l:L.id,i,g:JSON.parse(JSON.stringify(L.feats[i].g))});if(S.undo.length>50)S.undo.shift()}
+function undo(){const u=S.undo.pop();if(!u){toast('Nada para desfazer.');return}const L=layerById(u.l);if(!L)return;if(u.del){L.feats.splice(u.i,0,u.f)}else{L.feats[u.i].g=u.g}geomChanged(L,L.feats[u.i]);renderTable()}
+function deleteSelectedFeature(){if(!S.sel)return toast('Selecione uma feição no mapa ou na tabela.');const L=layerById(S.sel.l);const f=L.feats[S.sel.i];S.undo.push({l:L.id,i:S.sel.i,f,del:true});L.feats.splice(S.sel.i,1);S.sel=null;S.dataVer++;S.dirty=true;redraw();renderTable();invalidateLayout();toast('Feição excluída (Ctrl+Z desfaz).')}
+
+/* ============ painel de camadas e estilo ============ */
+function renderLayers(){const el=$('#layers');if(!S.layers.length){el.innerHTML='<p class="muted">Nenhuma camada.</p>';return}
+ el.innerHTML=S.layers.map((L,i)=>`<div class="lyr ${L.id===S.active?'act':''}" data-id="${L.id}"><input type="checkbox" data-a="vis" ${L.visible?'checked':''} title="Visível"><span class="nm" title="${esc(L.name)} — ${L.feats.length} feições · origem: ${esc(L.srcCrs)}">${esc(L.name)}</span><span class="gt">${{polygon:'pol',line:'lin',point:'pto'}[L.gtype]}</span><button class="sm" data-a="up" ${i===0?'disabled':''} title="Subir">▲</button><button class="sm" data-a="dn" ${i===S.layers.length-1?'disabled':''} title="Descer">▼</button><button class="sm" data-a="zm" title="Aproximar">⌕</button><button class="sm" data-a="rn" title="Renomear">✎</button><button class="sm" data-a="rm" title="Remover">✕</button></div>`).join('')}
+$('#layers').addEventListener('click',async e=>{const row=e.target.closest('.lyr');if(!row)return;const L=layerById(row.dataset.id),a=e.target.dataset.a,i=S.layers.indexOf(L);
+ if(a==='vis'){L.visible=e.target.checked;redraw();invalidateLayout();return}
+ if(a==='up'&&i>0){S.layers.splice(i,1);S.layers.splice(i-1,0,L)}else if(a==='dn'&&i<S.layers.length-1){S.layers.splice(i,1);S.layers.splice(i+1,0,L)}else if(a==='zm'){zoomBB(dataExtentOf(L))}else if(a==='rn'){const n=await modal('Renomear camada',`<input id="mN" type="text" style="width:100%" value="${esc(L.name)}">`,[{t:'Cancelar',v:null},{t:'OK',primary:true,v:m=>m.querySelector('#mN').value}]);if(n){if(L.style.legendName===L.name)L.style.legendName=n;L.name=n}}else if(a==='rm'){const ok=await modal('Remover camada',`Remover "${esc(L.name)}" do projeto?`,[{t:'Cancelar',v:false},{t:'Remover',primary:true,v:true}]);if(ok){S.layers.splice(i,1);if(S.active===L.id)S.active=S.layers[0]?.id||null;if(S.sel&&S.sel.l===L.id)S.sel=null;S.dataVer++}}else{S.active=L.id}
+ S.styleVer++;renderLayers();renderStyle();renderTable();redraw();invalidateLayout()});
+function dataExtentOf(L){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const f of L.feats){const q=f.bb;a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[2]);d=Math.max(d,q[3])}return[a,b,c,d]}
+const opt=(arr,v)=>arr.map(o=>Array.isArray(o)?`<option value="${esc(o[0])}" ${String(o[0])===String(v)?'selected':''}>${esc(o[1])}</option>`:`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
+function renderStyle(){const L=activeLayer(),el=$('#style');if(!L){el.innerHTML='<p class="muted">Abra um arquivo para começar. Você também pode arrastar os arquivos para a janela.</p>';return}const s=L.style,gt=L.gtype;
+ const noAttr=!L.fields.length?`<div style="background:#fff8c5;border:1px solid #d4a72c;border-radius:4px;padding:6px;margin-bottom:6px"><b>Esta camada não tem tabela de atributos.</b> ${L.feats[0]&&L.feats[0]._i!=null?'O arquivo .dbf não foi aberto junto com o .shp.<br><button class="sm" data-act="pickdbf" style="margin-top:4px">Selecionar o .dbf desta camada</button>':''}</div>`:'';
+ const fieldsAll=L.fields.map(f=>[f.name,f.name+(f.t==='N'?' (núm.)':'')]),fieldsN=L.fields.filter(f=>f.t==='N').map(f=>[f.name,f.name]);
+ let h=`<div class="row"><label>Camada</label><b>${esc(L.name)}</b></div><div class="row"><label>Nome na legenda</label><input type="text" data-k="legendName" value="${esc(s.legendName)}" style="flex:1"></div>
+ <div class="row"><label>Tipo</label><select data-k="mode">${opt([['single','Símbolo único'],['cat','Categorizado (classes)'],['grad','Graduado (valores)']],s.mode)}</select></div>`;
+ if(s.mode==='single'){h+=`<div class="row"><label>${gt==='line'?'Cor da linha':'Cor'}</label><input type="color" data-k="fill" value="${s.fill}">${gt==='polygon'?`<select data-k="pattern">${opt(PATS,s.pattern)}</select>`:''}</div>`}
+ if(s.mode==='cat'){h+=`<div class="row"><label>Campo</label><select data-k="field"><option value="">—</option>${opt(fieldsAll,s.field)}</select></div><div class="row"><label>Paleta</label><select data-k="palette">${opt(Object.keys(QUAL),s.palette)}</select><button class="sm" data-act="classify">Classificar</button></div>
+  <div class="muted">Clique no quadrado para ocultar a classe.</div>${s.classes.map((c,i)=>`<div class="cls"><input type="checkbox" data-ci="${i}" data-ck="vis" ${c.hidden?'':'checked'}><input type="color" data-ci="${i}" data-ck="color" value="${c.color}"><input type="text" data-ci="${i}" data-ck="label" value="${esc(c.label)}" title="Valor: ${esc(c.v)}">${gt==='polygon'?`<select data-ci="${i}" data-ck="pattern">${opt(PATS,c.pattern||'solid')}</select>`:'<span></span>'}</div>`).join('')}`}
+ if(s.mode==='grad'){h+=`<div class="row"><label>Campo</label><select data-k="field"><option value="">—</option>${opt(fieldsN,s.field)}</select></div><div class="row"><label>Método</label><select data-k="method">${opt([['jenks','Quebras naturais (Jenks)'],['equal','Intervalos iguais'],['quantile','Quantis'],['stddev','Desvio padrão'],['manual','Manual (editar limites)']],s.method)}</select></div>
+  <div class="row"><label>Classes</label><input type="number" min="2" max="12" data-k="n" value="${s.n}"><button class="sm" data-act="classify">Classificar</button></div><div class="row"><label>Rampa</label><select data-k="ramp">${opt(Object.keys(RAMPS),s.ramp)}</select><label style="min-width:0"><input type="checkbox" data-k="inv" ${s.inv?'checked':''}> inverter</label></div>
+  ${s.classes.map((c,i)=>`<div class="cls g"><input type="color" data-ci="${i}" data-ck="color" value="${c.color}"><input type="number" step="any" data-ci="${i}" data-ck="min" value="${+c.min.toFixed(6)}"><input type="number" step="any" data-ci="${i}" data-ck="max" value="${+c.max.toFixed(6)}"><input type="text" data-ci="${i}" data-ck="label" value="${esc(c.label)}"></div>`).join('')}
+  <div class="row"><label>Sem dado</label><input type="color" data-k="nodata" value="${s.nodata}"></div><p class="muted">Mapas coropléticos devem usar valores relativos (densidade, %, por hectare), não totais absolutos.</p>`}
+ if(gt==='polygon')h+=`<div class="row"><label>Contorno</label><input type="checkbox" data-k="outline" ${s.outline?'checked':''}><input type="color" data-k="stroke" value="${s.stroke}"><input type="number" step="0.05" min="0" data-k="sw" value="${s.sw}"> mm</div>`;
+ if(gt==='line')h+=`<div class="row"><label>Espessura</label><input type="number" step="0.05" min="0.05" data-k="lw" value="${s.lw}"> mm</div>`;
+ if(gt==='point')h+=`<div class="row"><label>Símbolo</label><select data-k="pshape">${opt([['circle','Círculo'],['square','Quadrado'],['triangle','Triângulo'],['diamond','Losango']],s.pshape)}</select><input type="number" step="0.2" min="0.4" data-k="psize" value="${s.psize}"> mm</div><div class="row"><label>Contorno</label><input type="checkbox" data-k="outline" ${s.outline?'checked':''}><input type="color" data-k="stroke" value="${s.stroke}"><input type="number" step="0.05" min="0" data-k="sw" value="${s.sw}"> mm</div>`;
+ h+=`<div class="row"><label>Opacidade</label><input type="range" min="0.1" max="1" step="0.05" data-k="op" value="${s.op}" style="flex:1"></div>
+ <h4 style="margin-top:10px">Rótulos</h4><div class="row"><label>Campo</label><select data-lk="field"><option value="">(sem rótulos)</option>${opt(fieldsAll,s.lbl.field)}</select></div><div class="row"><label>Tamanho</label><input type="number" min="4" max="36" data-lk="fs" value="${s.lbl.fs}"> pt <input type="color" data-lk="color" value="${s.lbl.color}"><label style="min-width:0"><input type="checkbox" data-lk="halo" ${s.lbl.halo?'checked':''}> halo</label></div>
+ <div class="row"><label style="min-width:0"><input type="checkbox" data-k="showInLegend" ${s.showInLegend?'checked':''}> Mostrar na legenda</label></div>`;
+ el.innerHTML=noAttr+h}
+function styleChanged(){S.styleVer++;S.dirty=true;redraw();invalidateLayout()}
+$('#style').addEventListener('change',e=>{const L=activeLayer();if(!L)return;const s=L.style,t=e.target,val=t.type==='checkbox'?t.checked:t.type==='number'||t.type==='range'?+t.value:t.value;
+ if(t.dataset.k){const k=t.dataset.k;s[k]=val;if(k==='mode'){if(val==='cat'&&!s.field){const f=L.fields.find(f=>f.t==='C')||L.fields[0];if(f)s.field=f.name}if(val==='grad'&&(!s.field||!L.fields.find(f=>f.name===s.field&&f.t==='N'))){const f=L.fields.find(f=>f.t==='N');s.field=f?f.name:''}s.classes=[];if(val==='cat')classifyCat(L);if(val==='grad')classifyGrad(L);renderStyle()}
+  else if(k==='field'||k==='palette'){s.classes=[];s.mode==='cat'?classifyCat(L):classifyGrad(L);renderStyle()}else if(k==='method'||k==='n'){if(s.method!=='manual'){classifyGrad(L);renderStyle()}}else if(k==='ramp'||k==='inv'){regradColors(L);renderStyle()}}
+ else if(t.dataset.lk){s.lbl[t.dataset.lk]=val}
+ else if(t.dataset.ci!=null){const c=s.classes[+t.dataset.ci],k=t.dataset.ck;if(k==='vis')c.hidden=!val;else c[k]=val;if(s.mode==='grad'&&(k==='min'||k==='max')){s.method='manual';const d=decimalsFor(s.classes[0].min,s.classes[s.classes.length-1].max);c.label=`${fmt(c.min,d)} – ${fmt(c.max,d)}`;renderStyle()}}
+ styleChanged()});
+$('#style').addEventListener('input',e=>{if(e.target.type==='range'||e.target.type==='color'){e.target.dispatchEvent(new Event('change',{bubbles:true}))}});
+$('#style').addEventListener('click',e=>{if(e.target.dataset.act==='pickdbf'){$('#fDbf').click();return}if(e.target.dataset.act==='classify'){const L=activeLayer();if(L.style.mode==='grad'&&L.style.method==='manual')L.style.method='jenks';L.style.classes=[];L.style.mode==='cat'?classifyCat(L):classifyGrad(L);renderStyle();styleChanged()}});
+
+/* ============ tabela de atributos ============ */
+let tPage=0;const TPS=300;
+function renderTable(scrollSel){const box=$('#attr');if(!box.classList.contains('open'))return;const L=activeLayer();const bar=$('#attrBar'),wrap=$('#attrWrap');if(!L){bar.innerHTML='';wrap.innerHTML='<p class="muted" style="padding:8px">Nenhuma camada ativa.</p>';return}
+ const n=L.feats.length,pages=Math.ceil(n/TPS);if(S.sel&&S.sel.l===L.id&&scrollSel)tPage=Math.floor(S.sel.i/TPS);tPage=Math.min(tPage,Math.max(0,pages-1));
+ bar.innerHTML=`<b>${esc(L.name)}</b><span class="muted">${n} feições</span><button class="sm" data-t="addf">+ Campo</button><button class="sm" data-t="area">Calcular área (ha)</button><button class="sm" data-t="delf">Remover campo</button><button class="sm" data-t="delr">Excluir feição selecionada</button><button class="sm" data-t="zoom">Aproximar da seleção</button><span style="flex:1"></span>${pages>1?`<button class="sm" data-t="prev">◀</button><span>pág. ${tPage+1}/${pages}</span><button class="sm" data-t="next">▶</button>`:''}<button class="sm" data-t="close">Fechar</button>`;
+ const s0=tPage*TPS,rows=L.feats.slice(s0,s0+TPS);
+ wrap.innerHTML=`<table class="at"><thead><tr><th>#</th>${L.fields.map(f=>`<th title="${f.t==='N'?'numérico':'texto'}">${esc(f.name)}</th>`).join('')}</tr></thead><tbody>${rows.map((f,k)=>{const i=s0+k;return`<tr data-i="${i}" class="${S.sel&&S.sel.l===L.id&&S.sel.i===i?'sel':''}"><td>${i+1}</td>${L.fields.map(fl=>{const v=f.p[fl.name];return`<td data-f="${esc(fl.name)}">${v==null?'':esc(typeof v==='number'?fmt(v,Number.isInteger(v)?0:Math.min(4,(String(v).split('.')[1]||'').length)):v)}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`;
+ if(scrollSel){const tr=wrap.querySelector('tr.sel');if(tr)tr.scrollIntoView({block:'nearest'})}}
+$('#attrBar').addEventListener('click',async e=>{const t=e.target.dataset.t,L=activeLayer();if(!t||!L)return;
+ if(t==='close'){toggleAttr(false);return}if(t==='prev'){tPage--;renderTable();return}if(t==='next'){tPage++;renderTable();return}
+ if(t==='addf'){const r=await modal('Novo campo',`<div class="row"><label>Nome</label><input id="mN" type="text"></div><div class="row"><label>Tipo</label><select id="mT"><option value="C">Texto</option><option value="N">Número</option></select></div>`,[{t:'Cancelar',v:null},{t:'Criar',primary:true,v:m=>({name:m.querySelector('#mN').value.trim(),t:m.querySelector('#mT').value})}]);if(r&&r.name){if(L.fields.some(f=>f.name===r.name))return toast('Já existe um campo com esse nome.');L.fields.push(r);L.feats.forEach(f=>f.p[r.name]=null);renderTable();renderStyle()}}
+ if(t==='area'){if(L.gtype!=='polygon')return toast('Área só se aplica a polígonos.');let nm='AREA_HA';if(!L.fields.some(f=>f.name===nm))L.fields.push({name:nm,t:'N'});else L.fields.find(f=>f.name===nm).t='N';L.feats.forEach(f=>f.p[nm]=Math.round(featArea(f)/100)/100);renderTable();renderStyle();invalidateLayout();toast('Campo AREA_HA calculado no plano UTM do projeto.')}
+ if(t==='delf'){const n=await modal('Remover campo',`<select id="mF">${L.fields.map(f=>`<option>${esc(f.name)}</option>`).join('')}</select>`,[{t:'Cancelar',v:null},{t:'Remover',primary:true,v:m=>m.querySelector('#mF').value}]);if(n){L.fields=L.fields.filter(f=>f.name!==n);L.feats.forEach(f=>delete f.p[n]);renderTable();renderStyle()}}
+ if(t==='delr')deleteSelectedFeature();
+ if(t==='zoom'&&S.sel){const f=layerById(S.sel.l).feats[S.sel.i];const b=f.bb;const pad=Math.max(b[2]-b[0],b[3]-b[1],50)*0.6;zoomBB([b[0]-pad,b[1]-pad,b[2]+pad,b[3]+pad],1);if(S.tab!=='map')setTab('map')}});
+$('#attrWrap').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;S.sel={l:S.active,i:+tr.dataset.i};document.querySelectorAll('#attrWrap tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');redraw()});
+$('#attrWrap').addEventListener('dblclick',e=>{const td=e.target.closest('td[data-f]');if(!td)return;const L=activeLayer(),i=+td.parentElement.dataset.i,fn=td.dataset.f,fd=L.fields.find(f=>f.name===fn),cur=L.feats[i].p[fn];td.innerHTML=`<input value="${esc(cur??'')}">`;const inp=td.firstChild;inp.focus();inp.select();
+ const done=ok=>{if(ok){let v=inp.value;if(fd.t==='N'){v=v.trim()===''?null:parseFloat(v.replace(',','.'));if(v!=null&&isNaN(v)){toast('Valor numérico inválido.');v=cur}}L.feats[i].p[fn]=v;S.dirty=true;if(L.style.mode!=='single'&&L.style.field===fn){S.styleVer++;redraw();invalidateLayout()}}renderTable()};
+ inp.addEventListener('keydown',k=>{if(k.key==='Enter')done(true);if(k.key==='Escape')done(false)});inp.addEventListener('blur',()=>done(true),{once:true})});
+function toggleAttr(on){const a=$('#attr');a.classList.toggle('open',on);$('#bAttr').classList.toggle('on',on);setTimeout(resizeCanvas,0);renderTable(true)}
+
+/* ============ layout ============ */
+const PAPER={A4:[210,297],A3:[297,420],A2:[420,594],A1:[594,841],A0:[841,1189]};
+function pageSize(){const[a,b]=PAPER[S.lay.paper];return S.lay.orient==='landscape'?[b,a]:[a,b]}
+function margins(){const big=S.lay.paper==='A0'||S.lay.paper==='A1';const m=big?10:7;return{l:25,t:m,r:m,b:m}}
+const SCALES=[500,1000,2000,2500,5000,7500,10000,15000,20000,25000,30000,40000,50000,60000,75000,100000,150000,200000,250000,300000,400000,500000,750000,1000000,1500000,2000000,2500000,3000000,4000000,5000000,7500000,10000000,15000000,20000000];
+const niceScale=s=>SCALES.find(v=>v>=s)||Math.ceil(s/1e6)*1e6;
+function fontK(){const[W,H]=pageSize();return Math.sqrt(W*H/(210*297))}
+function fitMapEl(m){const bb=dataExtent();if(!bb){m.scale=m.scale||50000;return}m.cx=(bb[0]+bb[2])/2;m.cy=(bb[1]+bb[3])/2;const s=Math.max((bb[2]-bb[0])/(m.w*0.94),(bb[3]-bb[1])/(m.h*0.94))*1000;m.scale=niceScale(Math.max(s,100))}
+function newEl(type,x,y,w,h,extra){const k=fontK(),base={id:nid('E'),type,x,y,w,h};const d={
+ map:{scale:50000,cx:V.cx,cy:V.cy,border:true,grid:{type:'utm',interval:0,color:'#7a7a7a',lw:0.12,fs:Math.round(6*k*10)/10,labels:true}},
+ title:{text:'Título do mapa',fs:Math.round(18*k),bold:true,align:'center',border:false,color:'#000000'},
+ text:{text:'Sistema de referência: {SRC}\nFonte: classificação digital de imagem (SPRING)\nElaboração: Nome do aluno\nData: {DATA}',fs:Math.round(8*k*10)/10,bold:false,align:'left',border:false,color:'#000000'},
+ legend:{title:'Legenda',fs:Math.round(8*k*10)/10,tfs:Math.round(10*k*10)/10,border:false,layerNames:'auto'},
+ scalebar:{mapId:null,segs:4,talao:true,fs:Math.round(7*k*10)/10,numeric:true},
+ north:{style:'classic',label:'N',conv:true,fs:Math.round(8*k*10)/10},
+ areas:{layerId:null,field:'',fs:Math.round(7*k*10)/10,title:'Área por classe',unit:'ha',pct:true,bg:true},
+ image:{src:''}}[type];return Object.assign(base,JSON.parse(JSON.stringify(d)),extra||{})}
+function defaultLayout(){const[W,H]=pageSize(),m=margins(),x0=m.l,y0=m.t,iw=W-m.l-m.r,ih=H-m.t-m.b,p=4*fontK(),els=[];const th=Math.max(12,ih*0.08);
+ els.push(newEl('title',x0+p,y0+p,iw-2*p,th));
+ if(W>=H){const side=Math.max(62,iw*0.25),mw=iw-side-3*p,my=y0+2*p+th,mh=ih-3*p-th,sx=x0+2*p+mw;const map=newEl('map',x0+p,my,mw,mh);els.push(map);
+  els.push(newEl('north',sx+side/2-mh*0.07,my,mh*0.14,mh*0.2));els.push(newEl('legend',sx,my+mh*0.22,side,mh*0.4));els.push(newEl('scalebar',sx,my+mh*0.64,side,mh*0.1,{mapId:map.id}));els.push(newEl('text',sx,my+mh*0.77,side,mh*0.23))}
+ else{const my=y0+2*p+th,mh=ih*0.64,map=newEl('map',x0+p,my,iw-2*p,mh);els.push(map);const by=my+mh+p,bh=y0+ih-p-by,cw=(iw-5*p);els.push(newEl('legend',x0+p,by,cw*0.36,bh));els.push(newEl('north',x0+2*p+cw*0.36,by,cw*0.14,bh*0.6));els.push(newEl('scalebar',x0+3*p+cw*0.5,by,cw*0.5,bh*0.32,{mapId:map.id}));els.push(newEl('text',x0+3*p+cw*0.5,by+bh*0.38,cw*0.5,bh*0.62))}
+ S.lay.els=els;fitMapEl(els.find(e=>e.type==='map'));S.selEl=null}
+const mapEls=()=>S.lay.els.filter(e=>e.type==='map');
+const mainMap=()=>mapEls()[0];
+function tokens(t){const m=mainMap();return t.replace(/\{SRC\}/g,crsName(S.crs)).replace(/\{ESCALA\}/g,m?'1:'+fmt(m.scale):'').replace(/\{DATA\}/g,new Date().toLocaleDateString('pt-BR')).replace(/\{DATUM\}/g,'SIRGAS 2000')}
+function patId(t,c){return`pt_${t}_${c.slice(1)}`}
+function patDef(t,c){const s=2,w=0.22;let x='';if(t==='diag'||t==='cross')x+=`<path d="M0,${s}L${s},0M-0.5,0.5L0.5,-0.5M${s-0.5},${s+0.5}L${s+0.5},${s-0.5}" stroke="${c}" stroke-width="${w}"/>`;if(t==='diag2'||t==='cross')x+=`<path d="M0,0L${s},${s}M${s-0.5},-0.5L${s+0.5},0.5M-0.5,${s-0.5}L0.5,${s+0.5}" stroke="${c}" stroke-width="${w}"/>`;if(t==='horiz')x=`<path d="M0,${s/2}H${s}" stroke="${c}" stroke-width="${w}"/>`;if(t==='vert')x=`<path d="M${s/2},0V${s}" stroke="${c}" stroke-width="${w}"/>`;if(t==='dots')x=`<circle cx="${s/2}" cy="${s/2}" r="0.32" fill="${c}"/>`;return`<pattern id="${patId(t,c)}" patternUnits="userSpaceOnUse" width="${s}" height="${s}">${x}</pattern>`}
+let PATSET=null;function fillAttr(sym){if(sym.pat==='none')return'fill="none"';if(sym.pat==='solid'||!sym.pat)return`fill="${sym.fill}"`;PATSET.set(patId(sym.pat,sym.fill),patDef(sym.pat,sym.fill));return`fill="url(#${patId(sym.pat,sym.fill)})"`}
+function svgPoint(x,y,r,shape,attrs){if(shape==='square')return`<rect x="${r2(x-r)}" y="${r2(y-r)}" width="${r2(2*r)}" height="${r2(2*r)}" ${attrs}/>`;if(shape==='triangle')return`<path d="M${r2(x)},${r2(y-r*1.2)}L${r2(x+r*1.1)},${r2(y+r*.8)}L${r2(x-r*1.1)},${r2(y+r*.8)}Z" ${attrs}/>`;if(shape==='diamond')return`<path d="M${r2(x)},${r2(y-r*1.3)}L${r2(x+r)},${r2(y)}L${r2(x)},${r2(y+r*1.3)}L${r2(x-r)},${r2(y)}Z" ${attrs}/>`;return`<circle cx="${r2(x)}" cy="${r2(y)}" r="${r2(r)}" ${attrs}/>`}
+function txt(x,y,s,fs,o={}){return`<text x="${r2(x)}" y="${r2(y)}" font-family="${FONT}" font-size="${r2(fs*PT)}"${o.anchor?` text-anchor="${o.anchor}"`:''}${o.bold?' font-weight="bold"':''}${o.fill?` fill="${o.fill}"`:''}${o.tr?` transform="${o.tr}"`:''}${o.halo?' stroke="#fff" stroke-width="0.6" paint-order="stroke" stroke-linejoin="round"':''}>${esc(s)}</text>`}
+const mapCache=new Map();
+function renderMapEl(m){const bg=`<rect x="0" y="0" width="${r2(m.w)}" height="${r2(m.h)}" fill="#fff"/>`+layoutBMImage(m);const d=bmDef(),at=d&&d.url&&S.bm.layout&&d.attr?txt(m.w-1.2,m.h-1.2,d.attr,Math.max(4.5,(m.grid&&m.grid.fs||6)*0.8),{anchor:'end',fill:'#222',halo:true}):'';return bg+renderMapVec(m)+at}
+function renderMapVec(m){const key=JSON.stringify([m.w,m.h,m.scale,m.cx,m.cy,m.grid,m.border,S.dataVer,S.styleVer,S.layers.map(l=>l.visible)]);const c=mapCache.get(m.id);if(c&&c.key===key){c.pats.forEach((v,k)=>PATSET.set(k,v));return c.str}
+ const outer=PATSET;PATSET=new Map();const k=1000/m.scale,X=x=>(x-m.cx)*k+m.w/2,Y=y=>m.h/2-(y-m.cy)*k;const wx0=m.cx-m.w/2/k,wx1=m.cx+m.w/2/k,wy0=m.cy-m.h/2/k,wy1=m.cy+m.h/2/k,tol=0.06;
+ let o=`<clipPath id="cl_${m.id}"><rect x="0" y="0" width="${r2(m.w)}" height="${r2(m.h)}"/></clipPath><g clip-path="url(#cl_${m.id})">`;
+ const pathOf=(g,closed)=>{let d='';for(const r of g){let lx=null,ly=null;for(let i=0;i<r.length;i++){const x=X(r[i][0]),y=Y(r[i][1]);if(i===0){d+=`M${r2(x)},${r2(y)}`;lx=x;ly=y}else if(Math.abs(x-lx)+Math.abs(y-ly)>tol||i===r.length-1){d+=`L${r2(x)},${r2(y)}`;lx=x;ly=y}}if(closed)d+='Z'}return d};
+ for(let li=S.layers.length-1;li>=0;li--){const L=S.layers[li];if(!L.visible)continue;const groups=new Map();let pts='';
+  for(const f of L.feats){const b=f.bb;if(b[2]<wx0||b[0]>wx1||b[3]<wy0||b[1]>wy1)continue;const s=symbol(L,f);if(!s)continue;
+   if(L.gtype==='point'){for(const p of f.g)pts+=svgPoint(X(p[0][0]),Y(p[0][1]),s.psize/2,s.pshape,`fill="${s.fill}"${s.sw>0?` stroke="${s.stroke}" stroke-width="${s.sw}"`:''}`);continue}
+   const gk=L.gtype==='polygon'?`${fillAttr(s)}${s.sw>0?` stroke="${s.stroke}" stroke-width="${s.sw}" stroke-linejoin="round"`:''}`:`fill="none" stroke="${s.fill}" stroke-width="${s.lw}" stroke-linejoin="round" stroke-linecap="round"`;
+   groups.set(gk,(groups.get(gk)||'')+pathOf(f.g,L.gtype==='polygon'))}
+  o+=`<g opacity="${L.style.op}">`;for(const[gk,d]of groups)o+=`<path d="${d}" ${gk}${L.gtype==='polygon'?' fill-rule="evenodd"':''}/>`;o+=pts+'</g>';
+  const lb=L.style.lbl;if(lb.field){for(const f of L.feats){const b=f.bb;if(b[2]<wx0||b[0]>wx1||b[3]<wy0||b[1]>wy1)continue;if(!symbol(L,f))continue;if(L.gtype==='polygon'&&(b[2]-b[0])*k<6)continue;const v=f.p[lb.field];if(v==null||v==='')continue;const p=f._lp||(f._lp=labelPoint(f,L.gtype));o+=txt(X(p[0]),Y(p[1])+lb.fs*PT*0.35,typeof v==='number'?fmt(v,Number.isInteger(v)?0:2):String(v),lb.fs,{anchor:'middle',fill:lb.color,halo:lb.halo})}}}
+ o+='</g>'+renderGrid(m,k,X,Y,wx0,wx1,wy0,wy1);
+ if(m.border)o+=`<rect x="0" y="0" width="${r2(m.w)}" height="${r2(m.h)}" fill="none" stroke="#000" stroke-width="0.35"/>`;
+ const pats=PATSET;PATSET=outer;pats.forEach((v,kk)=>PATSET.set(kk,v));mapCache.set(m.id,{key,str:o,pats});return o}
+function niceStep(span,n){const raw=span/n,p=10**Math.floor(Math.log10(raw));for(const f of[1,2,2.5,5,10])if(f*p>=raw)return f*p;return 10*p}
+function renderGrid(m,k,X,Y,wx0,wx1,wy0,wy1){const g=m.grid;if(!g||g.type==='none')return'';let o=`<g clip-path="url(#cl_${m.id})" stroke="${g.color}" stroke-width="${g.lw}" fill="none">`,lab='';const fs=g.fs,fm=fs*PT;
+ if(g.type==='utm'){const iv=g.interval>0?g.interval:niceStep(wx1-wx0,4);for(let x=Math.ceil(wx0/iv)*iv;x<=wx1;x+=iv){const sx=X(x);o+=`<path d="M${r2(sx)},0V${r2(m.h)}"/>`;if(g.labels){lab+=txt(sx,-1,fmt(x),fs,{anchor:'middle'})+txt(sx,m.h+fm+0.8,fmt(x),fs,{anchor:'middle'})}}
+  for(let y=Math.ceil(wy0/iv)*iv;y<=wy1;y+=iv){const sy=Y(y);o+=`<path d="M0,${r2(sy)}H${r2(m.w)}"/>`;if(g.labels){lab+=txt(-1,sy,fmt(y),fs,{anchor:'middle',tr:`rotate(-90 ${r2(-1)} ${r2(sy)})`})+txt(m.w+fm+0.6,sy,fmt(y),fs,{anchor:'middle',tr:`rotate(-90 ${r2(m.w+fm+0.6)} ${r2(sy)})`})}}}
+ else if(g.type==='geo'){let lo0=Infinity,lo1=-Infinity,la0=Infinity,la1=-Infinity;for(let i=0;i<=10;i++)for(const[x,y]of[[wx0+(wx1-wx0)*i/10,wy0],[wx0+(wx1-wx0)*i/10,wy1],[wx0,wy0+(wy1-wy0)*i/10],[wx1,wy0+(wy1-wy0)*i/10]]){const[lo,la]=tmI(x,y,S.crs);lo0=Math.min(lo0,lo);lo1=Math.max(lo1,lo);la0=Math.min(la0,la);la1=Math.max(la1,la)}
+  let iv=g.interval>0?g.interval/60:null;if(!iv){const c=[0.25,0.5,1,2,2.5,5,10,15,20,30,60,120,300,600];iv=c.find(v=>(lo1-lo0)*60/v<=5)/60||10}
+  const line=(pts)=>pts.map((p,i)=>(i?'L':'M')+r2(p[0])+','+r2(p[1])).join('');const sec=iv*60<1;
+  for(let lo=Math.ceil(lo0/iv)*iv;lo<=lo1+1e-9;lo+=iv){const pts=[];for(let i=0;i<=24;i++){const la=la0+(la1-la0)*i/24;const[x,y]=tmF(lo,la,S.crs);pts.push([X(x),Y(y)])}o+=`<path d="${line(pts)}"/>`;if(g.labels){const tl=dms(lo,'E','W',sec||Math.abs(iv*60-Math.round(iv*60))>1e-6);for(const yy of[0,m.h]){const c=cross(pts,1,yy);if(c!=null&&c>=0&&c<=m.w)lab+=txt(c,yy===0?-1:m.h+fm+0.8,tl,fs,{anchor:'middle'})}}}
+  for(let la=Math.ceil(la0/iv)*iv;la<=la1+1e-9;la+=iv){const pts=[];for(let i=0;i<=24;i++){const lo=lo0+(lo1-lo0)*i/24;const[x,y]=tmF(lo,la,S.crs);pts.push([X(x),Y(y)])}o+=`<path d="${line(pts)}"/>`;if(g.labels){const tl=dms(la,'N','S',sec||Math.abs(iv*60-Math.round(iv*60))>1e-6);for(const xx of[0,m.w]){const c=cross(pts,0,xx);if(c!=null&&c>=0&&c<=m.h){const lx=xx===0?-1:m.w+fm+0.6;lab+=txt(lx,c,tl,fs,{anchor:'middle',tr:`rotate(-90 ${r2(lx)} ${r2(c)})`})}}}}}
+ return o+'</g>'+lab}
+function cross(pts,axis,val){for(let i=1;i<pts.length;i++){const a=pts[i-1][axis],b=pts[i][axis];if((a-val)*(b-val)<=0&&a!==b){const t=(val-a)/(b-a);return pts[i-1][1-axis]+t*(pts[i][1-axis]-pts[i-1][1-axis])}}return null}
+function legendSwatch(gt,s,x,y,w,h){if(gt==='line')return`<path d="M${r2(x)},${r2(y+h/2)}H${r2(x+w)}" stroke="${s.fill}" stroke-width="${Math.max(s.lw,0.2)}" stroke-linecap="round"/>`;if(gt==='point')return svgPoint(x+w/2,y+h/2,Math.min(s.psize/2,h/2),s.pshape,`fill="${s.fill}"${s.sw>0?` stroke="${s.stroke}" stroke-width="${s.sw}"`:''}`);return`<rect x="${r2(x)}" y="${r2(y)}" width="${r2(w)}" height="${r2(h)}" ${fillAttr(s)} stroke="${s.sw>0?s.stroke:'#666'}" stroke-width="${s.sw>0?Math.max(s.sw,0.1):0.1}" fill-opacity="${s.op}"/>`}
+function renderLegend(e){const fm=e.fs*PT,lh=Math.max(fm*1.6,4.4),sw=Math.max(6,fm*2.4),sh=Math.max(3.4,fm*1.35);let y=1.5,o='';const vis=S.layers.filter(L=>L.visible&&L.style.showInLegend);
+ if(e.title){y+=e.tfs*PT;o+=txt(1.5,y,e.title,e.tfs,{bold:true});y+=e.tfs*PT*0.6}
+ for(const L of vis){const ents=legendEntries(L);const showName=e.layerNames==='yes'||(e.layerNames==='auto'&&(L.style.mode!=='single'&&(vis.length>1)));if(showName){y+=lh*0.9;o+=txt(1.5,y-lh*0.15,L.style.legendName||L.name,e.fs,{bold:true})}
+  for(const it of ents){o+=legendSwatch(L.gtype,it.sym,1.5,y+(lh-sh)/2,sw,sh)+txt(1.5+sw+2,y+lh/2+fm*0.35,it.label,e.fs);y+=lh}}
+ y+=1.5;e._needH=y;if(e.border)o+=`<rect x="0" y="0" width="${r2(e.w)}" height="${r2(Math.max(e.h,y))}" fill="none" stroke="#000" stroke-width="0.25"/>`;return o}
+function niceFloor(v){const p=10**Math.floor(Math.log10(v));for(const f of[5,2.5,2,1])if(f*p<=v+1e-9)return f*p;return p}
+function renderScalebar(e){const m=S.lay.els.find(x=>x.id===e.mapId)||mainMap();if(!m)return txt(0,4,'(sem mapa)',e.fs);const fm=e.fs*PT,n=Math.max(1,e.segs)+(e.talao?1:0),avail=Math.max(5,e.w-fm*5);
+ const seg=niceFloor(avail/n*m.scale/1000);const sm=seg*1000/m.scale,useKm=seg*e.segs>=1000,u=useKm?'km':'m',val=v=>{if(!useKm)return fmt(v);const k=v/1000;return fmt(k,Math.abs(k*10-Math.round(k*10))>1e-9?2:Math.abs(k-Math.round(k))>1e-9?1:0)};
+ const totalW=sm*n,x0=(e.w-totalW-fm*2)/2;let y=0.5,o='';if(e.numeric){y+=fm;o+=txt(e.w/2,y,'Escala 1:'+fmt(m.scale),e.fs,{anchor:'middle'});y+=fm*0.7}
+ const bh=Math.max(1.2,fm*0.55);let x=x0;
+ if(e.talao){const q=sm/4;for(let i=0;i<4;i++)o+=`<rect x="${r2(x+i*q)}" y="${r2(y)}" width="${r2(q)}" height="${r2(bh)}" fill="${i%2?'#fff':'#000'}" stroke="#000" stroke-width="0.15"/>`;o+=txt(x,y+bh+fm+0.6,val(seg),e.fs,{anchor:'middle'});x+=sm}
+ o+=txt(x,y+bh+fm+0.6,'0',e.fs,{anchor:'middle'});for(let i=0;i<e.segs;i++){o+=`<rect x="${r2(x+i*sm)}" y="${r2(y)}" width="${r2(sm)}" height="${r2(bh)}" fill="${i%2?'#fff':'#000'}" stroke="#000" stroke-width="0.15"/>`;o+=txt(x+(i+1)*sm,y+bh+fm+0.6,val(seg*(i+1)),e.fs,{anchor:'middle'})}
+ o+=txt(x+e.segs*sm+fm*1.4,y+bh+0.2,u,e.fs);return o}
+function convergence(){const m=mainMap();if(!m)return null;const[lo,la]=tmI(m.cx,m.cy,S.crs);return Math.atan(Math.tan((lo-S.crs.lon0)*D2R)*Math.sin(la*D2R))*R2D}
+function renderNorth(e){const fm=e.fs*PT,hasC=e.conv&&convergence()!=null,ah=e.h-fm*1.4-(hasC?fm*2.8:0),cx=e.w/2,w2=Math.min(e.w*0.22,ah*0.22);let o=txt(cx,fm,e.label,e.fs*1.2,{anchor:'middle',bold:true});const y0=fm*1.4,y1=y0+ah;
+ if(e.style==='classic'){o+=`<path d="M${r2(cx)},${r2(y0)}L${r2(cx-w2)},${r2(y1)}L${r2(cx)},${r2(y1-ah*0.25)}Z" fill="#000"/><path d="M${r2(cx)},${r2(y0)}L${r2(cx+w2)},${r2(y1)}L${r2(cx)},${r2(y1-ah*0.25)}Z" fill="#fff" stroke="#000" stroke-width="0.25"/>`}
+ else{const r=Math.min(ah/2,e.w/2.2),cy=y0+ah/2,q=r*0.22;o+=`<path d="M${r2(cx)},${r2(cy-r)}L${r2(cx+q)},${r2(cy-q)}L${r2(cx+r)},${r2(cy)}L${r2(cx+q)},${r2(cy+q)}L${r2(cx)},${r2(cy+r)}L${r2(cx-q)},${r2(cy+q)}L${r2(cx-r)},${r2(cy)}L${r2(cx-q)},${r2(cy-q)}Z" fill="#fff" stroke="#000" stroke-width="0.25"/><path d="M${r2(cx)},${r2(cy-r)}L${r2(cx+q)},${r2(cy-q)}L${r2(cx)},${r2(cy)}ZM${r2(cx)},${r2(cy+r)}L${r2(cx-q)},${r2(cy+q)}L${r2(cx)},${r2(cy)}ZM${r2(cx+r)},${r2(cy)}L${r2(cx+q)},${r2(cy+q)}L${r2(cx)},${r2(cy)}ZM${r2(cx-r)},${r2(cy)}L${r2(cx-q)},${r2(cy-q)}L${r2(cx)},${r2(cy)}Z" fill="#000"/>`}
+ if(hasC){const g=convergence();o+=txt(cx,y1+fm*1.3,'Convergência meridiana',e.fs*0.85,{anchor:'middle'})+txt(cx,y1+fm*2.5,(g<0?'−':'')+dms(Math.abs(g),'','',true),e.fs*0.85,{anchor:'middle'})}return o}
+function wrapLines(text,w,fm,bold){const cw=fm*(bold?0.56:0.52),max=Math.max(4,Math.floor((w-2)/cw)),out=[];for(const para of text.split('\n')){if(para.length<=max){out.push(para);continue}let cur='';for(const word of para.split(' ')){if(!cur)cur=word;else if((cur+' '+word).length<=max)cur+=' '+word;else{out.push(cur);cur=word}}out.push(cur)}return out}
+function renderText(e){const fm=e.fs*PT,lines=wrapLines(tokens(e.text),e.w,fm,e.bold),lh=fm*1.3;e._needH=lines.length*lh+fm*0.6;const ax=e.align==='center'?e.w/2:e.align==='right'?e.w-1:1,an=e.align==='center'?'middle':e.align==='right'?'end':'start';let o='';const y0=e.type==='title'?(e.h-lines.length*lh)/2+fm*0.9:fm+0.8;lines.forEach((l,i)=>o+=txt(ax,y0+i*lh,l,e.fs,{anchor:an,bold:e.bold,fill:e.color}));if(e.border)o+=`<rect x="0" y="0" width="${r2(e.w)}" height="${r2(e.h)}" fill="none" stroke="#000" stroke-width="0.25"/>`;return o}
+function areaTable(e){const L=layerById(e.layerId)||S.layers.find(l=>l.gtype==='polygon');if(!L||L.gtype!=='polygon')return null;const fld=e.field||(L.style.mode==='cat'?L.style.field:'');if(!fld)return{L,rows:[],fld};const sums=new Map();let tot=0;for(const f of L.feats){const a=featArea(f);tot+=a;const v=String(f.p[fld]??'');sums.set(v,(sums.get(v)||0)+a)}
+ const rows=[...sums].map(([v,a])=>{const c=L.style.mode==='cat'&&L.style.field===fld?L.style.classes.find(c=>c.v===v):null;return{v:c?c.label:v||'(vazio)',a,c}}).sort((a,b)=>b.a-a.a);return{L,rows,tot,fld}}
+function renderAreas(e){const r=areaTable(e);if(!r)return txt(1,4,'(sem camada de polígonos)',e.fs);if(!r.rows.length)return txt(1,4,'(escolha o campo de classes)',e.fs);const fm=e.fs*PT,lh=fm*1.55,div=e.unit==='km2'?1e6:1e4,ul=e.unit==='km2'?'km²':'ha';let y=0,o='';
+ if(e.title){y+=fm*1.2;o+=txt(1,y,e.title,e.fs*1.1,{bold:true});y+=fm*0.5}const c1=e.w*(e.pct?0.52:0.65),c2=e.w*(e.pct?0.8:0.98),c3=e.w-1;
+ o+=`<path d="M0,${r2(y)}H${r2(e.w)}" stroke="#000" stroke-width="0.25"/>`;y+=lh;o+=txt(1,y-fm*0.45,'Classe',e.fs,{bold:true})+txt(c2,y-fm*0.45,`Área (${ul})`,e.fs,{bold:true,anchor:'end'})+(e.pct?txt(c3,y-fm*0.45,'%',e.fs,{bold:true,anchor:'end'}):'');o+=`<path d="M0,${r2(y)}H${r2(e.w)}" stroke="#000" stroke-width="0.15"/>`;
+ for(const row of r.rows){y+=lh;const sx=row.c?`<rect x="1" y="${r2(y-lh+(lh-fm)/2)}" width="${r2(fm*1.6)}" height="${r2(fm)}" ${fillAttr({fill:row.c.color,pat:row.c.pattern||'solid'})} stroke="#555" stroke-width="0.1"/>`:'';o+=sx+txt(row.c?2.5+fm*1.6:1,y-fm*0.45,row.v,e.fs)+txt(c2,y-fm*0.45,fmt(row.a/div,2),e.fs,{anchor:'end'})+(e.pct?txt(c3,y-fm*0.45,fmt(row.a/r.tot*100,1),e.fs,{anchor:'end'}):'')}
+ o+=`<path d="M0,${r2(y)}H${r2(e.w)}" stroke="#000" stroke-width="0.15"/>`;y+=lh;o+=txt(1,y-fm*0.45,'Total',e.fs,{bold:true})+txt(c2,y-fm*0.45,fmt(r.tot/div,2),e.fs,{bold:true,anchor:'end'})+(e.pct?txt(c3,y-fm*0.45,'100,0',e.fs,{bold:true,anchor:'end'}):'');o+=`<path d="M0,${r2(y)}H${r2(e.w)}" stroke="#000" stroke-width="0.25"/>`;y+=fm*1.2;o+=txt(1,y,'Áreas planas calculadas na projeção UTM.',e.fs*0.8,{fill:'#444'});e._needH=y+1;return o}
+function renderEl(e){const s=renderEl0(e);if(e.bg&&(e.type==='legend'||e.type==='text'||e.type==='areas'||e.type==='scalebar'||e.type==='north'))return`<rect x="0" y="0" width="${r2(e.w)}" height="${r2(Math.max(e.h,e._needH||0))}" fill="#fff" fill-opacity="0.92"/>`+s;return s}
+function renderEl0(e){switch(e.type){case'map':return renderMapEl(e);case'legend':return renderLegend(e);case'scalebar':return renderScalebar(e);case'north':return renderNorth(e);case'title':case'text':return renderText(e);case'areas':return renderAreas(e);case'image':return e.src?`<image href="${e.src}" x="0" y="0" width="${r2(e.w)}" height="${r2(e.h)}" preserveAspectRatio="xMidYMid meet"/>`:`<rect width="${r2(e.w)}" height="${r2(e.h)}" fill="#f3f3f3" stroke="#999" stroke-width="0.2"/>`+txt(e.w/2,e.h/2,'Clique em “Escolher imagem”',7,{anchor:'middle',fill:'#666'})}return''}
+function layoutSVG(exp){const[W,H]=pageSize(),m=margins();PATSET=new Map();let body='';for(const e of S.lay.els){let inner=renderEl(e);if((e.type==='legend'||e.type==='areas')&&e._needH&&e.autoH!==false&&!exp&&Math.abs(e.h-e._needH)>0.5){e.h=e._needH}body+=`<g data-el="${e.id}" transform="translate(${r2(e.x)},${r2(e.y)})">${exp?'':`<rect class="hit" x="0" y="0" width="${r2(e.w)}" height="${r2(e.h)}" fill="transparent"/>`}${inner}</g>`}
+ const frame=S.lay.frame?`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="none" stroke="#000" stroke-width="0.5"/>`:'';
+ const defs=`<defs>${[...PATSET.values()].join('')}</defs>`;PATSET=null;
+ return{W,H,inner:`${defs}<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>${frame}${body}`}}
+function fullSVG(){const r=layoutSVG(true);const inner=r.inner.replace(/(id="|url\(#)(cl_|pt_)/g,'$1x$2');return`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${r.W}mm" height="${r.H}mm" viewBox="0 0 ${r.W} ${r.H}">${inner}</svg>`}
+let lzPx=3;const lsvg=$('#lsvg');let _lp=false;
+function invalidateLayout(){if(S.tab!=='layout')return;if(_lp)return;_lp=true;requestAnimationFrame(()=>{_lp=false;renderLayout()})}
+function renderLayout(){if(!S.lay.els.length)defaultLayout();const r=layoutSVG(false);lsvg.setAttribute('viewBox',`0 0 ${r.W} ${r.H}`);lsvg.setAttribute('width',r.W*lzPx);lsvg.setAttribute('height',r.H*lzPx);let sel='';const e=S.lay.els.find(x=>x.id===S.selEl);if(e){const hs=8/lzPx;sel=`<g pointer-events="none"><rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="none" stroke="#1f6feb" stroke-width="${1.5/lzPx}" stroke-dasharray="${4/lzPx} ${3/lzPx}"/></g><rect data-handle="1" x="${e.x+e.w-hs/2}" y="${e.y+e.h-hs/2}" width="${hs}" height="${hs}" fill="#1f6feb" style="cursor:nwse-resize"/>`}lsvg.innerHTML=r.inner+sel}
+function fitLayoutZoom(){const v=$('#layoutView'),[W,H]=pageSize();lzPx=Math.max(0.5,Math.min((v.clientWidth-50)/W,(v.clientHeight-90)/H));renderLayout()}
+let ld=null;
+function svgPt(e){const r=lsvg.getBoundingClientRect();return[(e.clientX-r.left)/lzPx,(e.clientY-r.top)/lzPx]}
+lsvg.addEventListener('pointerdown',e=>{const[x,y]=svgPt(e);if(e.target.dataset.handle){const el=S.lay.els.find(q=>q.id===S.selEl);ld={mode:'resize',el,x,y,w:el.w,h:el.h};if(el.type==='legend'||el.type==='areas')el.autoH=false;lsvg.setPointerCapture(e.pointerId);return}
+ const g=e.target.closest('[data-el]');if(!g){S.selEl=null;renderLayout();renderProps();return}const el=S.lay.els.find(q=>q.id===g.dataset.el);S.selEl=el.id;
+ ld=e.shiftKey&&el.type==='map'?{mode:'pan',el,x,y,cx:el.cx,cy:el.cy}:{mode:'move',el,x,y,ex:el.x,ey:el.y};lsvg.setPointerCapture(e.pointerId);renderLayout();renderProps()});
+lsvg.addEventListener('pointermove',e=>{if(!ld)return;const[x,y]=svgPt(e),dx=x-ld.x,dy=y-ld.y,el=ld.el,sn=v=>Math.round(v*2)/2;
+ if(ld.mode==='move'){el.x=sn(ld.ex+dx);el.y=sn(ld.ey+dy)}else if(ld.mode==='resize'){el.w=Math.max(5,sn(ld.w+dx));el.h=Math.max(4,sn(ld.h+dy))}else{el.cx=ld.cx-dx*el.scale/1000;el.cy=ld.cy+dy*el.scale/1000}invalidateLayout();updatePropsXY()});
+lsvg.addEventListener('pointerup',()=>{if(ld){ld=null;S.dirty=true;renderProps()}});
+function updatePropsXY(){const el=S.lay.els.find(q=>q.id===S.selEl);if(!el)return;for(const k of['x','y','w','h']){const i=document.querySelector(`#props [data-p="${k}"]`);if(i)i.value=r2(el[k])}}
+function addElement(type){const[W,H]=pageSize(),cx=W/2,cy=H/2,sz={map:[W*0.5,H*0.5],title:[W*0.6,14],legend:[55,40],scalebar:[60,12],north:[16,26],text:[60,24],areas:[70,40],image:[30,20]}[type];const el=newEl(type,cx-sz[0]/2,cy-sz[1]/2,sz[0],sz[1]);if(type==='map')fitMapEl(el);if(type==='scalebar'){const m=mainMap();el.mapId=m?m.id:null}if(type==='areas'){const L=S.layers.find(l=>l.gtype==='polygon');if(L){el.layerId=L.id;el.field=L.style.mode==='cat'?L.style.field:''}}S.lay.els.push(el);S.selEl=el.id;renderLayout();renderProps();if(type==='image')$('#fImg').click()}
+$('#laytools').addEventListener('click',e=>{const t=e.target.dataset.add;if(t)addElement(t)});
+$('#fImg').addEventListener('change',e=>{const f=e.target.files[0],el=S.lay.els.find(q=>q.id===S.selEl);if(!f||!el||el.type!=='image')return;const rd=new FileReader();rd.onload=()=>{el.src=rd.result;const im=new Image();im.onload=()=>{el.h=r2(el.w*im.height/im.width);renderLayout();renderProps()};im.src=rd.result};rd.readAsDataURL(f);e.target.value=''});
+function renderProps(){const P=$('#props'),el=S.lay.els.find(q=>q.id===S.selEl);
+ if(!el){P.innerHTML=`<div class="sec"><h4>Folha</h4><div class="row"><label>Formato</label><select data-pg="paper">${opt(Object.keys(PAPER),S.lay.paper)}</select></div><div class="row"><label>Orientação</label><select data-pg="orient">${opt([['landscape','Paisagem'],['portrait','Retrato']],S.lay.orient)}</select></div><div class="row"><label style="min-width:0"><input type="checkbox" data-pg="frame" ${S.lay.frame?'checked':''}> Moldura (margens ABNT: esq. 25 mm)</label></div><div class="row"><button data-pa="reset">Reorganizar layout padrão</button></div><p class="muted">Clique num elemento para editá-lo. Arraste para mover; use o quadrado azul para redimensionar. <b>Shift + arrastar</b> sobre o mapa desloca o conteúdo.</p><p class="muted">Tokens nos textos: {SRC}, {ESCALA}, {DATA}, {DATUM}.</p></div>`;return}
+ const names={map:'Mapa',title:'Título',text:'Texto',legend:'Legenda',scalebar:'Escala gráfica',north:'Seta norte',areas:'Tabela de áreas',image:'Imagem'};
+ let h=`<div class="sec"><h4>${names[el.type]} <span><button class="sm" data-pa="front">Frente</button> <button class="sm" data-pa="back">Trás</button> <button class="sm" data-pa="del">Excluir</button></span></h4>
+ <div class="row"><label>X / Y (mm)</label><input type="number" step="0.5" data-p="x" value="${r2(el.x)}"><input type="number" step="0.5" data-p="y" value="${r2(el.y)}"></div><div class="row"><label>L / A (mm)</label><input type="number" step="0.5" data-p="w" value="${r2(el.w)}"><input type="number" step="0.5" data-p="h" value="${r2(el.h)}"></div></div><div class="sec">`;
+ if(el.type==='map'){const g=el.grid;h+=`<div class="row"><label>Escala 1:</label><input type="number" data-p="scale" value="${el.scale}" style="width:100px"><select data-pa="scalepick"><option value="">padrão…</option>${SCALES.map(s=>`<option value="${s}">1:${fmt(s)}</option>`).join('')}</select></div><div class="row"><button data-pa="fit">Ajustar aos dados</button><button data-pa="fromview">Usar centro da tela do Mapa</button></div><div class="row"><label style="min-width:0"><input type="checkbox" data-p="border" ${el.border?'checked':''}> Borda</label></div>
+  <h4>Grade de coordenadas</h4><div class="row"><label>Tipo</label><select data-g="type">${opt([['utm','UTM (metros)'],['geo','Geográfica (graus)'],['none','Nenhuma']],g.type)}</select></div><div class="row"><label>Intervalo</label><input type="number" min="0" step="any" data-g="interval" value="${g.interval}"> ${g.type==='geo'?'min':'m'} <span class="muted">(0 = automático)</span></div><div class="row"><label>Cor / linha</label><input type="color" data-g="color" value="${g.color}"><input type="number" step="0.05" min="0.05" data-g="lw" value="${g.lw}"> mm</div><div class="row"><label>Rótulos</label><input type="checkbox" data-g="labels" ${g.labels?'checked':''}><input type="number" step="0.5" min="4" data-g="fs" value="${g.fs}"> pt</div>`}
+ if(el.type==='title'||el.type==='text')h+=`<div class="row"><textarea data-p="text" rows="${el.type==='title'?2:6}" style="width:100%">${esc(el.text)}</textarea></div><div class="row"><label>Fonte (pt)</label><input type="number" step="0.5" min="4" data-p="fs" value="${el.fs}"><label style="min-width:0"><input type="checkbox" data-p="bold" ${el.bold?'checked':''}> negrito</label></div><div class="row"><label>Alinhamento</label><select data-p="align">${opt([['left','Esquerda'],['center','Centro'],['right','Direita']],el.align)}</select><input type="color" data-p="color" value="${el.color}"></div><div class="row"><label style="min-width:0"><input type="checkbox" data-p="border" ${el.border?'checked':''}> Borda</label></div>`;
+ if(el.type==='legend')h+=`<div class="row"><label>Título</label><input type="text" data-p="title" value="${esc(el.title)}"></div><div class="row"><label>Fonte (pt)</label><input type="number" step="0.5" data-p="fs" value="${el.fs}"> título <input type="number" step="0.5" data-p="tfs" value="${el.tfs}"></div><div class="row"><label>Nomes das camadas</label><select data-p="layerNames">${opt([['auto','Automático'],['yes','Sempre'],['no','Nunca']],el.layerNames)}</select></div><div class="row"><label style="min-width:0"><input type="checkbox" data-p="border" ${el.border?'checked':''}> Borda</label><label style="min-width:0"><input type="checkbox" data-p="autoH" ${el.autoH!==false?'checked':''}> Altura automática</label></div><p class="muted">Os rótulos das classes são editados no painel de estilo da camada.</p>`;
+ if(el.type==='scalebar')h+=`<div class="row"><label>Mapa</label><select data-p="mapId">${mapEls().map((m,i)=>`<option value="${m.id}" ${m.id===el.mapId?'selected':''}>Mapa ${i+1} (1:${fmt(m.scale)})</option>`).join('')}</select></div><div class="row"><label>Segmentos</label><input type="number" min="1" max="8" data-p="segs" value="${el.segs}"><label style="min-width:0"><input type="checkbox" data-p="talao" ${el.talao?'checked':''}> talão</label></div><div class="row"><label style="min-width:0"><input type="checkbox" data-p="numeric" ${el.numeric?'checked':''}> Mostrar escala numérica</label></div><div class="row"><label>Fonte (pt)</label><input type="number" step="0.5" data-p="fs" value="${el.fs}"></div>`;
+ if(el.type==='north')h+=`<div class="row"><label>Estilo</label><select data-p="style">${opt([['classic','Seta clássica'],['rose','Rosa simples']],el.style)}</select></div><div class="row"><label>Rótulo</label><select data-p="label">${opt([['N','N'],['NQ','NQ (norte de quadrícula)'],['NG','NG (norte geográfico)']],el.label)}</select></div><div class="row"><label style="min-width:0"><input type="checkbox" data-p="conv" ${el.conv?'checked':''}> Convergência meridiana</label></div><div class="row"><label>Fonte (pt)</label><input type="number" step="0.5" data-p="fs" value="${el.fs}"></div><p class="muted">O mapa é desenhado com o norte de quadrícula (UTM) para cima.</p>`;
+ if(el.type==='areas'){const pl=S.layers.filter(l=>l.gtype==='polygon'),L=layerById(el.layerId)||pl[0];h+=`<div class="row"><label>Camada</label><select data-p="layerId">${pl.map(l=>`<option value="${l.id}" ${L&&l.id===L.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select></div><div class="row"><label>Campo</label><select data-p="field"><option value="">—</option>${L?opt(L.fields.map(f=>[f.name,f.name]),el.field):''}</select></div><div class="row"><label>Título</label><input type="text" data-p="title" value="${esc(el.title)}"></div><div class="row"><label>Unidade</label><select data-p="unit">${opt([['ha','hectares'],['km2','km²']],el.unit)}</select><label style="min-width:0"><input type="checkbox" data-p="pct" ${el.pct?'checked':''}> %</label></div><div class="row"><label>Fonte (pt)</label><input type="number" step="0.5" data-p="fs" value="${el.fs}"></div>`}
+ if(['legend','text','areas','scalebar','north'].includes(el.type))h+=`<div class="row"><label style="min-width:0"><input type="checkbox" data-p="bg" ${el.bg?'checked':''}> Fundo branco (para colocar sobre o mapa)</label></div>`;
+ if(el.type==='image')h+=`<div class="row"><button data-pa="pickimg">Escolher imagem</button></div><p class="muted">Use para logotipo da instituição ou mapa de localização.</p>`;
+ P.innerHTML=h+'</div>'}
+$('#props').addEventListener('change',e=>{const t=e.target,val=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;if(t.dataset.pg){S.lay[t.dataset.pg]=val;if(t.dataset.pg!=='frame'){const old=S.lay.els;defaultLayoutKeep(old)}fitLayoutZoom();renderProps();return}
+ const el=S.lay.els.find(q=>q.id===S.selEl);if(!el)return;if(t.dataset.p){el[t.dataset.p]=val;if(t.dataset.p==='layerId')el.field=''}if(t.dataset.g){el.grid[t.dataset.g]=val;if(t.dataset.g==='type')el.grid.interval=0}if(t.dataset.pa==='scalepick'&&val){el.scale=+val}
+ S.dirty=true;renderLayout();if(t.dataset.p==='layerId'||t.dataset.g==='type'||t.dataset.pa==='scalepick')renderProps()});
+$('#props').addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'){const el=S.lay.els.find(q=>q.id===S.selEl);el.text=e.target.value;invalidateLayout()}});
+$('#props').addEventListener('click',e=>{const a=e.target.dataset.pa;if(!a||a==='scalepick')return;const i=S.lay.els.findIndex(q=>q.id===S.selEl),el=S.lay.els[i];
+ if(a==='reset'){defaultLayout();renderLayout();renderProps();return}if(!el)return;
+ if(a==='del'){S.lay.els.splice(i,1);S.selEl=null}else if(a==='front'){S.lay.els.splice(i,1);S.lay.els.push(el)}else if(a==='back'){S.lay.els.splice(i,1);S.lay.els.unshift(el)}else if(a==='fit')fitMapEl(el);else if(a==='fromview'){el.cx=V.cx;el.cy=V.cy}else if(a==='pickimg'){$('#fImg').click();return}
+ renderLayout();renderProps()});
+function defaultLayoutKeep(old){const texts={};for(const e of old)if(e.type==='title'||e.type==='text')(texts[e.type]=texts[e.type]||[]).push(e.text);defaultLayout();for(const e of S.lay.els)if(texts[e.type]&&texts[e.type].length)e.text=texts[e.type].shift()}
+$('#bZin').onclick=()=>{lzPx*=1.25;renderLayout()};$('#bZout').onclick=()=>{lzPx/=1.25;renderLayout()};$('#bZfit').onclick=fitLayoutZoom;
+
+/* ============ verificação e exportação ============ */
+function checkMap(){const els=S.lay.els,R=[];const ok=(c,msg,why,lvl='err')=>R.push({ok:!!c,msg,why,lvl});const has=t=>els.some(e=>e.type===t);const allText=els.filter(e=>e.type==='text'||e.type==='title').map(e=>tokens(e.text)).join('\n');
+ ok(S.layers.some(l=>l.visible),'Há camadas visíveis','Sem dados, o mapa fica vazio.');
+ const t=els.find(e=>e.type==='title');ok(t&&t.text.trim()&&t.text.trim()!=='Título do mapa','Título definido','O título deve dizer o tema, o lugar e, se for o caso, a data: “Uso e cobertura da terra — Município X, 2025”.');
+ ok(has('legend'),'Legenda presente','Sem legenda o leitor não decodifica as cores e símbolos.');
+ const lg=els.find(e=>e.type==='legend');if(lg){const n=S.layers.filter(l=>l.visible&&l.style.showInLegend).reduce((a,l)=>a+legendEntries(l).length,0);ok(n>0,'Legenda com itens','Verifique se as camadas estão marcadas para aparecer na legenda.');ok(!lg._needH||lg._needH<=lg.h+0.5,'Legenda cabe na caixa','Aumente a caixa ou ative a altura automática.','warn')}
+ const sb=els.find(e=>e.type==='scalebar');ok(sb,'Escala gráfica presente','A escala gráfica continua válida mesmo se o mapa for ampliado ou reduzido na impressão.');
+ ok((sb&&sb.numeric)||/1:\s?[\d.]+/.test(allText),'Escala numérica presente','A escala numérica (1:N) é obrigatória e vale para o tamanho de folha escolhido.');
+ ok(has('north'),'Indicação do norte presente','Indique a orientação; em UTM o norte da figura é o norte de quadrícula.');
+ ok(/SIRGAS|SAD|WGS|C[oó]rrego|datum|refer[eê]ncia/i.test(allText),'Sistema de referência e projeção declarados','Informe datum e projeção (use o token {SRC} num texto).');
+ ok(/fonte/i.test(allText),'Fonte dos dados informada','Cite a origem dos dados (imagem, sensor, data, órgão).');
+ ok(/elabora|autor|aluno|org\./i.test(allText)&&!/Nome do aluno/.test(allText),'Autoria informada','Substitua “Nome do aluno” pelo nome de quem elaborou o mapa.','warn');
+ const mm=mainMap();if(mm)ok(mm.grid.type!=='none','Grade ou coordenadas de referência','A grade permite localizar pontos e medir coordenadas no mapa impresso.','warn');
+ const[W,H]=pageSize(),m=margins();ok(els.every(e=>e.x>=m.l-0.5&&e.y>=m.t-0.5&&e.x+e.w<=W-m.r+0.5&&e.y+e.h<=H-m.b+0.5),'Elementos dentro das margens','Elementos fora da moldura podem ser cortados na impressão ou encadernação.','warn');
+ ok(els.filter(e=>e.type==='text'||e.type==='title').every(e=>!e._needH||e._needH<=e.h+0.5),'Textos cabem nas caixas','Aumente a altura da caixa de texto ou reduza a fonte.','warn');
+ ok(els.filter(e=>e.fs).every(e=>e.fs>=5),'Textos legíveis (≥ 5 pt)','Textos menores que 5 pt ficam ilegíveis na impressão.','warn');
+ const gr=S.layers.find(l=>l.visible&&l.style.mode==='grad');if(gr)R.push({ok:null,msg:`“${gr.name}” usa classificação graduada`,why:'Confirme que a variável é relativa (densidade, %, por hectare). Totais absolutos distorcem mapas coropléticos.',lvl:'info'});
+ return R}
+async function showCheck(forExport){if(S.tab!=='layout')setTab('layout');renderLayout();const R=checkMap();const bad=R.filter(r=>r.ok===false&&r.lvl==='err').length;
+ const html=`<ul class="chk">${R.map(r=>`<li><span class="${r.ok===null?'warn':r.ok?'ok':r.lvl==='err'?'err':'warn'}">${r.ok===null?'ℹ':r.ok?'✔':r.lvl==='err'?'✖':'⚠'}</span> ${esc(r.msg)}${r.ok?'':`<small>${esc(r.why)}</small>`}</li>`).join('')}</ul>${bad?`<p><b>${bad} item(ns) obrigatório(s) pendente(s).</b></p>`:'<p><b>O mapa tem todos os elementos obrigatórios.</b></p>'}`;
+ if(!forExport){await modal('Verificação cartográfica',html);return true}return modal('Verificação antes de exportar',html,[{t:'Voltar e corrigir',v:false},{t:'Exportar mesmo assim',primary:!bad,v:true}])}
+async function exportPDF(){if(!await showCheck(true))return;await ensureBasemaps();const[W,H]=pageSize();$('#pageStyle').textContent=`@page{size:${W}mm ${H}mm;margin:0}`;$('#printArea').innerHTML=fullSVG().replace(/^<\?xml[^>]*>\s*/,'');
+ await modal('Salvar em PDF','<p>Na janela de impressão que vai abrir:</p><ol><li>Destino: <b>Salvar como PDF</b> (ou “Microsoft Print to PDF”).</li><li>Margens: <b>Nenhuma</b>.</li><li>Escala: <b>100%</b> (tamanho real). Desative “Ajustar à página”.</li><li>Desative cabeçalhos e rodapés.</li></ol><p class="muted">O PDF sai vetorial: pode ser ampliado sem perder qualidade e mantém a escala numérica se impresso em '+S.lay.paper+'.</p>',[{t:'Abrir impressão',primary:true,v:true}]);
+ window.print()}
+async function exportPNG(){if(!await showCheck(true))return;await ensureBasemaps();const[W,H]=pageSize();const dpi=await modal('Exportar PNG',`<div class="row"><label>Resolução</label><select id="mD">${opt([[150,'150 dpi (tela, apresentações)'],[300,'300 dpi (impressão, publicação)'],[600,'600 dpi']],300)}</select></div><p class="muted">Folhas grandes em alta resolução exigem muita memória. Para A2 ou maior, prefira o PDF.</p>`,[{t:'Cancelar',v:0},{t:'Exportar',primary:true,v:m=>+m.querySelector('#mD').value}]);if(!dpi)return;
+ let pw=Math.round(W/25.4*dpi),ph=Math.round(H/25.4*dpi);const mp=pw*ph/1e6;if(mp>80||pw>16000||ph>16000){const f=Math.sqrt(80/mp);pw=Math.floor(pw*Math.min(f,16000/pw));ph=Math.floor(ph*Math.min(f,16000/ph));toast(`Resolução reduzida para ${Math.round(pw/(W/25.4))} dpi por limite de memória.`,5000)}
+ toast('Gerando imagem…');const url=URL.createObjectURL(new Blob([fullSVG()],{type:'image/svg+xml'}));const img=new Image();img.src=url;try{await img.decode()}catch(e){await new Promise(r=>{img.onload=r})}const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pw,ph);x.drawImage(img,0,0,pw,ph);URL.revokeObjectURL(url);c.toBlob(b=>{if(!b)return toast('Falha ao gerar a imagem (memória insuficiente). Use resolução menor.',6000);download(fileBase()+'.png',b);toast('PNG exportado.')},'image/png')}
+async function exportSVG(){if(!await showCheck(true))return;await ensureBasemaps();download(fileBase()+'.svg',new Blob([fullSVG()],{type:'image/svg+xml'}))}
+function fileBase(){const t=S.lay.els.find(e=>e.type==='title');return norm(t?t.text:'mapa').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,60)||'mapa'}
+function exportGeoJSON(){const L=activeLayer();if(!L)return toast('Selecione uma camada.');const tg=(x,y)=>{const[lo,la]=tmI(x,y,S.crs);return[Math.round(lo*1e7)/1e7,Math.round(la*1e7)/1e7]};
+ const feats=L.feats.map(f=>{let geom;if(L.gtype==='point')geom=f.g.length===1?{type:'Point',coordinates:tg(...f.g[0][0])}:{type:'MultiPoint',coordinates:f.g.map(p=>tg(...p[0]))};else if(L.gtype==='line')geom=f.g.length===1?{type:'LineString',coordinates:f.g[0].map(p=>tg(...p))}:{type:'MultiLineString',coordinates:f.g.map(r=>r.map(p=>tg(...p)))};else{const P=groupRings(f.g).map(poly=>poly.map(r=>{let rr=r.map(p=>tg(...p));const f0=rr[0],l0=rr[rr.length-1];if(f0[0]!==l0[0]||f0[1]!==l0[1])rr.push(f0);return rr}));geom=P.length===1?{type:'Polygon',coordinates:P[0]}:{type:'MultiPolygon',coordinates:P}}return{type:'Feature',properties:f.p,geometry:geom}});
+ download(norm(L.name).replace(/[^a-z0-9]+/g,'_')+'.geojson',new Blob([JSON.stringify({type:'FeatureCollection',name:L.name,features:feats})],{type:'application/geo+json'}));toast('GeoJSON exportado em coordenadas geográficas SIRGAS 2000.')}
+
+/* ============ projeto ============ */
+function saveProject(){const rnd=g=>g.map(r=>r.map(p=>[r2(p[0]),r2(p[1])]));const data={app:'cartolab',v:1,bm:S.bm,crs:S.crs,view:V,layers:S.layers.map(L=>({...L,feats:L.feats.map(f=>({g:rnd(f.g),p:f.p,_i:f._i}))})),lay:S.lay};download(fileBase()+'.cartolab',new Blob([JSON.stringify(data)],{type:'application/json'}));S.dirty=false;toast('Projeto salvo. Guarde este arquivo para continuar depois.')}
+function loadProject(o){S.bm=Object.assign({id:'none',op:1,layout:true,url:'',attr:'',max:20},o.bm||{});bmL.clear();renderBM();S.crs=o.crs;S.layers=o.layers.map(L=>{L.feats.forEach(f=>f.bb=bboxOf(f.g));L.style=Object.assign(defaultStyle(L.gtype,0),L.style);return L});S.lay=o.lay;S.active=S.layers[0]?.id||null;S.sel=null;S.selEl=null;S.dataVer++;S.styleVer++;mapCache.clear();fillCrsSelect();Object.assign(V,o.view||{});renderLayers();renderStyle();renderTable();if(!o.view)zoomAll();redraw();invalidateLayout();renderProps();S.dirty=false;toast('Projeto aberto.')}
+function fillCrsSelect(){const u=utmOf(S.crs);let h='';for(let z=18;z<=25;z++)h+=`<option value="${z}S" ${u&&u.zone===z&&u.south?'selected':''}>SIRGAS 2000 / UTM ${z}S${' (EPSG '+(31960+z)+')'}</option>`;for(let z=18;z<=22;z++)h+=`<option value="${z}N" ${u&&u.zone===z&&!u.south?'selected':''}>SIRGAS 2000 / UTM ${z}N</option>`;$('#selCrs').innerHTML=h}
+$('#selCrs').addEventListener('change',e=>{const v=e.target.value,nc=utm(+v.slice(0,-1),v.endsWith('S'));const tf=transformer(S.crs,nc);if(tf){for(const L of S.layers)for(const f of L.feats){f.g=f.g.map(r=>r.map(p=>tf(p[0],p[1])));f.bb=bboxOf(f.g);delete f._lp}for(const m of mapEls()){[m.cx,m.cy]=tf(m.cx,m.cy)}[V.cx,V.cy]=tf(V.cx,V.cy)}S.crs=nc;S.dataVer++;redraw();invalidateLayout();toast('Projeto reprojetado para '+crsName(nc))});
+
+/* ============ ajuda, abas e atalhos ============ */
+function setTab(t){S.tab=t;$('#tabMap').classList.toggle('on',t==='map');$('#tabLay').classList.toggle('on',t==='layout');$('#mapView').style.display=t==='map'?'block':'none';$('#layoutView').style.display=t==='layout'?'block':'none';$('#main').classList.toggle('lay',t==='layout');if(t==='layout'){if(!S.lay.els.length)defaultLayout();setTimeout(fitLayoutZoom,0);renderProps()}else setTimeout(resizeCanvas,0)}
+$('#tabMap').onclick=()=>setTab('map');$('#tabLay').onclick=()=>setTab('layout');
+$('#bAttr').onclick=()=>toggleAttr(!$('#attr').classList.contains('open'));
+$('#bOpenDir').onclick=()=>$('#fDir').click();$('#fDir').onchange=e=>{const fs=[...e.target.files].filter(f=>/\.(shp|shx|dbf|prj|cpg|geojson|dxf|zip)$/i.test(f.name));e.target.value='';if(!fs.length)toast('Nenhum shapefile, GeoJSON ou DXF nessa pasta.',4000);else handleFiles(fs)};
+$('#fDbf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const L=activeLayer();const dbf=fs.find(f=>/\.dbf$/i.test(f.name)),cpg=fs.find(f=>/\.cpg$/i.test(f.name));if(!dbf||!L)return toast('Selecione um arquivo .dbf.');if(!L.feats.length||L.feats[0]._i==null)return toast('Esta camada não veio de um shapefile.');
+ try{const d=parseDbf(await dbf.arrayBuffer(),cpg?cpgEnc(await cpg.text()):null);const maxI=Math.max(...L.feats.map(f=>f._i));if(d.recs.length<=maxI&&!await modal('Conferir arquivo',`O .dbf tem ${d.recs.length} registros, mas a camada tem ${maxI+1} geometrias. Pode ser o arquivo errado. Anexar mesmo assim?`,[{t:'Cancelar',v:false},{t:'Anexar',primary:true,v:true}]))return;attachDbf(L,d)}catch(err){toast('Erro ao ler o .dbf: '+err.message,6000)}};
+$('#bOpen').onclick=()=>$('#fIn').click();$('#fIn').onchange=e=>{handleFiles(e.target.files);e.target.value=''};
+$('#bOpenProj').onclick=()=>$('#fProj').click();$('#fProj').onchange=async e=>{const f=e.target.files[0];if(f){try{const o=JSON.parse(await f.text());if(o.app!=='cartolab')throw new Error('não é um projeto do CartoLab');loadProject(o)}catch(err){toast('Erro ao abrir projeto: '+err.message,5000)}}e.target.value=''};
+$('#bSaveProj').onclick=saveProject;$('#bZoomAll').onclick=zoomAll;
+$('#bCheck').onclick=()=>showCheck(false);$('#bPDF').onclick=exportPDF;$('#bPNG').onclick=exportPNG;$('#bSVG').onclick=exportSVG;$('#bGeo').onclick=exportGeoJSON;
+$('#bPan').onclick=()=>{S.edit=false;$('#bPan').classList.add('on');$('#bEdit').classList.remove('on');redraw()};
+$('#bEdit').onclick=()=>{S.edit=true;$('#bEdit').classList.add('on');$('#bPan').classList.remove('on');if(!S.sel)toast('Clique numa feição para selecioná-la. Arraste vértices; Alt+clique remove; duplo clique numa aresta insere.',6000);redraw()};
+$('#bUndo').onclick=undo;
+document.addEventListener('keydown',e=>{const tag=document.activeElement.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
+ if(e.key==='Delete'){if(S.tab==='layout'&&S.selEl){S.lay.els=S.lay.els.filter(q=>q.id!==S.selEl);S.selEl=null;renderLayout();renderProps()}else if(S.tab==='map'&&S.edit&&S.sel)deleteSelectedFeature()}
+ if(S.tab==='layout'&&S.selEl&&e.key.startsWith('Arrow')){const el=S.lay.els.find(q=>q.id===S.selEl),d=e.shiftKey?5:0.5;if(e.key==='ArrowLeft')el.x-=d;if(e.key==='ArrowRight')el.x+=d;if(e.key==='ArrowUp')el.y-=d;if(e.key==='ArrowDown')el.y+=d;e.preventDefault();renderLayout();updatePropsXY()}});
+$('#bHelp').onclick=()=>modal('Como usar o CartoLab',`<ol>
+<li><b>Exporte do SPRING</b> o plano de informação vetorial em <b>Shapefile</b>. Selecione juntos os arquivos .shp, .shx, .dbf e .prj (ou um .zip com eles) em <b>Abrir dados</b>, ou arraste-os para a janela. GeoJSON e DXF também são aceitos.</li>
+<li>Se o arquivo não informar o sistema de referência, o programa pergunta. O projeto trabalha em <b>SIRGAS 2000 / UTM</b>; SAD69 e Córrego Alegre são convertidos com os parâmetros do IBGE.</li>
+<li>No painel <b>Estilo</b>, escolha <b>Categorizado</b> para classes de uso e cobertura ou <b>Graduado</b> para valores numéricos (Jenks, intervalos iguais, quantis, desvio padrão ou manual). Edite cores, hachuras e rótulos da legenda.</li>
+<li><b>Tabela de atributos</b>: duplo clique edita o valor; “Calcular área (ha)” cria o campo AREA_HA.</li>
+<li><b>Editar geometria</b>: selecione a feição, arraste vértices; Alt+clique remove; duplo clique numa aresta insere; Delete exclui a feição; Ctrl+Z desfaz.</li>
+<li>Na aba <b>Layout</b>, escolha folha e orientação, defina a escala do mapa e posicione título, legenda, escala, norte, grade, textos e tabela de áreas.</li>
+<li><b>Imagem de fundo</b> (requer internet): Esri satélite, Esri topográfico, OpenStreetMap ou outro servidor XYZ. Use para conferir se os dados estão georreferenciados: as feições devem coincidir com a imagem.</li>
+<li><b>Tela cheia</b> ocupa o monitor inteiro (ou F11). <b>Instalar</b> cria um atalho na área de trabalho que abre o CartoLab em janela própria.</li>
+<li><b>Verificar mapa</b> confere os elementos obrigatórios. Exporte em <b>PDF</b> (vetorial), <b>PNG</b> (150 a 600 dpi) ou <b>SVG</b>.</li>
+<li><b>Salvar projeto</b> grava um arquivo .cartolab com dados, estilos e layout para continuar depois.</li></ol>
+<p class="muted">Funciona sem internet. Tudo é processado no próprio computador; nenhum dado é enviado.</p><p class="muted">CartoLab versão ${APP_VERSION}${location.protocol==='file:'?' · arquivo local':navigator.serviceWorker&&navigator.serviceWorker.controller?' · disponível offline':''}</p>`);
+/* ============ tela cheia e instalação ============ */
+$('#bFull').onclick=()=>{if(!document.fullscreenElement){const r=document.documentElement.requestFullscreen;r?document.documentElement.requestFullscreen().catch(()=>toast('O navegador não permitiu a tela cheia. Use a tecla F11.')):toast('Use a tecla F11 para tela cheia.')}else document.exitFullscreen()};
+document.addEventListener('fullscreenchange',()=>{$('#bFull').textContent=document.fullscreenElement?'Sair da tela cheia':'Tela cheia';$('#bFull').classList.toggle('on',!!document.fullscreenElement);setTimeout(()=>{S.tab==='map'?resizeCanvas():fitLayoutZoom()},120)});
+const ICON_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#24292f"/><path d="M10 18l14-6 16 6 14-6v34l-14 6-16-6-14 6z" fill="#e9df82"/><path d="M10 30c8-4 14 6 22 2s14-8 22-4v18l-14 6-16-6-14 6z" fill="#2e7d32"/><path d="M10 40c10 0 14-6 22-4s12 4 22-2" stroke="#3d85c6" stroke-width="3" fill="none"/></svg>`;
+function appUrl(){return location.href.split('#')[0].split('?')[0].replace(/'/g,'%27')}
+function winInstaller(){const u=appUrl().replace(/%/g,'%%');return['@echo off','setlocal','title Instalador do CartoLab',`set "URL=${u}"`,'set "BR="',
+ 'if exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" set "BR=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
+ 'if not defined BR if exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" set "BR=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
+ 'if not defined BR if exist "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" set "BR=%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe"',
+ 'if not defined BR if exist "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe" set "BR=%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"',
+ 'if not defined BR if exist "%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe" set "BR=%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe"',
+ 'if not defined BR goto semnav',
+ `powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject WScript.Shell; foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){ $s=$w.CreateShortcut($d+'\\CartoLab.lnk'); $s.TargetPath=$env:BR; $s.Arguments='--app='+$env:URL+' --start-maximized'; $s.IconLocation=$env:BR+',0'; $s.Description='CartoLab - Editor de Mapas Tematicos'; $s.Save() }"`,
+ 'echo.','echo CartoLab instalado: atalho criado na Area de Trabalho e no Menu Iniciar.','echo Ele abre em janela propria, sem barra do navegador.','goto fim',':semnav',
+ `powershell -NoProfile -ExecutionPolicy Bypass -Command "Set-Content -Path ([Environment]::GetFolderPath('Desktop')+'\\CartoLab.url') -Value @('[InternetShortcut]',('URL='+$env:URL))"`,
+ 'echo.','echo Chrome ou Edge nao encontrados. Foi criado um atalho que abre o CartoLab no navegador padrao.',':fim','echo.','pause'].join('\r\n')+'\r\n'}
+function linuxInstaller(){const u=appUrl();return`#!/bin/sh
+# Instalador do CartoLab: cria um lançador no menu de aplicativos e na área de trabalho
+URL='${u}'
+BR=""
+for b in google-chrome google-chrome-stable chromium chromium-browser microsoft-edge brave-browser; do
+  if command -v "$b" >/dev/null 2>&1; then BR="$b"; break; fi
+done
+if [ -n "$BR" ]; then EXEC="$BR --app=$URL --start-maximized"; else EXEC="xdg-open $URL"; fi
+EXEC_ESC=$(printf '%s' "$EXEC" | sed 's/%/%%/g')
+mkdir -p "$HOME/.local/share/applications" "$HOME/.local/share/icons"
+cat > "$HOME/.local/share/icons/cartolab.svg" <<'SVG'
+${ICON_SVG}
+SVG
+F="$HOME/.local/share/applications/cartolab.desktop"
+cat > "$F" <<EOF
+[Desktop Entry]
+Type=Application
+Name=CartoLab
+Comment=Editor de mapas temáticos
+Exec=$EXEC_ESC
+Icon=$HOME/.local/share/icons/cartolab.svg
+Terminal=false
+Categories=Education;Science;Geography;
+EOF
+chmod +x "$F"
+D=$(xdg-user-dir DESKTOP 2>/dev/null); [ -z "$D" ] && D="$HOME/Desktop"
+if [ -d "$D" ]; then cp "$F" "$D/cartolab.desktop"; chmod +x "$D/cartolab.desktop"; gio set "$D/cartolab.desktop" metadata::trusted true 2>/dev/null; fi
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1
+echo "CartoLab instalado no menu de aplicativos e na área de trabalho."
+if [ -z "$BR" ]; then echo "Chrome/Chromium não encontrado: o atalho abrirá no navegador padrão."; fi
+exit 0
+`}
+async function installLocal(){const local=location.protocol==='file:';const isWin=/Win/i.test(navigator.platform||navigator.userAgent);
+ const body=`${local?'':'<p><b>Atenção:</b> o CartoLab está aberto a partir de um endereço da web. Os instaladores abaixo apontam para este endereço.</p>'}
+ <p>Antes de instalar, <b>guarde o arquivo CartoLab.html numa pasta definitiva</b> (por exemplo <code>C:\\CartoLab</code> ou <code>~/CartoLab</code>). O atalho aponta para o local atual do arquivo:</p><p class="muted" style="word-break:break-all">${esc(decodeURI(appUrl()))}</p>
+ <ol><li>Baixe o instalador do seu sistema.</li><li><b>Windows:</b> dê duplo clique em <code>instalar_CartoLab.bat</code>. Se o Windows exibir “O Windows protegeu o computador”, clique em <i>Mais informações › Executar assim mesmo</i>.<br><b>Linux:</b> no terminal, <code>sh instalar_CartoLab.sh</code>.</li><li>Abra pelo ícone <b>CartoLab</b> na área de trabalho: ele abre em janela própria, sem a barra do navegador (Chrome ou Edge).</li></ol>
+ <p class="muted">Sem Chrome/Edge (por exemplo, só Firefox), o atalho abre no navegador padrão; use F11 para tela cheia. Alternativa manual no Chrome/Edge: menu ⋮ › <i>Transmitir, salvar e compartilhar</i> (ou <i>Mais ferramentas</i>) › <i>Criar atalho</i>, marcando “Abrir como janela”.</p>`;
+ const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
+ if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
+/* ============ aplicativo web instalável (PWA) ============ */
+const APP_VERSION='1.0.0';
+const WEB=/^https?:$/.test(location.protocol);
+const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
+let installEvt=null;
+if(WEB){
+ // manifesto e ícones só quando servido pela web (no arquivo local o navegador recusaria)
+ const lk=(rel,href,extra)=>{const l=document.createElement('link');l.rel=rel;l.href=href;Object.assign(l,extra||{});document.head.append(l)};
+ lk('manifest','manifest.webmanifest');lk('apple-touch-icon','icons/icon-192.png');
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#bInstall').classList.add('on');$('#bInstall').title='Instalar o CartoLab como aplicativo neste computador'});
+ window.addEventListener('appinstalled',()=>{installEvt=null;$('#bInstall').classList.remove('on');toast('CartoLab instalado. Abra pelo ícone na área de trabalho ou no menu iniciar.',6000)});
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{
+   const offer=w=>showUpdate(w);if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+   reg.addEventListener('updatefound',()=>{const nw=reg.installing;nw&&nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)offer(nw)})});
+   setInterval(()=>reg.update().catch(()=>{}),60*60*1000)}).catch(err=>console.warn('SW:',err));
+  let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;reloading=true;location.reload()})}
+ // abrir arquivos com duplo clique quando instalado (Chrome/Edge)
+ if('launchQueue' in window)window.launchQueue.setConsumer(async p=>{if(!p.files||!p.files.length)return;const fs=[];for(const h of p.files)fs.push(await h.getFile());handleFiles(fs)});
+}
+function showUpdate(worker){if(document.getElementById('updBar'))return;const d=document.createElement('div');d.id='updBar';d.style.cssText='position:fixed;top:48px;right:12px;z-index:150;background:#1f6feb;color:#fff;padding:8px 12px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:8px;align-items:center';
+ d.innerHTML='<span>Nova versão do CartoLab disponível.</span><button style="background:#fff;color:#1f6feb;border:0">Atualizar agora</button><button style="background:transparent;color:#fff;border:1px solid #fff">Depois</button>';document.body.append(d);
+ const[bu,bl]=d.querySelectorAll('button');bl.onclick=()=>d.remove();bu.onclick=async()=>{if(S.dirty&&S.layers.length&&!await modal('Atualizar',"Há alterações não salvas. Salve o projeto antes, ou continue e as alterações serão perdidas.",[{t:'Cancelar',v:false},{t:'Atualizar mesmo assim',primary:true,v:true}]))return;S.dirty=false;worker.postMessage('skipWaiting')}}
+$('#bInstall').onclick=async()=>{
+ if(!WEB)return installLocal();
+ if(STANDALONE())return toast('Você já está usando o CartoLab instalado.');
+ if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;if(r.outcome==='accepted'){installEvt=null;$('#bInstall').classList.remove('on')}return}
+ const ua=navigator.userAgent,ff=/Firefox\//.test(ua),sf=/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\//.test(ua);
+ modal('Instalar o CartoLab',ff?'<p>O Firefox não instala aplicativos web no computador. Abra este endereço no <b>Google Chrome</b> ou no <b>Microsoft Edge</b> e clique em <b>Instalar</b>.</p><p>No Firefox, o CartoLab funciona normalmente como página; use F11 para tela cheia.</p>'
+  :sf?'<p>No Safari (macOS), use o menu <b>Arquivo › Adicionar ao Dock</b>. No iPhone/iPad, toque em Compartilhar › <b>Adicionar à Tela de Início</b>.</p>'
+  :'<p>Use o ícone de instalação na barra de endereço (um monitor com uma seta), ou o menu ⋮ › <b>Transmitir, salvar e compartilhar › Instalar CartoLab</b> (no Edge: ⋯ › <b>Aplicativos › Instalar este site como um aplicativo</b>).</p><p class="muted">Se a opção não aparecer, recarregue a página uma vez e aguarde alguns segundos.</p>')};
+if(STANDALONE())document.title='CartoLab';
+const drop=$('#drop');let dc=0;window.addEventListener('dragenter',e=>{e.preventDefault();dc++;drop.style.display='flex'});window.addEventListener('dragleave',()=>{if(--dc<=0){dc=0;drop.style.display='none'}});window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>{e.preventDefault();dc=0;drop.style.display='none';if(e.dataTransfer.files.length)handleFiles(e.dataTransfer.files)});
+window.addEventListener('beforeunload',e=>{if(S.dirty&&S.layers.length){e.preventDefault();e.returnValue=''}});
+window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
+window.addEventListener('resize',()=>{if(S.tab==='map')resizeCanvas()});
+fillCrsSelect();resizeCanvas();renderLayers();renderStyle();renderBM();
+</script>
+</body>
+</html>
