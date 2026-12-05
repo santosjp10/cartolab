@@ -55,6 +55,7 @@ header select{background:#32383f;color:#fff;border-color:#57606a}
 header label{font-size:12px;color:#c9d1d9}
 #clsPanel,#hydPanel{position:absolute;top:44px;right:8px;width:420px;max-width:calc(100% - 16px);max-height:calc(100% - 56px);overflow:auto;background:#fff;border:1px solid #c4c9d0;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:5;display:none;font-size:12.5px}
 .clh{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e5e8ec;position:sticky;top:0;background:#fff;z-index:1}
+.clmode{display:flex;gap:0;padding:6px 8px 0}.clmode button{flex:1;border:1px solid #d0d7de;background:#fff;padding:4px 6px;font-size:12px}.clmode button:first-child{border-radius:6px 0 0 6px}.clmode button:last-child{border-radius:0 6px 6px 0;border-left:0}.clmode button.cur{background:#1f6feb;color:#fff;border-color:#1f6feb}.clt.jm{font-size:11px}.clt.jm td,.clt.jm th{padding:2px 4px}#clsPanel button.on,#hydPanel button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
 .clsteps{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid #e5e8ec;flex-wrap:wrap;background:#f6f8fa}
 .clsteps button{border:1px solid transparent;background:transparent;font-size:11.5px;padding:2px 6px;border-radius:12px;display:flex;gap:4px;align-items:center;color:#57606a}
 .clsteps button span{display:inline-flex;width:17px;height:17px;border-radius:9px;background:#d0d7de;color:#fff;align-items:center;justify-content:center;font-size:10px;font-weight:700}
@@ -176,7 +177,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
   <button data-geo="xtab">Tabulação cruzada de áreas…</button>
  </div></div>
  <div class="menu" id="mRaster"><button class="mbtn">Raster</button><div class="mdrop">
-  <button data-ras="cls"><b>Classificação não supervisionada…</b></button><button data-ras="hyd"><b>Hidrologia: bacias hidrográficas…</b></button><hr>
+  <button data-ras="cls"><b>Classificação de imagem (supervisionada e não supervisionada)…</b></button><button data-ras="hyd"><b>Hidrologia: bacias hidrográficas…</b></button><hr>
   <button data-ras="clip">Recortar imagem…</button><button data-ras="mosaic">Mosaico de imagens (folhas)…</button>
   <button data-ras="compose">Composição colorida (RGB)…</button><button data-ras="index">Índices: NDVI, NDWI, SAVI, EVI…</button><button data-ras="slice">Fatiar em classes…</button><hr>
   <button data-ras="slope">Declividade e relevo sombreado…</button><button data-ras="zonal">Estatística zonal (por polígono)…</button><hr>
@@ -988,6 +989,7 @@ $('#bHelp').onclick=()=>modal('Como usar o CartoLab',`<ol>
 <li><b>Imagens (raster)</b>: abra GeoTIFF de satélite ou de MDE (sem compressão, LZW ou Deflate; bandas em arquivos separados ou empilhadas). A imagem é convertida para o SRC do projeto. No Estilo, escolha <b>Composição colorida</b>, <b>Banda única</b> com rampa de cores ou <b>Classes</b> (fatiamento com área por classe). O menu <b>Raster</b> traz composição a partir de arquivos separados, índices (NDVI, NDWI, NDMI, SAVI, EVI e fórmula livre, com fator de escala do Sentinel-2 e do Landsat), declividade com as classes de relevo da EMBRAPA, relevo sombreado, estatística zonal por polígono (média de NDVI por talhão, por exemplo) e exportação em GeoTIFF.</li>
 <li><b>Hidrologia</b> (Raster › Hidrologia): a partir de um MDE (ALOS PALSAR, SRTM e arquivos .hgt, TOPODATA, Copernicus), preenche falhas e depressões, calcula direção (D8) e acumulação de fluxo, extrai a rede de drenagem com ordem de Strahler, delimita bacias e sub-bacias a partir do exutório e gera a caracterização morfométrica (Kc, Kf, IC, Dd, declividades, curva hipsométrica, perfil longitudinal, tempo de concentração), com relatório em CSV e quadro para o layout.</li>
 <li><b>Recortar imagem</b> (Raster › Recortar): pela área de uma camada de polígonos, por um retângulo desenhado ou pela vista atual. Imagens grandes podem ser abertas já recortadas, em resolução total.</li>
+<li><b>Classificação supervisionada</b> (Raster › Classificação, modo Supervisionada): amostras desenhadas no mapa ou vindas de uma camada, assinaturas e separabilidade de Jeffries–Matusita, classificadores MaxVer, Distância mínima, Random Forest (com importância das bandas) e SVM, camada de confiança, avaliação de exatidão por matriz de confusão e Kappa, pontos de validação aleatórios estratificados com assistente de rotulagem e área estimada com correção pelo erro (Olofsson et al., 2014).</li>
 <li><b>Classificação não supervisionada</b> (Raster › Classificação…), na sequência do SPRING: escolha das bandas, segmentação por crescimento de regiões (similaridade e área mínima), classificação por Isoseg (limiar de aceitação) ou K-Médias, identificação das classes espectrais com realce e assinaturas, mapa temático com eliminação de manchas pequenas e edição no mapa, e exportação em GeoTIFF com cores, Shapefile ou GeoPackage.</li>
 <li><b>Desenhar</b> (painel Camadas › + Nova, depois Desenhar): crie pontos, linhas e polígonos sobre a imagem; o cursor encaixa em vértices e arestas das outras camadas.</li>
 <li><b>Projeção</b>: além de UTM, o projeto pode usar Albers (IBGE) ou Policônica (EPSG 5880), indicadas para o Brasil inteiro e estados extensos.</li>
@@ -1056,7 +1058,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='1.7.0';
+const APP_VERSION='1.8.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -1613,7 +1615,7 @@ function updDrawBox(){const b=$('#drawBox'),L=activeLayer(),D=S.draw;if(!D){b.st
 function drawClick(sx,sy,ev){const L=activeLayer();if(!L){toast('Crie ou selecione uma camada para desenhar (painel Camadas › + Nova).',5000);return}if(!L.visible){L.visible=true;renderLayers()}let[x,y]=s2w(sx,sy);const sp=ev&&ev.shiftKey?null:snapPt(sx,sy);if(sp){x=sp.x;y=sp.y}
  if(L.gtype==='point'){addDrawnFeature(L,[[[x,y]]]);return}const D=S.draw;if(sp&&sp.type==='close'){drawFinish();return}const l=D.pts.at(-1);if(l&&Math.hypot((l[0]-x)/V.res,(l[1]-y)/V.res)<3)return;D.pts.push([x,y]);updDrawBox();redraw()}
 function drawFinish(){const L=activeLayer(),D=S.draw;if(!L||!D)return;const pts=D.pts.filter((q,i,a)=>!i||Math.hypot(q[0]-a[i-1][0],q[1]-a[i-1][1])>1e-6);if(L.gtype==='line'){if(pts.length<2)return toast('Uma linha precisa de ao menos 2 vértices.');addDrawnFeature(L,[pts])}else if(L.gtype==='polygon'){if(pts.length<3)return toast('Um polígono precisa de ao menos 3 vértices.');const r=[...pts,pts[0].slice()];addDrawnFeature(L,[r])}D.pts=[];D.hover=null;updDrawBox();redraw()}
-async function addDrawnFeature(L,g){const f={g,p:{}};for(const fl of L.fields)f.p[fl.name]=null;f.bb=bboxOf(f.g);if(L.gtype==='polygon')orientFeat(f);histFeats(L,()=>{L.feats=L.feats.concat([f])});S.dataVer++;S.dirty=true;S.sel={l:L.id,i:L.feats.length-1};redraw();renderTable();invalidateLayout();if(L.fields.length)await editAttrs(L,L.feats.length-1,true);else toast('Feição criada. Use a tabela de atributos para criar campos.',3500)}
+async function addDrawnFeature(L,g){const f={g,p:{}};for(const fl of L.fields)f.p[fl.name]=null;f.bb=bboxOf(f.g);if(L.gtype==='polygon')orientFeat(f);histFeats(L,()=>{L.feats=L.feats.concat([f])});S.dataVer++;S.dirty=true;S.sel={l:L.id,i:L.feats.length-1};redraw();renderTable();invalidateLayout();if(typeof supDrawHook==='function'&&supDrawHook(L,f))return;if(L.fields.length)await editAttrs(L,L.feats.length-1,true);else toast('Feição criada. Use a tabela de atributos para criar campos.',3500)}
 async function editAttrs(L,i,isNew){const f=L.feats[i];if(!f)return;const st=L.style,catF=st.mode==='cat'?st.field:null;
  const rows=L.fields.map((fl,k)=>{const v=f.p[fl.name],dl=fl.name===catF||fl.t==='C'?[...new Set(L.feats.map(x=>x.p[fl.name]).filter(z=>z!=null&&z!==''))].slice(0,200):[];return`<div class="row"><label>${esc(fl.name)}</label><input data-k="${k}" type="text" value="${v==null?'':esc(v)}" ${dl.length?`list="dl${k}"`:''} style="flex:1" placeholder="${fl.t==='N'?'número':'texto'}">${dl.length?`<datalist id="dl${k}">${dl.map(z=>`<option value="${esc(z)}">`).join('')}</datalist>`:''}</div>`}).join('');
  const r=await modal(`${isNew?'Nova feição':'Atributos'} — ${esc(L.name)}`,rows+(isNew&&L.gtype==='polygon'?`<p class="muted">Área: ${fmtArea(featArea(f))}</p>`:''),[{t:isNew?'Deixar em branco':'Cancelar',v:null},{t:'Salvar',primary:true,v:m=>[...m.querySelectorAll('[data-k]')].map(inp=>inp.value)}]);if(!r)return;
@@ -2308,11 +2310,11 @@ function clsOpen(){if(!needRaster())return;setTab('map');const hp=$('#hydPanel')
  p.style.display='block';clsRender()}
 function clsClose(){const p=$('#clsPanel');if(p)p.style.display='none';clsSetEdit(false)}
 const CLS_STEPS=['Imagem','Segmentação','Classificação','Classes','Mapa temático'];
-function clsRender(){const p=$('#clsPanel');if(!p||p.style.display==='none')return;const st=CL.step;
- let h=`<div class="clh"><b>Classificação não supervisionada</b><span><button class="sm" data-c="min" title="Recolher ou abrir o painel">${CL.min?'▢':'—'}</button> <button class="sm" data-c="close" title="Fechar">✕</button></span></div>${CL.min?'':`<div class="clsteps">${CLS_STEPS.map((t,i)=>`<button class="${st===i+1?'cur':''} ${clsDone(i+1)?'done':''}" data-c="go" data-s="${i+1}" ${clsCan(i+1)?'':'disabled'}><span>${i+1}</span>${t}</button>`).join('')}</div><div class="clb">`}`;
- if(CL.min){p.innerHTML=h;return}h+=[clsStep1,clsStep2,clsStep3,clsStep4,clsStep5][st-1]();p.innerHTML=h+'</div>'}
-const clsDone=s=>s===1?!!CL.F:s===2?!!CL.seg:s===3?!!CL.res:s===4?!!clsLayer(CL.themeLid):!!clsLayer(CL.polyLid);
-const clsCan=s=>s===1||(s===2&&!!CL.F)||(s===3&&!!CL.F)||(s>=4&&!!CL.res&&!!clsLayer(CL.resLid))||(s===5&&!!clsLayer(CL.themeLid));
+function clsRender(){const p=$('#clsPanel');if(!p||p.style.display==='none')return;const st=CL.step,CLS_STEPS=clsSteps();
+ let h=`<div class="clh"><b>Classificação de imagem</b><span><button class="sm" data-c="min" title="Recolher ou abrir o painel">${CL.min?'▢':'—'}</button> <button class="sm" data-c="close" title="Fechar">✕</button></span></div>${CL.min?'':`<div class="clmode"><button class="${CL.mode==='uns'?'cur':''}" data-c="mode" data-m="uns">Não supervisionada</button><button class="${CL.mode==='sup'?'cur':''}" data-c="mode" data-m="sup">Supervisionada</button></div><div class="clsteps">${CLS_STEPS.map((t,i)=>`<button class="${st===i+1?'cur':''} ${clsDone(i+1)?'done':''}" data-c="go" data-s="${i+1}" ${clsCan(i+1)?'':'disabled'}><span>${i+1}</span>${t}</button>`).join('')}</div><div class="clb">`}`;
+ if(CL.min){p.innerHTML=h;return}h+=(CL.mode==='sup'?[clsStep1,supStep2,supStep3,supStep4,clsStep5]:[clsStep1,clsStep2,clsStep3,clsStep4,clsStep5])[st-1]();p.innerHTML=h+'</div>'}
+const clsDone=s=>CL.mode==='sup'?(s===1?!!CL.F:s===2?!!CL.samp:s===3?!!clsLayer(CL.themeLid):s===4?!!CL.acc:!!clsLayer(CL.polyLid)):s===1?!!CL.F:s===2?!!CL.seg:s===3?!!CL.res:s===4?!!clsLayer(CL.themeLid):!!clsLayer(CL.polyLid);
+const clsCan=s=>CL.mode==='sup'?(s===1||(s===2&&!!CL.F)||(s===3&&!!CL.F&&!!CL.samp)||(s>=4&&!!clsLayer(CL.themeLid))):s===1||(s===2&&!!CL.F)||(s===3&&!!CL.F)||(s>=4&&!!CL.res&&!!clsLayer(CL.resLid))||(s===5&&!!clsLayer(CL.themeLid));
 /* etapa 1: imagem e bandas */
 function clsRawOK(){if(!CL.sel||!CL.sel.size)return false;return[...CL.sel].map(bandOf).every(x=>{if(!x.L)return false;const st=rasStats(x.L,x.b);return st.min>=0&&st.max<=255&&st.uniq!==null})}
 function clsStep1(){const rs=rasters().filter(l=>!(l.ras.meta&&l.ras.meta.kind));const act=activeLayer();
@@ -2324,7 +2326,7 @@ function clsStep1(){const rs=rasters().filter(l=>!(l.ras.meta&&l.ras.meta.kind))
  ${(()=>{const ok=clsRawOK();if(!ok)CL.raw=false;return`<div class="row"><label style="min-width:0;${ok?'':'color:#8c959f'}"><input type="checkbox" data-c="raw" ${CL.raw?'checked':''} ${ok?'':'disabled'}> Usar os níveis de cinza originais (sem realce)</label></div>`})()}
  <p class="cltx muted">${CL.raw?'Os valores das bandas entram como estão (0–255), como no SPRING: a similaridade da segmentação tem o mesmo significado que lá.':'Cada banda é esticada para 0–255 com corte de 2% e 98%, o que aumenta o contraste: a similaridade equivalente à do SPRING fica maior (cerca de 2 a 3 vezes em imagens de 8 bits). Para comparar com o SPRING, marque “níveis de cinza originais” (só para imagens de 8 bits, como as do TM).'} Bandas com resoluções diferentes são reamostradas para a grade da primeira.</p>
  <div class="clact"><button class="pri" data-c="prep">Preparar imagem →</button></div>${CL.F?`<p class="clok">✓ ${fmt(CL.nv)} pixels válidos · ${CL.d} bandas · ${fmt(clsHa(CL.nv),1)} ha · ${CL.rawUsed?'níveis originais':'bandas realçadas'}</p>`:''}`}
-async function clsPrepare(){const sel=[...CL.sel].map(bandOf).filter(x=>x.L);if(!sel.length)return toast('Marque ao menos uma banda.');if(sel.length>12)return toast('Use no máximo 12 bandas.');
+async function clsPrepare(){const sel=[...CL.sel].map(bandOf).filter(x=>x.L);if(!sel.length)return toast('Marque ao menos uma banda.');if(sel.length>64)return toast('Use no máximo 64 bandas.');
  const G=gridOf(sel[0].L),N=G.W*G.H;if(N>30e6)return toast(`A imagem tem ${fmt(N)} pixels. Recorte a área de estudo (no máximo 30 milhões de pixels) para classificar.`,7000);
  const d=sel.length,F=new Uint8Array(N*d),M=new Uint8Array(N).fill(1);
  await rasBusy('Preparando a imagem…',async prog=>{sel.forEach((x,k)=>{const A=rasSampler(x.L,x.b,G),z=!!x.L.style.zeroNA,st=rasStats(x.L,x.b),lo=CL.raw?0:st.p2,sc=CL.raw?1:255/((st.p98-st.p2)||1);for(let i=0;i<N;i++){const v=A[i];if(v!==v||(z&&v===0)){M[i]=0;continue}let t=Math.round((v-lo)*sc);F[i*d+k]=t<0?0:t>255?255:t}prog((k+1)/d*0.9)});
@@ -2431,12 +2433,12 @@ async function clsExport(kind){const T=clsLayer(CL.themeLid);if(!T)return;
  let P=clsLayer(CL.polyLid);if(kind==='poly'||!P){P=await clsPolygonsRun();if(!P||kind==='poly'){if(P)toast(`${fmt(P.feats.length)} polígonos criados na camada “${P.name}” (oculta; marque para ver).`,6000);return}}
  S.active=P.id;renderLayers();if(kind==='shp')exportShpDialog();else exportGpkgDialog(P)}
 /* eventos do painel */
-async function clsClick(e){const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(b.tagName==='INPUT'||b.tagName==='SELECT')return;
+async function clsClick(e){const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(b.tagName==='INPUT'||b.tagName==='SELECT')return;if(c==='mode')return clsSetMode(b.dataset.m);if(CL.mode==='sup'&&supClick(c,b))return;
  if(c==='close')return clsClose();if(c==='min'){CL.min=!CL.min;return clsRender()}if(c==='go'){CL.step=+b.dataset.s;return clsRender()}if(c==='prep')return clsPrepare();if(c==='seg')return clsSegmentRun();if(c==='skip'){CL.seg=null;CL.method='kmeans';CL.step=3;return clsRender()}
  if(c==='classify')return clsClassifyRun();if(c==='hi')return clsHighlight(+b.dataset.k);if(c==='theme-go')return clsMakeTheme();if(c==='sieve-go')return clsSieveRun();
  if(c==='edit')return clsSetEdit(!CL.edit);if(c==='undo'){const T=clsLayer(CL.themeLid);if(T&&CL.undo.length){T.ras.bands=[CL.undo.pop()];clsThemeChanged(T)}return}
  if(c.startsWith('x-'))return clsExport(c.slice(2))}
-function clsChange(e){const t=e.target,c=t.dataset.c;if(!c)return;
+function clsChange(e){const t=e.target,c=t.dataset.c;if(!c)return;if(CL.mode==='sup'&&supChange(c,t))return;
  if(c==='band'){t.checked?CL.sel.add(t.value):CL.sel.delete(t.value);CL.F=null;return clsRender()}if(c==='raw'){CL.raw=t.checked;CL.F=null;return clsRender()}if(c==='mask'){CL.mask=t.value;CL.F=null;return}
  if(c==='T'||c==='A'){CL[c]=+t.value;if(c==='A')clsRender();return}if(c==='method'){CL.method=t.value;return clsRender()}if(c==='acc'){CL.acc=+t.value;return}if(c==='k'||c==='it'){CL[c]=+t.value;return}
  if(c==='theme'){CL.themes[+t.dataset.k]=t.value.trim();clsSaveMeta();return}
@@ -2705,6 +2707,223 @@ async function hydChange(e){const t=e.target,c=t.dataset.h;if(!c)return;
  if(c==='dem'){t.checked?HY.sel.add(t.value):HY.sel.delete(t.value);HY.Z=null;return}if(c==='voids'){HY.voids=t.checked;return}if(c==='mkfill'){HY.mkfill=t.checked;return}
  if(c==='thr'){HY.thr=Math.max(0.0001,+t.value||1);return hydRender()}if(c==='snap'){HY.snap=+t.value;return}if(c==='sub'){HY.sub=t.checked;return}if(c==='subOrd'){HY.subOrd=+t.value;return}
  if(c==='cur'){HY.cur=+t.value;return hydRender()}if(c==='bname'){const B=HY.basins[HY.cur];B.name=t.value.trim()||B.name;await hydBasinLayers();return hydRender()}}
+
+/* ============ classificação supervisionada: algoritmos (v1.8) ============
+   Funções puras (Web Worker). X = amostras (Float64, n×d), y = classe 0…K-1. F = imagem Uint8 (N×d), M = máscara. */
+function supRng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function supStats(X,y,n,d,K){const cnt=new Float64Array(K),mu=new Float64Array(K*d),cov=new Float64Array(K*d*d);
+ for(let i=0;i<n;i++){const k=y[i];cnt[k]++;for(let a=0;a<d;a++)mu[k*d+a]+=X[i*d+a]}for(let k=0;k<K;k++)for(let a=0;a<d;a++)mu[k*d+a]/=cnt[k]||1;
+ for(let i=0;i<n;i++){const k=y[i];for(let a=0;a<d;a++){const da=X[i*d+a]-mu[k*d+a];for(let b=a;b<d;b++)cov[(k*d+a)*d+b]+=da*(X[i*d+b]-mu[k*d+b])}}
+ for(let k=0;k<K;k++){const c=Math.max(1,cnt[k]-1);for(let a=0;a<d;a++)for(let b=a;b<d;b++){const v=cov[(k*d+a)*d+b]/c;cov[(k*d+a)*d+b]=cov[(k*d+b)*d+a]=v}}return{cnt,mu,cov}}
+/* inversa e log-determinante por Cholesky, com regularização mínima (variância de 1 nível de cinza) */
+function supChol(A,d){const S=new Float64Array(d*d);for(let i=0;i<d*d;i++)S[i]=A[i];let tr=0;for(let i=0;i<d;i++)tr+=S[i*d+i];const reg=Math.max(1,1e-4*tr/d);for(let i=0;i<d;i++)S[i*d+i]+=reg;
+ const L=new Float64Array(d*d);for(let i=0;i<d;i++)for(let j=0;j<=i;j++){let s=S[i*d+j];for(let k=0;k<j;k++)s-=L[i*d+k]*L[j*d+k];if(i===j)L[i*d+i]=Math.sqrt(Math.max(s,1e-9));else L[i*d+j]=s/L[j*d+j]}
+ let ld=0;for(let i=0;i<d;i++)ld+=2*Math.log(L[i*d+i]);const inv=new Float64Array(d*d),e=new Float64Array(d),z=new Float64Array(d);
+ for(let c=0;c<d;c++){e.fill(0);e[c]=1;for(let i=0;i<d;i++){let s=e[i];for(let k=0;k<i;k++)s-=L[i*d+k]*z[k];z[i]=s/L[i*d+i]}for(let i=d-1;i>=0;i--){let s=z[i];for(let k=i+1;k<d;k++)s-=L[k*d+i]*inv[k*d+c];inv[i*d+c]=s/L[i*d+i]}}return{inv,ld}}
+/* separabilidade de Jeffries–Matusita (0 a 2; acima de 1,9 = boa separação) */
+function supJM(X,y,n,d,K){const st=supStats(X,y,n,d,K),C=[];for(let k=0;k<K;k++)C.push(supChol(st.cov.subarray(k*d*d,(k+1)*d*d),d));const J=new Float64Array(K*K);
+ for(let a=0;a<K;a++)for(let b=a+1;b<K;b++){const S=new Float64Array(d*d);for(let i=0;i<d*d;i++)S[i]=(st.cov[a*d*d+i]+st.cov[b*d*d+i])/2;const cs=supChol(S,d);let m=0;
+  for(let i=0;i<d;i++){const di=st.mu[a*d+i]-st.mu[b*d+i];let t=0;for(let j=0;j<d;j++)t+=cs.inv[i*d+j]*(st.mu[a*d+j]-st.mu[b*d+j]);m+=di*t}
+  const B=m/8+0.5*(cs.ld-0.5*(C[a].ld+C[b].ld));J[a*K+b]=J[b*K+a]=2*(1-Math.exp(-B))}return{J,mu:Array.from({length:K},(_,k)=>Array.from(st.mu.subarray(k*d,(k+1)*d))),cnt:Array.from(st.cnt)}}
+/* ---------- treinamento ---------- */
+function supTrain(method,X,y,n,d,K,opt,prog){
+ if(method==='maxver'||method==='mindist'){const st=supStats(X,y,n,d,K),C=method==='maxver'?Array.from({length:K},(_,k)=>supChol(st.cov.subarray(k*d*d,(k+1)*d*d),d)):null;return{method,d,K,mu:st.mu,inv:C?C.map(c=>c.inv):null,ld:C?C.map(c=>c.ld):null}}
+ if(method==='rf')return supRF(X,y,n,d,K,opt,prog);if(method==='svm')return supSVM(X,y,n,d,K,opt,prog);throw new Error('método desconhecido')}
+/* Random Forest: árvores CART (Gini) em amostras bootstrap; atributos de 0 a 255 → busca de corte por histograma */
+function supRF(X,y,n,d,K,opt,prog){const T=opt.trees||100,mtry=Math.max(1,Math.round(opt.mtry||Math.sqrt(d))),maxD=opt.depth||25,minLeaf=opt.minLeaf||1,rnd=supRng(opt.seed||7);
+ const trees=[],oobVotes=new Float64Array(n*K),imp=new Float64Array(d),Xi=new Uint8Array(n*d);for(let i=0;i<n*d;i++)Xi[i]=Math.max(0,Math.min(255,Math.round(X[i])));
+ const H=new Float64Array(256*K),tot=new Float64Array(K),lc=new Float64Array(K);
+ for(let t=0;t<T;t++){const idx=new Int32Array(n),inb=new Uint8Array(n);for(let i=0;i<n;i++){const j=Math.floor(rnd()*n);idx[i]=j;inb[j]=1}
+  const feat=[],thr=[],left=[],right=[],leaf=[];const stack=[[0,n,0,-1,0]];// [início, fim, profundidade, pai, lado]
+  const node=()=>{feat.push(-1);thr.push(0);left.push(-1);right.push(-1);leaf.push(null);return feat.length-1};
+  while(stack.length){const[s,e,dep,par,side]=stack.pop(),id=node();if(par>=0){if(side)right[par]=id;else left[par]=id}
+   tot.fill(0);for(let i=s;i<e;i++)tot[y[idx[i]]]++;const m=e-s;let gp=1;for(let k=0;k<K;k++)gp-=(tot[k]/m)**2;
+   const mk=()=>{let b=0;for(let k=1;k<K;k++)if(tot[k]>tot[b])b=k;leaf[id]=Float32Array.from(tot,v=>v/m)};
+   if(dep>=maxD||m<2*minLeaf||gp<1e-12){mk();continue}
+   let bf=-1,bt=0,bg=Infinity;const fs=new Set();while(fs.size<mtry)fs.add(Math.floor(rnd()*d));
+   for(const f of fs){H.fill(0);for(let i=s;i<e;i++){const r=idx[i];H[Xi[r*d+f]*K+y[r]]++}lc.fill(0);let nl=0;
+    for(let v=0;v<255;v++){let any=0;for(let k=0;k<K;k++){const h=H[v*K+k];if(h){lc[k]+=h;nl+=h;any=1}}if(!any||nl<minLeaf||m-nl<minLeaf)continue;let gl=1,gr=1;const nr=m-nl;for(let k=0;k<K;k++){gl-=(lc[k]/nl)**2;gr-=((tot[k]-lc[k])/nr)**2}const g=(nl*gl+nr*gr)/m;if(g<bg){bg=g;bf=f;bt=v}}}
+   if(bf<0||bg>=gp-1e-12){mk();continue}imp[bf]+=m*(gp-bg);
+   // particiona idx[s:e] em ≤ bt | > bt
+   let i=s,j=e-1;while(i<=j){if(Xi[idx[i]*d+bf]<=bt)i++;else{const t2=idx[i];idx[i]=idx[j];idx[j]=t2;j--}}
+   feat[id]=bf;thr[id]=bt;stack.push([i,e,dep+1,id,1],[s,i,dep+1,id,0])}
+  const tr={feat:Int16Array.from(feat),thr:Uint8Array.from(thr),left:Int32Array.from(left),right:Int32Array.from(right),leaf:leaf.map(l=>l||new Float32Array(K))};trees.push(tr);
+  for(let i=0;i<n;i++){if(inb[i])continue;let nd=0;while(tr.feat[nd]>=0)nd=Xi[i*d+tr.feat[nd]]<=tr.thr[nd]?tr.left[nd]:tr.right[nd];const L=tr.leaf[nd];for(let k=0;k<K;k++)oobVotes[i*K+k]+=L[k]}
+  if(prog)prog(Math.round((t+1)/T*90))}
+ let ok=0,tot2=0;for(let i=0;i<n;i++){let b=-1,bv=0;for(let k=0;k<K;k++)if(oobVotes[i*K+k]>bv){bv=oobVotes[i*K+k];b=k}if(b>=0){tot2++;if(b===y[i])ok++}}
+ const si=imp.reduce((a,b)=>a+b,0)||1;return{method:'rf',d,K,trees,oob:tot2?ok/tot2:null,imp:Array.from(imp,v=>v/si)}}
+/* SVM com núcleo RBF aproximado por atributos aleatórios de Fourier (Rahimi e Recht, 2007) e treino linear Pegasos, um contra todos */
+function supSVM(X,y,n,d,K,opt,prog){const D=opt.D||256,C=opt.C||10,rnd=supRng(opt.seed||11),mean=new Float64Array(d),sd=new Float64Array(d);
+ for(let i=0;i<n;i++)for(let a=0;a<d;a++)mean[a]+=X[i*d+a];for(let a=0;a<d;a++)mean[a]/=n;for(let i=0;i<n;i++)for(let a=0;a<d;a++)sd[a]+=(X[i*d+a]-mean[a])**2;for(let a=0;a<d;a++)sd[a]=Math.sqrt(sd[a]/n)||1;
+ const gamma=opt.gamma||1/d,W=new Float64Array(D*d),B=new Float64Array(D),gauss=()=>{let u=0,v=0;while(!u)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+ for(let i=0;i<D*d;i++)W[i]=gauss()*Math.sqrt(2*gamma);for(let i=0;i<D;i++)B[i]=rnd()*2*Math.PI;const sc=Math.sqrt(2/D);
+ const Z=new Float64Array(n*(D+1));for(let i=0;i<n;i++){for(let j=0;j<D;j++){let s=B[j];for(let a=0;a<d;a++)s+=W[j*d+a]*(X[i*d+a]-mean[a])/sd[a];Z[i*(D+1)+j]=sc*Math.cos(s)}Z[i*(D+1)+D]=1}
+ const lam=1/(C*n),w=new Float64Array(K*(D+1)),epochs=opt.epochs||30;let t=1;
+ for(let ep=0;ep<epochs;ep++){for(let it=0;it<n;it++,t++){const i=Math.floor(rnd()*n),eta=1/(lam*t),zi=i*(D+1);for(let k=0;k<K;k++){const yk=y[i]===k?1:-1;let s=0;for(let j=0;j<=D;j++)s+=w[k*(D+1)+j]*Z[zi+j];const f=1-eta*lam;for(let j=0;j<=D;j++)w[k*(D+1)+j]*=f;if(yk*s<1)for(let j=0;j<=D;j++)w[k*(D+1)+j]+=eta*yk*Z[zi+j]}}
+  if(prog)prog(Math.round((ep+1)/epochs*90))}
+ return{method:'svm',d,K,D,W,B,sc,mean,sd,w}}
+/* ---------- aplicação do modelo a todos os pixels ---------- */
+function supPredictRow(mdl,x,out,scr){const d=mdl.d,K=mdl.K;
+ if(mdl.method==='mindist'){for(let k=0;k<K;k++){let s=0;for(let a=0;a<d;a++){const v=x[a]-mdl.mu[k*d+a];s+=v*v}scr[k]=-s}}
+ else if(mdl.method==='maxver'){for(let k=0;k<K;k++){const I=mdl.inv[k];let s=0;for(let a=0;a<d;a++){const da=x[a]-mdl.mu[k*d+a];let t=0;for(let b=0;b<d;b++)t+=I[a*d+b]*(x[b]-mdl.mu[k*d+b]);s+=da*t}scr[k]=-0.5*(s+mdl.ld[k])}}
+ else if(mdl.method==='rf'){scr.fill(0);for(const tr of mdl.trees){let nd=0;while(tr.feat[nd]>=0)nd=x[tr.feat[nd]]<=tr.thr[nd]?tr.left[nd]:tr.right[nd];const L=tr.leaf[nd];for(let k=0;k<K;k++)scr[k]+=L[k]}}
+ else{const D=mdl.D,z=out;for(let j=0;j<D;j++){let s=mdl.B[j];for(let a=0;a<d;a++)s+=mdl.W[j*d+a]*(x[a]-mdl.mean[a])/mdl.sd[a];z[j]=mdl.sc*Math.cos(s)}z[D]=1;for(let k=0;k<K;k++){let s=0;for(let j=0;j<=D;j++)s+=mdl.w[k*(D+1)+j]*z[j];scr[k]=s}}
+ let b=0;for(let k=1;k<K;k++)if(scr[k]>scr[b])b=k;return b}
+function supPredict(mdl,F,M,N,d,prog){const K=mdl.K,codes=new Int32Array(N),conf=new Float32Array(N).fill(NaN),x=new Float64Array(d),scr=new Float64Array(K),z=new Float64Array((mdl.D||0)+1);
+ for(let i=0;i<N;i++){if(!M[i])continue;for(let a=0;a<d;a++)x[a]=F[i*d+a];const b=supPredictRow(mdl,x,z,scr);codes[i]=b+1;
+  // confiança: fração de votos (RF) ou probabilidade a posteriori (MaxVer); margem relativa nos demais
+  if(mdl.method==='rf')conf[i]=scr[b]/mdl.trees.length;else if(mdl.method==='maxver'){let s=0;for(let k=0;k<K;k++)s+=Math.exp(scr[k]-scr[b]);conf[i]=1/s}else{let s2=-Infinity;for(let k=0;k<K;k++)if(k!==b&&scr[k]>s2)s2=scr[k];conf[i]=K>1?Math.max(0,Math.min(1,(scr[b]-s2)/(Math.abs(scr[b])+Math.abs(s2)+1e-9))):1}
+  if(prog&&(i&131071)===0)prog(Math.round(i/N*100))}return{codes,conf}}
+function supPredictX(mdl,X,n,d){const out=new Int32Array(n),x=new Float64Array(d),scr=new Float64Array(mdl.K),z=new Float64Array((mdl.D||0)+1);for(let i=0;i<n;i++){for(let a=0;a<d;a++)x[a]=X[i*d+a];out[i]=supPredictRow(mdl,x,z,scr)}return out}
+/* treina, mede na validação e classifica a imagem: tudo numa chamada */
+function supRun(method,X,y,n,Xv,yv,nv,d,K,opt,F,M,N,prog){const mdl=supTrain(method,X,y,n,d,K,opt,p=>prog&&prog(Math.round(p*0.5)));const pv=nv?supPredictX(mdl,Xv,nv,d):null;const r=supPredict(mdl,F,M,N,d,p=>prog&&prog(50+Math.round(p*0.5)));
+ return{codes:r.codes,conf:r.conf,pv,oob:mdl.oob,imp:mdl.imp}}
+/* ---------- avaliação de exatidão ---------- */
+function supAccuracy(ref,pred,K){const m=Array.from({length:K},()=>new Array(K).fill(0));let n=0;for(let i=0;i<ref.length;i++){if(ref[i]<0||pred[i]<0)continue;m[pred[i]][ref[i]]++;n++}
+ const rows=m.map(r=>r.reduce((a,b)=>a+b,0)),cols=m[0].map((_,j)=>m.reduce((a,r)=>a+r[j],0));let diag=0;for(let k=0;k<K;k++)diag+=m[k][k];const oa=n?diag/n:0;let pe=0;for(let k=0;k<K;k++)pe+=rows[k]*cols[k];pe=n?pe/(n*n):0;
+ const kappa=pe<1?(oa-pe)/(1-pe):1,ua=m.map((r,k)=>rows[k]?r[k]/rows[k]:null),pa=m.map((r,k)=>cols[k]?r[k]/cols[k]:null),f1=ua.map((u,k)=>u!=null&&pa[k]!=null&&u+pa[k]>0?2*u*pa[k]/(u+pa[k]):null);
+ return{m,n,oa,kappa,ua,pa,f1,rows,cols}}
+/* estimativa de área com amostra aleatória estratificada pelo mapa (Olofsson et al., 2014) */
+function supOlofsson(m,mapPx,pxArea){const K=m.length,Ntot=mapPx.reduce((a,b)=>a+b,0),W=mapPx.map(v=>v/Ntot),ni=m.map(r=>r.reduce((a,b)=>a+b,0)),p=m.map((r,i)=>r.map(v=>ni[i]?W[i]*v/ni[i]:0)),pj=p[0].map((_,j)=>p.reduce((a,r)=>a+r[j],0)),Atot=Ntot*pxArea;
+ const se=pj.map((_,j)=>Math.sqrt(m.reduce((a,r,i)=>{if(ni[i]<2)return a;const q=r[j]/ni[i];return a+W[i]*W[i]*q*(1-q)/(ni[i]-1)},0)));let oa=0;for(let k=0;k<K;k++)oa+=p[k][k];
+ return{area:pj.map(v=>v*Atot),ci:se.map(s=>1.96*s*Atot),mapArea:mapPx.map(v=>v*pxArea),oa,ua:m.map((r,i)=>ni[i]?r[i]/ni[i]:null),pa:pj.map((v,j)=>v?p[j][j]/v:null)}}
+
+/* ============ classificação supervisionada: painel (v1.8) ============ */
+const SUP_FNS=[supRng,supStats,supChol,supJM,supTrain,supRF,supSVM,supPredictRow,supPredict,supPredictX,supRun,supAccuracy,supOlofsson];
+function supRunW(fn,args,msg){return new Promise((res,rej)=>{let w;try{w=new Worker(URL.createObjectURL(new Blob([SUP_FNS.map(f=>f.toString()).join('\n')+'\nonmessage=e=>{const{fn,args}=e.data;try{const r=self[fn](...args,p=>postMessage({p}));postMessage({done:true,r})}catch(err){postMessage({err:String(err&&err.message||err)})}}'],{type:'text/javascript'})))}catch(e){geoBusy(msg,0);setTimeout(()=>{try{res(self[fn](...args,()=>{}))}catch(err){rej(err)}finally{geoBusy(false)}},30);return}
+ clsW=w;clsCur={rej};geoBusy(msg,0);w.onmessage=e=>{const d=e.data;if(d.p!=null){geoBusy(msg,d.p);return}w.terminate();clsW=null;clsCur=null;geoBusy(false);d.err?rej(new Error(d.err)):res(d.r)};w.onerror=e=>{w.terminate();clsW=null;clsCur=null;geoBusy(false);rej(new Error(e.message||'falha no processamento'))};w.postMessage({fn,args})})}
+const SUP_M={maxver:['Máxima Verossimilhança (MaxVer)','Modelo estatístico gaussiano: cada classe é descrita pela média e pela matriz de covariância das amostras. É o classificador supervisionado clássico (SPRING, ENVI).'],
+ mindist:['Distância mínima','Cada pixel vai para a classe de média espectral mais próxima. Simples e rápido, mas ignora a variabilidade de cada classe.'],
+ rf:['Random Forest','Conjunto de árvores de decisão treinadas em amostras sorteadas (Breiman, 2001). É o método mais usado hoje no mapeamento de uso e cobertura (MapBiomas, por exemplo). Tolera classes de distribuição irregular e mostra a importância de cada banda.'],
+ svm:['SVM (núcleo RBF)','Máquina de vetores de suporte: busca as fronteiras de maior margem entre as classes. O núcleo RBF é aproximado por atributos aleatórios de Fourier, para caber no navegador.']};
+CL.mode='uns';CL.tl={uns:{},sup:{}};CL.sc=[];CL.cur=null;CL.smethod='maxver';CL.hold=true;CL.mkconf=true;CL.trees=100;CL.svC=10;CL.npts=50;
+const clsSteps=()=>CL.mode==='sup'?['Imagem','Amostras','Classificação','Avaliação','Mapa temático']:['Imagem','Segmentação','Classificação','Classes','Mapa temático'];
+function clsSetMode(m){if(m===CL.mode)return;const keep=['themeLid','polyLid','undo','edit'];CL.tl[CL.mode]=Object.fromEntries(keep.map(k=>[k,CL[k]]));clsSetEdit(false);CL.mode=m;const t=CL.tl[m]||{};CL.themeLid=t.themeLid||null;CL.polyLid=t.polyLid||null;CL.undo=t.undo||[];CL.edit=false;if(CL.step>1&&!CL.F)CL.step=1;clsRender()}
+/* ---------- etapa 2: amostras ---------- */
+function supSampleLayer(create){let L=clsLayer(CL.sampLid);if(L||!create)return L;L={id:nid('L'),name:'Amostras de treinamento',gtype:'polygon',feats:[],fields:[{name:'CLASSE',t:'C'}],visible:true,srcCrs:crsName(S.crs),style:defaultStyle('polygon',0)};
+ H.push({k:'layer',op:'add',L,idx:0},()=>S.layers.unshift(L));CL.sampLid=L.id;supSampleStyle();renderLayers();return L}
+function supSampleStyle(){const L=clsLayer(CL.sampLid);if(!L)return;Object.assign(L.style,{mode:'cat',field:'CLASSE',outline:true,stroke:'#000000',sw:0.35,op:0.6,legendName:'Amostras de treinamento',showInLegend:false,classes:CL.sc.map(c=>({v:c.name,label:c.name,color:c.color,pattern:'solid'}))});styleChanged()}
+function supDrawHook(L,f){if(CL.mode!=='sup'||L.id!==CL.sampLid||CL.cur==null||!CL.sc[CL.cur])return false;const c=CL.sc[CL.cur];f.p.CLASSE=c.name;S.dataVer++;S.dirty=true;CL.samp=null;redraw();renderTable();clsRender();
+ toast(`Amostra de “${c.name}” adicionada (${L.feats.filter(x=>x.p.CLASSE===c.name).length} polígono(s)). Continue desenhando ou troque de classe no painel.`,3000);return true}
+const supSrc=()=>CL.sfrom&&CL.sfrom!=='draw'?layerById(CL.sfrom):supSampleLayer(false);
+function supClassesFromLayer(){const L=supSrc();if(!L||CL.sfrom==='draw'||!CL.sfield)return;const vals=[...new Set(L.feats.map(f=>f.p[CL.sfield]).filter(v=>v!=null&&String(v).trim()!=='').map(String))].sort();const used=new Set();
+ CL.sc=vals.map((v,i)=>{const old=CL.sc.find(c=>c.name===v);let col=old&&old.color;if(!col&&LANDUSE.some(([re])=>re.test(norm(v))))col=catColor(v,i,'Uso da terra (sugestão)',used);if(!col)col=DISTINCT[i%DISTINCT.length];used.add(col);return{name:v,color:col}})}
+function supCounts(){const L=supSrc(),fld=CL.sfrom&&CL.sfrom!=='draw'?CL.sfield:'CLASSE',m=new Map();if(L)for(const f of L.feats){const v=String(f.p[fld]??'');m.set(v,(m.get(v)||0)+1)}return m}
+function supStep2(){const polys=S.layers.filter(l=>(l.gtype==='polygon'||l.gtype==='point')&&l.id!==CL.sampLid&&l.id!==CL.vptsLid),src=CL.sfrom||'draw',cnt=supCounts(),L=src!=='draw'?layerById(src):null,s=CL.samp;
+ let h=`<p class="cltx">As <b>amostras de treinamento</b> ensinam ao classificador como é cada classe. Desenhe polígonos sobre áreas <b>homogêneas e típicas</b> de cada classe, espalhados pela imagem: pelo menos 3 a 5 polígonos por classe, longe das bordas entre alvos.</p>
+ <div class="row"><label style="min-width:0"><input type="radio" name="sfrom" data-c="sfrom" value="draw" ${src==='draw'?'checked':''}> Desenhar no mapa</label><label style="min-width:0"><input type="radio" name="sfrom" data-c="sfrom" value="layer" ${src!=='draw'?'checked':''} ${polys.length?'':'disabled'}> Usar uma camada (polígonos ou pontos de campo)</label></div>`;
+ if(src!=='draw'){h+=`<div class="row"><select data-c="slayer" style="flex:1">${polys.map(l=>`<option value="${l.id}" ${src===l.id?'selected':''}>${esc(l.name)} (${l.feats.length})</option>`).join('')}</select><select data-c="sfield">${L?L.fields.map(f=>`<option ${CL.sfield===f.name?'selected':''}>${esc(f.name)}</option>`).join(''):''}</select></div>`}
+ h+=`<datalist id="clThemes">${THEME_SUG.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><table class="clt"><thead><tr><th></th><th>Classe</th><th>Polígonos</th>${s?'<th>Pixels</th>':''}<th></th></tr></thead><tbody>${CL.sc.map((c,i)=>`<tr class="${CL.cur===i&&src==='draw'?'hi':''}"><td><input type="color" data-c="scol" data-k="${i}" value="${c.color}"></td><td>${src==='draw'?`<input type="text" list="clThemes" data-c="sname" data-k="${i}" value="${esc(c.name)}" style="width:120px">`:esc(c.name)}</td><td style="text-align:right">${cnt.get(c.name)||0}</td>${s?`<td style="text-align:right">${fmt(s.cnt[i]||0)}</td>`:''}<td>${src==='draw'?`<button class="sm ${CL.cur===i&&S.tool==='draw'?'on':''}" data-c="sdraw" data-k="${i}">Desenhar</button><button class="sm" data-c="sdel" data-k="${i}" title="Remover a classe">✕</button>`:''}</td></tr>`).join('')}</tbody></table>
+ <div class="clact" style="flex-wrap:wrap">${src==='draw'?'<button data-c="sadd">+ Classe</button>':''}<button class="pri" data-c="sana">Analisar amostras</button>${s?'<button data-c="go" data-s="3">Próxima etapa →</button>':''}</div>`;
+ if(s){const K=CL.sc.length,J=s.jm;h+=`<h5>Assinaturas espectrais das amostras</h5>${supSigSVG(s)}<h5>Separabilidade (Jeffries–Matusita)</h5><p class="cltx muted">De 0 a 2. Acima de 1,9: classes bem separadas; entre 1,0 e 1,9: confusão possível; abaixo de 1,0: as amostras se confundem (reveja-as ou junte as classes).</p>
+  <div style="overflow:auto"><table class="clt jm"><thead><tr><th></th>${CL.sc.map((c,i)=>`<th title="${esc(c.name)}">${i+1}</th>`).join('')}</tr></thead><tbody>${CL.sc.map((c,a)=>`<tr><th style="white-space:nowrap">${a+1}. ${esc(c.name)}</th>${CL.sc.map((_,b)=>{if(a===b)return'<td style="background:#f6f8fa"></td>';const v=J[a*K+b];return`<td style="text-align:right;background:${v<1?'#ffd8d3':v<1.9?'#fff1c2':'#e6f4ea'}">${fmt(v,2)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+  ${s.warn?`<p class="cltx" style="color:#9a6700">⚠ ${s.warn}</p>`:''}`}
+ return h}
+function supSigSVG(s){const d=CL.bnames.length,W=360,H=130,l=26,b=28,t=8,X=i=>l+(d===1?(W-l-8)/2:i*(W-l-8)/(d-1)),Y=v=>t+(1-v/255)*(H-t-b);let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">`;
+ for(const v of[0,128,255])o+=`<line x1="${l}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e8ec"/><text x="${l-4}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#57606a">${v}</text>`;
+ CL.bnames.forEach((n,i)=>o+=`<text x="${X(i)}" y="${H-b+12}" font-size="9" text-anchor="middle" fill="#57606a">${esc(String(n).replace(/^.*?(B\d+[A-Z]?)\b.*$/i,'$1').slice(0,8))}</text>`);
+ s.mu.forEach((m,k)=>{if(!s.cnt[k])return;o+=`<polyline points="${m.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="${CL.sc[k].color}" stroke-width="2"/>`});return o+'</svg>'}
+/* lê os pixels das amostras na grade da imagem preparada */
+function supExtract(){const L=supSrc();if(!L)return{err:'Desenhe ou escolha as amostras.'};const fld=CL.sfrom&&CL.sfrom!=='draw'?CL.sfield:'CLASSE',idx=new Map(CL.sc.map((c,i)=>[c.name,i])),G=CL.G,d=CL.d,per=CL.sc.map(()=>[]);let pid=0;
+ for(const f of L.feats){const k=idx.get(String(f.p[fld]??''));pid++;if(k==null)continue;
+  if(L.gtype==='point'){for(const r of f.g){const c=Math.floor((r[0][0]-G.x0)/G.rx),w=Math.floor((G.y0-r[0][1])/G.ry);if(c<0||w<0||c>=G.W||w>=G.H)continue;const p=w*G.W+c;if(CL.M[p])per[k].push([p,pid])}}
+  else zonalScan(G,f,p=>{if(CL.M[p])per[k].push([p,pid])})}
+ const rnd=supRng(5),cap=6000;for(const a of per)if(a.length>cap){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}a.length=cap}
+ return{per}}
+async function supAnalyze(){if(CL.sfrom&&CL.sfrom!=='draw')supClassesFromLayer();if(CL.sc.length<2)return toast('São necessárias ao menos 2 classes com amostras.',4000);const e=supExtract();if(e.err)return toast(e.err,4000);
+ const per=e.per,K=CL.sc.length,d=CL.d;const empty=CL.sc.filter((c,i)=>!per[i].length).map(c=>c.name);if(empty.length)return toast('Classes sem amostras válidas: '+empty.join(', '),6000);
+ let n=0;for(const a of per)n+=a.length;const X=new Float64Array(n*d),y=new Int32Array(n),poly=new Int32Array(n);let i=0;per.forEach((a,k)=>{for(const[p,pid]of a){for(let b=0;b<d;b++)X[i*d+b]=CL.F[p*d+b];y[i]=k;poly[i]=pid;i++}});
+ const jm=supJM(X,y,n,d,K);const few=CL.sc.filter((c,k)=>new Set(Array.from(poly.filter((_,q)=>y[q]===k))).size<3).map(c=>c.name),small=CL.sc.filter((c,k)=>per[k].length<10*d).map(c=>c.name);
+ CL.samp={X,y,poly,n,K,cnt:per.map(a=>a.length),mu:jm.mu,jm:jm.J,warn:[few.length?`poucos polígonos (menos de 3) em: ${few.join(', ')}`:'',small.length?`poucos pixels para o MaxVer (o ideal é mais de ${10*d} por classe) em: ${small.join(', ')}`:''].filter(Boolean).join('; ')};clsRender()}
+/* ---------- etapa 3: classificação ---------- */
+function supStep3(){const m=CL.smethod;return`${Object.entries(SUP_M).map(([k,[t]])=>`<div class="row"><label style="min-width:0"><input type="radio" name="smethod" data-c="smethod" value="${k}" ${m===k?'checked':''}> <b>${t}</b></label></div>`).join('')}<p class="cltx">${SUP_M[m][1]}</p>
+ ${m==='rf'?`<div class="row"><label>Número de árvores</label><input type="number" data-c="trees" min="10" max="500" value="${CL.trees}" style="width:70px"></div>`:''}${m==='svm'?`<div class="row"><label>Parâmetro C</label><input type="number" data-c="svC" min="0.1" step="any" value="${CL.svC}" style="width:70px"><span class="muted">maior = fronteiras mais ajustadas às amostras</span></div>`:''}
+ <div class="row"><label style="min-width:0"><input type="checkbox" data-c="hold" ${CL.hold?'checked':''}> Reservar 30% dos polígonos de cada classe para validação</label></div>
+ <div class="row"><label style="min-width:0"><input type="checkbox" data-c="mkconf" ${CL.mkconf?'checked':''}> Criar camada de confiança da classificação</label></div>
+ <div class="clact"><button class="pri" data-c="sclass">Classificar</button>${CL.sres?'<button data-c="go" data-s="4">Avaliar →</button>':''}</div>${CL.sres?supResHTML():''}`}
+function supResHTML(){const r=CL.sres;let h=`<p class="clok">✓ ${esc(r.name)} · ${fmt(r.ms/1000,1)} s${r.oob!=null?` · exatidão fora da bolsa (OOB): ${fmt(r.oob*100,1)}%`:''}${r.acc?` · validação: exatidão global ${fmt(r.acc.oa*100,1)}%, Kappa ${fmt(r.acc.kappa,3)}`:''}</p>`;
+ if(r.imp)h+=`<h5>Importância das bandas (Random Forest)</h5><table class="clt">${r.imp.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<tr><td>${esc(CL.bnames[i])}</td><td style="width:60%"><div style="background:#2171b5;height:9px;width:${Math.round(v/Math.max(...r.imp)*100)}%"></div></td><td style="text-align:right">${fmt(v*100,1)}%</td></tr>`).join('')}</table>`;return h}
+async function supClassify(){const s=CL.samp;if(!s)return toast('Analise as amostras antes (etapa 2).',4000);const K=s.K,d=CL.d,rnd=supRng(13);let tr=[],va=[];
+ if(CL.hold){for(let k=0;k<K;k++){const ids=[...new Set(Array.from(s.poly.filter((_,q)=>s.y[q]===k)))];for(let i=ids.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+   if(ids.length>=2){const nv=Math.max(1,Math.round(ids.length*0.3)),vset=new Set(ids.slice(0,nv));for(let q=0;q<s.n;q++)if(s.y[q]===k)(vset.has(s.poly[q])?va:tr).push(q)}else{for(let q=0;q<s.n;q++)if(s.y[q]===k)(rnd()<0.3?va:tr).push(q)}}}
+ else tr=Array.from({length:s.n},(_,i)=>i);
+ const pack=a=>{const X=new Float64Array(a.length*d),y=new Int32Array(a.length);a.forEach((q,i)=>{for(let b=0;b<d;b++)X[i*d+b]=s.X[q*d+b];y[i]=s.y[q]});return{X,y}};const T=pack(tr),Vd=pack(va);
+ const t0=performance.now();let r;try{r=await supRunW('supRun',[CL.smethod,T.X,T.y,tr.length,Vd.X,Vd.y,va.length,d,K,{trees:CL.trees,C:CL.svC},CL.F,CL.M,CL.N],'Classificando ('+SUP_M[CL.smethod][0]+')…')}catch(e){return toast('Classificação interrompida: '+e.message,5000)}
+ const B=new Float32Array(CL.N);for(let i=0;i<CL.N;i++)B[i]=r.codes[i]?r.codes[i]:NaN;const name='Classificação — '+SUP_M[CL.smethod][0];let L=clsLayer(CL.themeLid);
+ if(L){L.ras.bands=[B];Object.assign(L.ras,{W:CL.G.W,H:CL.G.H,x0:CL.G.x0,y0:CL.G.y0,rx:CL.G.rx,ry:CL.G.ry,ver:rasNew()});L._st=null;L._ar=null;L.name=name;L.visible=true}else{L=addRasterLayer(name,{...CL.G,bands:[B]},['Classe'],layerById(CL.srcLid).srcCrs,{});CL.themeLid=L.id}
+ Object.assign(L.style,{mode:'class',method:'unique',legendName:L.style.legendName&&!/^Classificação/.test(L.style.legendName)?L.style.legendName:'Uso e cobertura da terra',classes:CL.sc.map((c,i)=>({v:i+1,min:i+1,max:i+1,label:c.name,color:c.color})),srcRes:layerById(CL.srcLid).style.srcRes,op:1});L.ras.meta={kind:'theme',sup:true};CL.undo=[];
+ if(CL.mkconf){let C2=clsLayer(CL.confLid);if(C2){C2.ras.bands=[r.conf];Object.assign(C2.ras,{W:CL.G.W,H:CL.G.H,x0:CL.G.x0,y0:CL.G.y0,rx:CL.G.rx,ry:CL.G.ry,ver:rasNew()});C2._st=null;C2.visible=false}else{C2=addRasterLayer('Confiança da classificação',{...CL.G,bands:[r.conf]},['Confiança'],layerById(CL.srcLid).srcCrs,{});CL.confLid=C2.id;C2.visible=false}
+  Object.assign(C2.style,{mode:'gray',ramp:'Viridis',stretch:'manual',min:0,max:1,legendName:'Confiança (0 a 1)',showInLegend:false});C2.ras.meta={kind:'conf'};const i=S.layers.indexOf(C2);S.layers.splice(i,1);S.layers.splice(S.layers.indexOf(L)+1,0,C2)}
+ const ti=S.layers.indexOf(L);S.layers.splice(ti,1);S.layers.splice(Math.max(0,S.layers.findIndex(l=>l.gtype==='raster')),0,L);
+ CL.sres={name:SUP_M[CL.smethod][0],ms:performance.now()-t0,oob:r.oob,imp:r.imp,acc:va.length?supAccuracy(Vd.y,r.pv,K):null,nv:va.length,nt:tr.length};CL.acc=CL.sres.acc?{src:'hold',a:CL.sres.acc}:null;
+ S.active=L.id;S.dataVer++;styleChanged();renderLayers();renderStyle();clsRender()}
+/* ---------- etapa 4: avaliação de exatidão ---------- */
+function supMatrixHTML(a,names){const K=names.length;return`<div style="overflow:auto"><table class="clt jm"><thead><tr><th style="font-size:10px">Mapa ↓ / Referência →</th>${names.map((n,i)=>`<th title="${esc(n)}">${i+1}</th>`).join('')}<th>Total</th><th>Usuário</th></tr></thead><tbody>
+ ${a.m.map((r,i)=>`<tr><th style="white-space:nowrap">${i+1}. ${esc(names[i])}</th>${r.map((v,j)=>`<td style="text-align:right;${i===j?'background:#e6f4ea;font-weight:600':v?'background:#fff1c2':''}">${v||''}</td>`).join('')}<td style="text-align:right">${a.rows[i]}</td><td style="text-align:right">${a.ua[i]==null?'—':fmt(a.ua[i]*100,1)+'%'}</td></tr>`).join('')}
+ <tr><th>Total</th>${a.cols.map(v=>`<td style="text-align:right">${v}</td>`).join('')}<td style="text-align:right"><b>${a.n}</b></td><td></td></tr><tr><th>Produtor</th>${a.pa.map(v=>`<td style="text-align:right">${v==null?'—':fmt(v*100,1)+'%'}</td>`).join('')}<td></td><td></td></tr></tbody></table></div>
+ <p><b>Exatidão global: ${fmt(a.oa*100,2)}%</b> · <b>Kappa: ${fmt(a.kappa,3)}</b> <span class="muted">(${a.kappa>0.8?'excelente':a.kappa>0.6?'muito boa':a.kappa>0.4?'boa':a.kappa>0.2?'razoável':'ruim'}, segundo Landis e Koch, 1977)</span></p>`}
+function supStep4(){const T=clsLayer(CL.themeLid);if(!T)return'<p>Classifique a imagem na etapa 3.</p>';const names=T.style.classes.map(c=>c.label),pts=S.layers.filter(l=>l.gtype==='point'&&l.id!==CL.vptsLid),V=clsLayer(CL.vptsLid);
+ let h=`<p class="cltx">A <b>exatidão</b> é medida comparando o mapa com uma <b>referência</b> independente das amostras de treinamento. A matriz de confusão mostra os acertos (diagonal) e as confusões; exatidão do <b>usuário</b> = acerto de quem usa o mapa (erros de inclusão); do <b>produtor</b> = quanto de cada classe real foi mapeado (erros de omissão).</p>`;
+ if(CL.lab)return h+supLabelHTML();
+ h+=`<h5>1. Pontos de validação (amostragem aleatória estratificada)</h5><p class="cltx muted">Boa prática (Olofsson et al., 2014): sortear pontos em cada classe do mapa e identificar a classe real de cada um por interpretação visual (imagem de alta resolução, Google Earth) ou em campo.</p>
+ <div class="row"><label>Pontos por classe</label><input type="number" data-c="npts" min="5" max="500" value="${CL.npts}" style="width:70px"><button class="sm" data-c="vgen">Gerar pontos</button>${V?`<button class="sm" data-c="vlab">Rotular pontos (${V.feats.filter(f=>f.p.CLASSE_REF).length}/${V.feats.length})</button>`:''}</div>
+ <h5>2. Referência</h5><div class="row"><select data-c="vsrc" style="flex:1">${CL.sres&&CL.sres.nv?`<option value="hold" ${CL.vsrc==='hold'?'selected':''}>Polígonos reservados na etapa 3 (${fmt(CL.sres.nv)} pixels)</option>`:''}${V?`<option value="pts" ${CL.vsrc==='pts'?'selected':''}>Pontos de validação rotulados</option>`:''}${pts.map(l=>`<option value="L:${l.id}" ${CL.vsrc==='L:'+l.id?'selected':''}>Camada “${esc(l.name)}”</option>`).join('')}</select></div>
+ ${CL.vsrc&&CL.vsrc.startsWith('L:')?(()=>{const L=layerById(CL.vsrc.slice(2));return L?`<div class="row"><label>Campo da classe real</label><select data-c="vfield">${L.fields.map(f=>`<option ${CL.vfield===f.name?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div><div class="row"><label style="min-width:0"><input type="checkbox" data-c="vstrat" ${CL.vstrat?'checked':''}> a amostra é aleatória estratificada pelas classes do mapa</label></div>`:''})():''}
+ <div class="clact"><button class="pri" data-c="veval">Avaliar</button>${CL.acc?'<button data-c="x-acc">Matriz (CSV)</button><button data-c="x-acclay">Quadro no layout</button>':''}</div>`;
+ if(CL.acc){h+=`<h5>Matriz de confusão${CL.acc.src==='hold'?' — polígonos reservados':' — pontos de referência'}</h5>`+supMatrixHTML(CL.acc.a,names);
+  if(CL.acc.src==='hold')h+=`<p class="cltx muted">Os pixels de um mesmo polígono são parecidos entre si, então esta avaliação tende a ser otimista. A avaliação com pontos aleatórios estratificados é a recomendada para relatar a exatidão do mapa.</p>`;
+  if(CL.acc.ol){const o=CL.acc.ol;h+=`<h5>Área estimada com correção pelo erro (Olofsson et al., 2014)</h5><table class="clt"><thead><tr><th>Classe</th><th>Área mapeada (ha)</th><th>Área estimada (ha)</th><th>IC 95% (±ha)</th></tr></thead><tbody>${names.map((n,i)=>`<tr><td>${esc(n)}</td><td style="text-align:right">${fmt(o.mapArea[i]/1e4,1)}</td><td style="text-align:right"><b>${fmt(o.area[i]/1e4,1)}</b></td><td style="text-align:right">${fmt(o.ci[i]/1e4,1)}</td></tr>`).join('')}</tbody></table><p class="cltx">Exatidão global estimada para o mapa: <b>${fmt(o.oa*100,2)}%</b>. A contagem de pixels do mapa dá a área <i>mapeada</i>; a estimativa corrige os erros de omissão e inclusão medidos nos pontos.</p>`}}
+ return h}
+async function supGenPoints(){const T=clsLayer(CL.themeLid);if(!T)return;const R=T.ras,A=R.bands[0],K=T.style.classes.length,n=Math.max(5,CL.npts|0),rnd=supRng(Date.now()&0xffff),by=Array.from({length:K},()=>[]);for(let i=0;i<A.length;i++){const v=A[i];if(v===v&&v>=1)by[v-1].push(i)}
+ const feats=[];let id=0;by.forEach((a,k)=>{const take=Math.min(n,a.length);for(let t=0;t<take;t++){const j=t+Math.floor(rnd()*(a.length-t));[a[t],a[j]]=[a[j],a[t]];const p=a[t],x=R.x0+(p%R.W+0.5)*R.rx,y=R.y0-(Math.floor(p/R.W)+0.5)*R.ry;feats.push({g:[[[x,y]]],p:{ID:++id,CLASSE_MAP:T.style.classes[k].label,CLASSE_REF:''}})}});
+ for(let i=feats.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[feats[i],feats[j]]=[feats[j],feats[i]]}feats.forEach((f,i)=>f.p.ID=i+1);
+ const old=clsLayer(CL.vptsLid);if(old)S.layers.splice(S.layers.indexOf(old),1);await addLayer({name:'Pontos de validação',gtype:'point',feats,fields:[{name:'ID',t:'N'},{name:'CLASSE_MAP',t:'C'},{name:'CLASSE_REF',t:'C'}],crs:S.crs,note:'amostragem estratificada'});
+ const V=S.layers.find(l=>l.feats===feats);CL.vptsLid=V.id;CL.vsrc='pts';Object.assign(V.style,{mode:'single',fill:'#ffea00',stroke:'#000000',psize:2.4,pshape:'circle',outline:true,showInLegend:false});styleChanged();renderLayers();clsRender();toast(`${feats.length} pontos sorteados (${n} por classe). Agora rotule cada ponto com a classe real.`,6000)}
+/* assistente de rotulagem: um ponto por vez, sem mostrar a classe do mapa (evita viés) */
+function supLabelHTML(){const V=clsLayer(CL.vptsLid);if(!V){CL.lab=null;return''}const i=CL.lab.i,f=V.feats[i],done=V.feats.filter(x=>x.p.CLASSE_REF).length,names=clsLayer(CL.themeLid).style.classes.map(c=>c.label);
+ return`<h5>Rotulagem: ponto ${i+1} de ${V.feats.length} <span class="muted">(${done} rotulados)</span></h5><p class="cltx">Observe o ponto amarelo no centro do mapa e escolha a classe <b>real</b> do terreno. ${CL.lab.hid?'A classificação está oculta para não influenciar a resposta.':''}</p>
+ <div class="clact" style="flex-wrap:wrap">${names.map(n=>`<button class="sm ${f.p.CLASSE_REF===n?'on':''}" data-c="lset" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="sm" data-c="lset" data-v="">não sei</button></div>
+ <div class="clact"><button class="sm" data-c="lnav" data-d="-1" ${i?'':'disabled'}>◀ Anterior</button><button class="sm" data-c="lnav" data-d="1" ${i<V.feats.length-1?'':'disabled'}>Próximo ▶</button><button class="sm" data-c="lnext">Próximo sem rótulo</button><button class="pri" data-c="lend">Concluir</button></div>
+ <div class="row"><label>Raio da vista</label><input type="number" data-c="lrad" min="5" max="500" value="${CL.lab.rad}" style="width:60px"> pixels</div>`}
+function supLabelGo(i){const V=clsLayer(CL.vptsLid);if(!V)return;CL.lab.i=Math.max(0,Math.min(V.feats.length-1,i));const f=V.feats[CL.lab.i],[x,y]=f.g[0][0],r=CL.lab.rad*CL.G.rx;S.sel={l:V.id,i:CL.lab.i};zoomBB([x-r,y-r,x+r,y+r]);redraw();clsRender()}
+function supLabelStart(){const V=clsLayer(CL.vptsLid);if(!V)return;const T=clsLayer(CL.themeLid);CL.lab={i:0,rad:CL.lab&&CL.lab.rad||30,hid:!!(T&&T.visible),prevVis:T?T.visible:false};if(T){T.visible=false;renderLayers()}V.visible=true;const first=V.feats.findIndex(f=>!f.p.CLASSE_REF);supLabelGo(first<0?0:first)}
+function supLabelEnd(){const T=clsLayer(CL.themeLid);if(T&&CL.lab&&CL.lab.prevVis){T.visible=true;renderLayers();redraw()}CL.lab=null;S.sel=null;CL.vsrc='pts';clsRender()}
+function supEvaluate(){const T=clsLayer(CL.themeLid);if(!T)return;const names=T.style.classes.map(c=>c.label),K=names.length,idx=new Map(names.map((n,i)=>[norm(n),i])),src=CL.vsrc||(CL.sres&&CL.sres.nv?'hold':'pts');
+ if(src==='hold'){if(!CL.sres||!CL.sres.acc)return toast('Não há polígonos reservados: marque a opção na etapa 3 e classifique de novo.',5000);CL.acc={src:'hold',a:CL.sres.acc};return clsRender()}
+ const L=src==='pts'?clsLayer(CL.vptsLid):layerById(src.slice(2)),fld=src==='pts'?'CLASSE_REF':CL.vfield;if(!L)return toast('Escolha a referência.',4000);if(!fld)return toast('Escolha o campo com a classe real.',4000);
+ const R=T.ras,A=R.bands[0],ref=[],pred=[];let skip=0,unk=new Set();for(const f of L.feats){const v=f.p[fld];if(v==null||String(v).trim()===''){skip++;continue}const k=idx.get(norm(String(v).trim()));if(k==null){unk.add(String(v));skip++;continue}
+  const[x,y]=f.g[0][0],c=Math.floor((x-R.x0)/R.rx),w=Math.floor((R.y0-y)/R.ry);if(c<0||w<0||c>=R.W||w>=R.H){skip++;continue}const m=A[w*R.W+c];if(m!==m){skip++;continue}ref.push(k);pred.push(m-1)}
+ if(ref.length<K)return toast('Pontos rotulados insuficientes.',4000);const a=supAccuracy(ref,pred,K);let ol=null;
+ if(src==='pts'||CL.vstrat){const cnt=new Array(K).fill(0);for(const v of A)if(v===v&&v>=1)cnt[v-1]++;ol=supOlofsson(a.m,cnt,R.rx*R.ry)}
+ CL.acc={src,a,ol};clsRender();if(skip)toast(`${skip} ponto(s) ignorado(s)${unk.size?' — classes não encontradas no mapa: '+[...unk].slice(0,5).join(', '):' (sem rótulo ou fora do mapa)'}.`,6000)}
+function supAccCSV(){const T=clsLayer(CL.themeLid),names=T.style.classes.map(c=>c.label),a=CL.acc.a,q=s=>'"'+String(s).replace(/"/g,'""')+'"',n=v=>v==null?'':String(Math.round(v*1e4)/1e4).replace('.',',');
+ let csv='﻿mapa \\ referência;'+names.map(q).join(';')+';total;exatidao_usuario\r\n'+a.m.map((r,i)=>[q(names[i]),...r,a.rows[i],n(a.ua[i])].join(';')).join('\r\n')+'\r\ntotal;'+a.cols.join(';')+';'+a.n+'\r\nexatidao_produtor;'+a.pa.map(n).join(';')+'\r\n\r\nexatidao_global;'+n(a.oa)+'\r\nkappa;'+n(a.kappa)+'\r\n';
+ if(CL.acc.ol){const o=CL.acc.ol;csv+='\r\nclasse;area_mapeada_ha;area_estimada_ha;ic95_ha\r\n'+names.map((nm,i)=>[q(nm),n(o.mapArea[i]/1e4),n(o.area[i]/1e4),n(o.ci[i]/1e4)].join(';')).join('\r\n')+'\r\nexatidao_global_estimada;'+n(o.oa)+'\r\n'}
+ download('exatidao_'+safeName(T.name)+'.csv',new Blob([csv],{type:'text/csv'}))}
+function supAccLayout(){const T=clsLayer(CL.themeLid),names=T.style.classes.map(c=>c.label),a=CL.acc.a,[PW,PH]=pageSize();setTab('layout');
+ const rows=[['Exatidão global',fmt(a.oa*100,1)+' %'],['Índice Kappa',fmt(a.kappa,3)],['Pontos de referência',fmt(a.n)],...names.map((n,i)=>[n,`U ${a.ua[i]==null?'—':fmt(a.ua[i]*100,0)}% · P ${a.pa[i]==null?'—':fmt(a.pa[i]*100,0)}%`])];
+ S.lay.els.push(newEl('kv',PW*0.06,PH*0.6,72,8+rows.length*4.2,{title:'EXATIDÃO DA CLASSIFICAÇÃO',kcol:0.5,text:rows.map(r=>r.join(' | ')).join('\n')}));S.selEl=S.lay.els.at(-1).id;invalidateLayout();renderLayout();renderProps();toast('Quadro de exatidão adicionado ao layout (U = usuário, P = produtor).',5000)}
+/* eventos do modo supervisionado (chamados pelo painel de classificação) */
+function supClick(c,b){
+ if(c==='sadd'){const i=CL.sc.length;const nm=THEME_SUG.find(t=>!CL.sc.some(c=>c.name===t))||'Classe '+(i+1),used=new Set(CL.sc.map(c=>c.color));let col=LANDUSE.some(([re])=>re.test(norm(nm)))?catColor(nm,i,'Uso da terra (sugestão)',used):DISTINCT[i%DISTINCT.length];CL.sc.push({name:nm,color:col});CL.cur=i;supSampleStyle();clsRender();return true}
+ if(c==='sdel'){supDelClass(+b.dataset.k);return true}
+ if(c==='sdraw'){const k=+b.dataset.k;CL.cur=k;const L=supSampleLayer(true);S.active=L.id;L.visible=true;renderLayers();setTool('draw');clsRender();toast(`Desenhando amostras de “${CL.sc[k].name}”: clique os vértices e dê duplo clique (ou Enter) para fechar cada polígono.`,6000);return true}
+ if(c==='sana'){supAnalyze();return true}if(c==='sclass'){supClassify();return true}if(c==='vgen'){supGenPoints();return true}if(c==='vlab'){supLabelStart();return true}
+ if(c==='lset'){const V=clsLayer(CL.vptsLid);if(V){const f=V.feats[CL.lab.i];f.p.CLASSE_REF=b.dataset.v;S.dataVer++;S.dirty=true;renderTable();const nx=V.feats.findIndex((g,j)=>j>CL.lab.i&&!g.p.CLASSE_REF);if(b.dataset.v&&nx>=0)supLabelGo(nx);else clsRender()}return true}
+ if(c==='lnav'){supLabelGo(CL.lab.i+(+b.dataset.d));return true}if(c==='lnext'){const V=clsLayer(CL.vptsLid),nx=V.feats.findIndex(f=>!f.p.CLASSE_REF);if(nx<0)toast('Todos os pontos já foram rotulados.');else supLabelGo(nx);return true}if(c==='lend'){supLabelEnd();return true}
+ if(c==='veval'){supEvaluate();return true}if(c==='x-acc'){supAccCSV();return true}if(c==='x-acclay'){supAccLayout();return true}return false}
+function supChange(c,t){
+ if(c==='sfrom'){CL.sfrom=t.value==='draw'?'draw':(S.layers.find(l=>(l.gtype==='polygon'||l.gtype==='point')&&l.id!==CL.sampLid&&l.id!==CL.vptsLid)||{}).id;if(CL.sfrom&&CL.sfrom!=='draw'){const L=layerById(CL.sfrom);CL.sfield=(L.fields.find(f=>f.t==='C')||L.fields[0]||{}).name;supClassesFromLayer()}else{CL.sc=[];CL.sfrom='draw'}CL.samp=null;clsRender();return true}
+ if(c==='slayer'){CL.sfrom=t.value;const L=layerById(t.value);CL.sfield=(L.fields.find(f=>f.t==='C')||L.fields[0]||{}).name;supClassesFromLayer();CL.samp=null;clsRender();return true}
+ if(c==='sfield'){CL.sfield=t.value;supClassesFromLayer();CL.samp=null;clsRender();return true}
+ if(c==='sname'){const k=+t.dataset.k,old=CL.sc[k].name,nm=t.value.trim()||old;if(CL.sc.some((c,i)=>i!==k&&c.name===nm)){toast('Já existe uma classe com esse nome.');t.value=old;return true}const L=supSampleLayer(false);if(L)for(const f of L.feats)if(f.p.CLASSE===old)f.p.CLASSE=nm;CL.sc[k].name=nm;CL.samp=null;supSampleStyle();renderTable();return true}
+ if(c==='scol'){CL.sc[+t.dataset.k].color=t.value;supSampleStyle();if(CL.samp)clsRender();return true}
+ if(c==='smethod'){CL.smethod=t.value;clsRender();return true}if(c==='trees'||c==='svC'||c==='npts'){CL[c]=+t.value;return true}if(c==='hold'||c==='mkconf'||c==='vstrat'){CL[c]=t.checked;return true}
+ if(c==='vsrc'){CL.vsrc=t.value;if(t.value.startsWith('L:')){const L=layerById(t.value.slice(2));CL.vfield=(L.fields.find(f=>/ref|classe|class/i.test(f.name))||L.fields[0]||{}).name}clsRender();return true}if(c==='vfield'){CL.vfield=t.value;return true}
+ if(c==='lrad'){CL.lab.rad=Math.max(5,+t.value||30);supLabelGo(CL.lab.i);return true}return false}
+async function supDelClass(k){const nm=CL.sc[k].name,L=supSampleLayer(false),n=L?L.feats.filter(f=>f.p.CLASSE===nm).length:0;
+ if(n&&!await modal('Remover classe',`<p>Remover a classe “${esc(nm)}” e seus ${n} polígono(s) de amostra?</p>`,[{t:'Cancelar',v:false},{t:'Remover',primary:true,v:true}]))return;
+ if(L&&n){histFeats(L,()=>{L.feats=L.feats.filter(f=>f.p.CLASSE!==nm)});S.dataVer++}CL.sc.splice(k,1);CL.cur=null;CL.samp=null;supSampleStyle();redraw();clsRender()}
 
 $('#bExpGpkg').onclick=()=>exportGpkgDialog();
 $('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,hyd:hydOpen,mosaic:rasMosaicDialog,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:rasSlopeDialog,zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
