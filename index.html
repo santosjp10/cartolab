@@ -180,6 +180,8 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
   <button data-ras="cls"><b>Classificação de imagem (supervisionada e não supervisionada)…</b></button><button data-ras="hyd"><b>Hidrologia: bacias hidrográficas…</b></button><hr>
   <button data-ras="clip">Recortar imagem…</button><button data-ras="mosaic">Mosaico de imagens (folhas)…</button>
   <button data-ras="compose">Composição colorida (RGB)…</button><button data-ras="index">Índices: NDVI, NDWI, SAVI, EVI…</button><button data-ras="slice">Fatiar em classes…</button><hr>
+  <button data-ras="ts">Série temporal (várias datas)…</button><button data-ras="tsprof">Perfil temporal de um ponto…</button><hr>
+  <button data-ras="emb">Embeddings AlphaEarth: similaridade e mudança…</button><button data-ras="embget">Obter embeddings AlphaEarth (Earth Engine)…</button><hr>
   <button data-ras="slope">Declividade e relevo sombreado…</button><button data-ras="zonal">Estatística zonal (por polígono)…</button><hr>
   <button data-ras="export">Exportar raster (GeoTIFF)…</button>
  </div></div>
@@ -287,7 +289,7 @@ const PT=0.3528; // mm por ponto tipográfico
 const FONT='Arial, Helvetica, sans-serif';
 function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-function modal(title,body,buttons=[{t:'OK',v:true,primary:true}]){return new Promise(res=>{const m=document.createElement('div');m.className='modal-bg';m.innerHTML=`<div class="modal"><h3>${title}</h3><div class="mb">${body}</div><div class="mf">${buttons.map((b,i)=>`<button data-i="${i}" class="${b.primary?'pri':''}">${b.t}</button>`).join('')}</div></div>`;document.body.append(m);m.querySelector('.mf').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;const b=buttons[i];const v=typeof b.v==='function'?b.v(m):b.v;m.remove();res(v)})})}
+function modal(title,body,buttons=[{t:'OK',v:true,primary:true}],onOpen){return new Promise(res=>{const m=document.createElement('div');m.className='modal-bg';m.innerHTML=`<div class="modal"><h3>${title}</h3><div class="mb">${body}</div><div class="mf">${buttons.map((b,i)=>`<button data-i="${i}" class="${b.primary?'pri':''}">${b.t}</button>`).join('')}</div></div>`;document.body.append(m);if(onOpen)try{onOpen(m)}catch(e){console.error(e)}m.querySelector('.mf').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;const b=buttons[i];const v=typeof b.v==='function'?b.v(m):b.v;m.remove();res(v)})})}
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
 /* ============ geodésia ============ */
@@ -989,6 +991,9 @@ $('#bHelp').onclick=()=>modal('Como usar o CartoLab',`<ol>
 <li><b>Imagens (raster)</b>: abra GeoTIFF de satélite ou de MDE (sem compressão, LZW ou Deflate; bandas em arquivos separados ou empilhadas). A imagem é convertida para o SRC do projeto. No Estilo, escolha <b>Composição colorida</b>, <b>Banda única</b> com rampa de cores ou <b>Classes</b> (fatiamento com área por classe). O menu <b>Raster</b> traz composição a partir de arquivos separados, índices (NDVI, NDWI, NDMI, SAVI, EVI e fórmula livre, com fator de escala do Sentinel-2 e do Landsat), declividade com as classes de relevo da EMBRAPA, relevo sombreado, estatística zonal por polígono (média de NDVI por talhão, por exemplo) e exportação em GeoTIFF.</li>
 <li><b>Hidrologia</b> (Raster › Hidrologia): a partir de um MDE (ALOS PALSAR, SRTM e arquivos .hgt, TOPODATA, Copernicus), preenche falhas e depressões, calcula direção (D8) e acumulação de fluxo, extrai a rede de drenagem com ordem de Strahler, delimita bacias e sub-bacias a partir do exutório e gera a caracterização morfométrica (Kc, Kf, IC, Dd, declividades, curva hipsométrica, perfil longitudinal, tempo de concentração), com relatório em CSV e quadro para o layout.</li>
 <li><b>Recortar imagem</b> (Raster › Recortar): pela área de uma camada de polígonos, por um retângulo desenhado ou pela vista atual. Imagens grandes podem ser abertas já recortadas, em resolução total.</li>
+<li><b>Classificação por objetos (GEOBIA)</b>: no modo supervisionado, a unidade “Objeto” segmenta a imagem e classifica cada região pela média e desvio padrão das bandas e pela forma.</li>
+<li><b>Série temporal</b> (Raster › Série temporal): empilha imagens de várias datas (uma banda por data), calcula um índice em cada data (NDVI, EVI, SAVI, NDWI, NDMI) e as métricas temporais (mínimo, máximo, média, desvio, amplitude, dia do máximo, diferença). O Perfil temporal mostra a curva de pontos clicados no mapa.</li>
+<li><b>Embeddings AlphaEarth</b> (Google e Google DeepMind, CC-BY 4.0): imagens de 64 bandas (A00 a A63), uma por ano desde 2017, pixel de 10 m. O CartoLab gera o script de exportação do Earth Engine, abre os GeoTIFF em 8 bits (desfazendo a quantização) e os COG grandes lendo só a área de interesse, busca áreas semelhantes a uma referência e detecta mudanças entre anos pela similaridade de cosseno. Também podem ser classificados (prefira Random Forest ou SVM).</li>
 <li><b>Classificação supervisionada</b> (Raster › Classificação, modo Supervisionada): amostras desenhadas no mapa ou vindas de uma camada, assinaturas e separabilidade de Jeffries–Matusita, classificadores MaxVer, Distância mínima, Random Forest (com importância das bandas) e SVM, camada de confiança, avaliação de exatidão por matriz de confusão e Kappa, pontos de validação aleatórios estratificados com assistente de rotulagem e área estimada com correção pelo erro (Olofsson et al., 2014).</li>
 <li><b>Classificação não supervisionada</b> (Raster › Classificação…), na sequência do SPRING: escolha das bandas, segmentação por crescimento de regiões (similaridade e área mínima), classificação por Isoseg (limiar de aceitação) ou K-Médias, identificação das classes espectrais com realce e assinaturas, mapa temático com eliminação de manchas pequenas e edição no mapa, e exportação em GeoTIFF com cores, Shapefile ou GeoPackage.</li>
 <li><b>Desenhar</b> (painel Camadas › + Nova, depois Desenhar): crie pontos, linhas e polígonos sobre a imagem; o cursor encaixa em vértices e arestas das outras camadas.</li>
@@ -1058,7 +1063,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.9.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -1711,15 +1716,20 @@ $('#mNewLayer').onclick=newLayerDialog;
 /* Leitor próprio de TIFF/BigTIFF: sem compressão, LZW, Deflate e PackBits; preditores 2 e 3;
    inteiros de 8 a 32 bits e ponto flutuante de 32/64 bits; faixas (strips) ou blocos (tiles); planar 1 e 2. */
 const TIFF_MAXV=60e6; // valores (pixels × bandas) mantidos na memória; acima disso a imagem é lida reduzida
-function tiffIFD(buf){const dv=new DataView(buf),le=dv.getUint16(0)===0x4949;if(!le&&dv.getUint16(0)!==0x4d4d)throw new Error('o arquivo não é um TIFF');
+function tiffIFD(buf,k=0){const dv=new DataView(buf),le=dv.getUint16(0)===0x4949;if(!le&&dv.getUint16(0)!==0x4d4d)throw new Error('o arquivo não é um TIFF');
  const ver=dv.getUint16(2,le),big=ver===43;if(ver!==42&&!big)throw new Error('o arquivo não é um TIFF');
  const u16=o=>dv.getUint16(o,le),u32=o=>dv.getUint32(o,le),u64=o=>{const lo=dv.getUint32(o+(le?0:4),le),hi=dv.getUint32(o+(le?4:0),le);return hi*4294967296+lo};
- let off=big?u64(8):u32(4);const n=big?u64(off):u16(off),es=big?20:12,T={};
+ let off=big?u64(8):u32(4);for(let j=0;j<k;j++){const n0=big?u64(off):u16(off);off=big?u64(off+8+n0*20):u32(off+2+n0*12);if(!off)throw new Error('IFD inexistente')}
+ const n=big?u64(off):u16(off),es=big?20:12,T={};
  const SZ={1:1,2:1,3:2,4:4,5:8,6:1,7:1,8:2,9:4,10:8,11:4,12:8,16:8,17:8,18:8};
  for(let i=0;i<n;i++){const e=off+(big?8:2)+i*es,tag=u16(e),typ=u16(e+2),cnt=big?u64(e+4):u32(e+4),sz=(SZ[typ]||1)*cnt,vo=sz<=(big?8:4)?e+(big?12:8):(big?u64(e+12):u32(e+8));
   const rd=k=>{const p=vo+k*(SZ[typ]||1);switch(typ){case 1:case 7:return dv.getUint8(p);case 6:return dv.getInt8(p);case 3:return u16(p);case 8:return dv.getInt16(p,le);case 4:return u32(p);case 9:return dv.getInt32(p,le);case 16:return u64(p);case 17:return u64(p);case 5:return u32(p)/u32(p+4);case 10:return dv.getInt32(p,le)/dv.getInt32(p+4,le);case 11:return dv.getFloat32(p,le);case 12:return dv.getFloat64(p,le);default:return dv.getUint8(p)}};
   if(typ===2){let s='';for(let k=0;k<cnt;k++){const c=dv.getUint8(vo+k);if(c)s+=String.fromCharCode(c)}T[tag]=s}else{const a=new Array(cnt);for(let k=0;k<cnt;k++)a[k]=rd(k);T[tag]=a}}
  return{T,le}}
+function tiffIFDs(buf){const out=[];for(let k=0;k<64;k++){let T;try{T=tiffIFD(buf,k).T}catch(e){break}if(!T[256]||!T[257])break;out.push({k,W:T[256][0],H:T[257][0],spp:(T[277]||[1])[0],sub:(T[254]||[0])[0]})}return out}
+/* arquivo grande (acima de TIFF_LAZY bytes): lê só o cabeçalho e, depois, apenas os blocos necessários */
+const TIFF_LAZY=256e6;
+async function tiffSrc(e){const f=e&&e.file;if(!f||f.size<TIFF_LAZY)return await e.ab();const head=await f.slice(0,Math.min(f.size,48<<20)).arrayBuffer();return{head,size:f.size,read:async(o,n)=>new Uint8Array(await f.slice(o,o+n).arrayBuffer())}}
 function lzwDecode(src,outLen){const out=new Uint8Array(outLen);let op=0;const pre=new Int32Array(4096),suf=new Uint8Array(4096),fst=new Uint8Array(4096),len=new Int32Array(4096);
  for(let i=0;i<256;i++){pre[i]=-1;suf[i]=i;fst[i]=i;len[i]=1}let dl=258,cl=9,bp=0,old=-1;const N=src.length*8;
  const emit=c=>{const l=len[c];let p=op+l-1,k=c;while(k>=0){if(p<outLen)out[p]=suf[k];p--;k=pre[k]}op+=l};
@@ -1743,24 +1753,31 @@ function tiffGeo(T){let gt=null;const sc=T[33550],tp=T[33922],mt=T[34264];let pi
  const desc=[];if(T[42112]){for(const m of String(T[42112]).matchAll(/<Item[^>]*name="DESCRIPTION"[^>]*sample="(\d+)"[^>]*>([^<]*)<\/Item>/g))desc[+m[1]]=m[2].trim()}
  return{gt,epsg:epsg&&epsg!==32767?epsg:null,geoEpsg:geoCode&&geoCode!==32767?geoCode:null,model,citation,desc}}
 /* opts.info: só cabeçalho e georreferência; opts.win {c0,r0,c1,r1}: lê apenas essa janela (pixels da imagem original) */
-async function tiffRead(buf,progress,opts={}){const{T,le}=tiffIFD(buf);const W=T[256][0],H=T[257][0],spp=(T[277]||[1])[0],bpsA=T[258]||[1],bps=bpsA[0],fmtS=(T[339]||[1])[0],comp=(T[259]||[1])[0],pred=(T[317]||[1])[0],planar=(T[284]||[1])[0],photo=(T[262]||[1])[0];
- const geo=tiffGeo(T),ndS=T[42113],nd=ndS!=null&&String(ndS).trim()!==''?parseFloat(ndS):null,cmap=photo===3&&T[320]?T[320]:null,nb=spp;
+async function tiffRead(src,progress,opts={}){const lazy=!(src instanceof ArrayBuffer),buf=lazy?src.head:src,rdr=lazy?src.read:null;let T,le;
+ try{({T,le}=tiffIFD(buf,opts.ifd||0))}catch(e){if(e instanceof RangeError)throw new Error('arquivo muito grande cujo cabeçalho não está no início (não é um GeoTIFF otimizado, COG). Recorte-o antes no QGIS (Raster › Extração › Recortar raster pela extensão)');throw e}
+ const T0=opts.geoT||T;const W=T[256][0],H=T[257][0],spp=(T[277]||[1])[0],bpsA=T[258]||[1],bps=bpsA[0],fmtS=(T[339]||[1])[0],comp=(T[259]||[1])[0],pred=(T[317]||[1])[0],planar=(T[284]||[1])[0],photo=(T[262]||[1])[0];
+ const geo=tiffGeo(T0);if(opts.ovf&&geo.gt){const g=geo.gt,f=opts.ovf;geo.gt=[g[0],g[1]*f,g[2]*f,g[3],g[4]*f,g[5]*f]}const ndS=T[42113]??T0[42113],nd=ndS!=null&&String(ndS).trim()!==''?parseFloat(ndS):null,cmap=photo===3&&T[320]?T[320]:null,nb=spp;
  const CN={1:'sem compressão',5:'LZW',8:'Deflate',32946:'Deflate',32773:'PackBits'};
- if(opts.info)return{...geo,W,H,nb,bps,fmt:fmtS,cmap,photo,nodata:nd,comp:CN[comp]||('código '+comp)};
+ const sbyte=/SIGNEDBYTE/.test(String(T0[42112]||'')),aef=nb===64&&bps===8&&(fmtS===2||sbyte);
+ if(opts.info)return{...geo,W,H,nb,bps,fmt:fmtS,cmap,photo,nodata:nd,aef,comp:CN[comp]||('código '+comp)};
  if(bpsA.some(b=>b!==bps))throw new Error('bandas com número de bits diferente não são suportadas');
  if(![8,16,32,64].includes(bps))throw new Error(`imagens de ${bps} bit(s) por amostra não são suportadas`);
  if(!CN[comp])throw new Error(`compressão ${({6:'JPEG antiga',7:'JPEG',34712:'JPEG 2000',50000:'ZSTD',34887:'LERC',50001:'WebP'})[comp]||'código '+comp} não suportada. Converta a imagem para GeoTIFF sem compressão, LZW ou Deflate (no QGIS: Raster › Converter › Traduzir; no SPRING: exportar GeoTIFF)`);
  const B=bps/8,tiled=!!T[322],tw=tiled?T[322][0]:W,th=tiled?T[323][0]:(T[278]?Math.min(T[278][0],H):H),offs=tiled?T[324]:T[273],cnts=tiled?T[325]:T[279];if(!offs)throw new Error('TIFF sem dados de imagem');
  const w=opts.win,wc0=w?Math.max(0,w.c0|0):0,wr0=w?Math.max(0,w.r0|0):0,wc1=w?Math.min(W,Math.ceil(w.c1)):W,wr1=w?Math.min(H,Math.ceil(w.r1)):H,WW=wc1-wc0,HH=wr1-wr0;if(WW<=0||HH<=0)throw new Error('a área escolhida fica fora da imagem');
  const across=Math.ceil(W/tw),down=Math.ceil(H/th),chunksPer=across*down;
- let dec=1;while(Math.ceil(WW/dec)*Math.ceil(HH/dec)*nb>TIFF_MAXV)dec++;const OW=Math.ceil(WW/dec),OH=Math.ceil(HH/dec);
+ let dec=1;while(Math.ceil(WW/dec)*Math.ceil(HH/dec)*nb>TIFF_MAXV)dec++;
+ // imagem reduzida: se o arquivo tiver visões gerais (overviews, como nos COG), lê a mais detalhada que caiba
+ if(dec>1&&!opts.ifd){let best=null;for(const o of tiffIFDs(buf)){if(!o.k||(o.sub&4)||o.spp!==spp||o.W>=W)continue;const f=W/o.W;if(f<=dec+1e-6&&(!best||f>best.f))best={...o,f}}
+  if(best){const f=best.f,r=await tiffRead(src,progress,{win:{c0:wc0/f,r0:wr0/f,c1:wc1/f,r1:wr1/f},ifd:best.k,geoT:T,ovf:f});r.dec*=f;r.win={c0:r.win.c0*f,r0:r.win.r0*f,c1:r.win.c1*f,r1:r.win.r1*f};r.origW=W;r.origH=H;r.ov=f;return r}}
+ const OW=Math.ceil(WW/dec),OH=Math.ceil(HH/dec);
  const bands=Array.from({length:nb},()=>new Float32Array(OW*OH));
  const mk=(u8)=>{const ab=u8.byteOffset%B===0&&u8.byteLength%B===0?u8:u8.slice();const b=ab.buffer,o=ab.byteOffset,n=ab.byteLength/B;
   if(fmtS===3)return B===4?new Float32Array(b,o,n):new Float64Array(b,o,n);if(fmtS===2)return B===1?new Int8Array(b,o,n):B===2?new Int16Array(b,o,n):B===4?new Int32Array(b,o,n):new BigInt64Array(b,o,n);return B===1?new Uint8Array(b,o,n):B===2?new Uint16Array(b,o,n):B===4?new Uint32Array(b,o,n):new BigUint64Array(b,o,n)};
  const t0=performance.now();let last=t0;
  for(let ci=0;ci<offs.length;ci++){const plane=planar===2?Math.floor(ci/chunksPer):0,k=ci%chunksPer,cx=(k%across)*tw,cy=Math.floor(k/across)*th;
   const rows=tiled?th:Math.min(th,H-cy);if(cy+rows<=wr0||cy>=wr1||cx+tw<=wc0||cx>=wc1)continue; // bloco fora da janela
-  const cs=planar===2?1:spp,rowLen=tw*cs,expect=rowLen*rows*B;let raw=new Uint8Array(buf,offs[ci],cnts?cnts[ci]:expect),d;
+  const cs=planar===2?1:spp,rowLen=tw*cs,expect=rowLen*rows*B;let raw=rdr?await rdr(offs[ci],cnts?cnts[ci]:expect):new Uint8Array(buf,offs[ci],cnts?cnts[ci]:expect),d;
   if(comp===1)d=raw.slice(0,expect);else if(comp===5)d=lzwDecode(raw,expect);else if(comp===32773)d=packbitsDecode(raw,expect);else d=await inflateZ(raw);
   if(d.length<expect){const z=new Uint8Array(expect);z.set(d);d=z}
   if(pred===3){const rb=rowLen*B,tmp=new Uint8Array(rb);for(let r=0;r<rows;r++){const row=d.subarray(r*rb,(r+1)*rb);for(let i=cs;i<rb;i++)row[i]=(row[i]+row[i-cs])&255;tmp.set(row);const wc=rowLen;for(let i=0;i<wc;i++)for(let b=0;b<B;b++)row[B*i+b]=tmp[(B-b-1)*wc+i]}}
@@ -1770,9 +1787,11 @@ async function tiffRead(buf,progress,opts={}){const{T,le}=tiffIFD(buf);const W=T
   for(let r=0;r<rows;r++){const y=cy+r;if(y<wr0||y>=wr1||y>=H||(y-wr0)%dec)continue;const oy=((y-wr0)/dec)*OW;for(let c=0;c<tw;c++){const x=cx+c;if(x>=W||x>=wc1)break;if(x<wc0||(x-wc0)%dec)continue;const ox=oy+(x-wc0)/dec,base=(r*tw+c)*cs;
     for(let s=0;s<cs;s++){let val=Number(v[base+s]);if(nd!=null&&(val===nd||(isNaN(nd)&&isNaN(val))))val=NaN;bands[planar===2?plane:s][ox]=val}}}
   if(progress&&performance.now()-last>120){last=performance.now();progress(ci/offs.length);await new Promise(r=>setTimeout(r,0))}}
+ // embeddings AlphaEarth quantizados em 8 bits: valor = sinal(q) × (q / 127,5)²; −128 = sem dado
+ if(aef){const lut=new Float32Array(256);for(let q=-128;q<128;q++)lut[q+128]=q===-128?NaN:Math.sign(q)*(q/127.5)**2;for(const a of bands)for(let i=0;i<a.length;i++){let v=a[i];if(v!==v)continue;if(fmtS!==2&&v>127)v-=256;a[i]=lut[v+128]}}
  let gt=geo.gt;if(gt&&(wc0||wr0))gt=[gt[0]+wc0*gt[1]+wr0*gt[2],gt[1],gt[2],gt[3]+wc0*gt[4]+wr0*gt[5],gt[4],gt[5]];
  if(gt&&dec>1){gt=[gt[0],gt[1]*dec,gt[2]*dec,gt[3],gt[4]*dec,gt[5]*dec]}
- return{...geo,gt,W:OW,H:OH,bands,dec,origW:W,origH:H,win:{c0:wc0,r0:wr0,c1:wc1,r1:wr1},bps,fmt:fmtS,cmap,photo,nodata:nd,comp:CN[comp]}}
+ return{...geo,gt,W:OW,H:OH,bands,dec,origW:W,origH:H,win:{c0:wc0,r0:wr0,c1:wc1,r1:wr1},bps,fmt:fmtS,cmap,photo,nodata:nd,aef,comp:CN[comp]}}
 /* escreve GeoTIFF: Float32 (um plano por banda) ou 8 bits (RGB intercalado ou banda única), sem compressão */
 function tiffWrite(bands,W,H,gt,epsg,opts={}){const u8=!!opts.u8,nb=bands.length,B=u8?1:4,n=W*H,chunky=u8&&nb>1,geo=epsg>=4000&&epsg<5000;
  const nStrips=chunky?1:nb,stripLen=chunky?n*nb:n*B;const tags=[];const T=(tag,typ,vals)=>tags.push({tag,typ,vals});
@@ -1813,7 +1832,7 @@ function rasStats(L,b){const R=L.ras,z=!!(L.style&&L.style.zeroNA),k=R.ver+':'+b
 function rasRange(L,b,mode,lo,hi){const st=rasStats(L,b);if(mode==='manual'&&lo!=null&&hi!=null)return[lo,hi];if(mode==='minmax')return[st.min,st.max];if(mode==='sd')return[st.mean-2*st.std,st.mean+2*st.std];return[st.p2,st.p98]}
 /* ---------- estilo padrão ---------- */
 function rasDefaultStyle(L,info){const R=L.ras,nb=R.bands.length,s=Object.assign(defaultStyle('polygon',0),{mode:nb>=3?'rgb':'gray',rgb:[0,1,2].map(i=>Math.min(i,nb-1)),band:0,stretch:'p2',ramp:'Cinza',inv:false,cramp:'Verdes',method:'equal',n:5,classes:[],zeroNA:false,legendName:L.name,srcRes:pixLabel(R),units:''});
- if(info&&info.zeroNA)s.zeroNA=true;
+ if(info&&info.zeroNA)s.zeroNA=true;if(R.emb){s.rgb=[1,16,9];s.zeroNA=false}
  if(nb===1){const st=rasStats(L,0),nm=norm(L.name);
   if(info&&info.cmap&&st.uniq){s.mode='class';s.method='unique';s.classes=st.uniq.map(v=>{const c=info.cmap,N=c.length/3;return{v,min:v,max:v,label:String(v),color:rgb2hex([c[v]>>8,c[v+N]>>8,c[v+2*N]>>8])}})}
   else if(st.uniq&&st.uniq.length<=40&&info&&info.bps===8&&!/dem|mde|srtm|alt|topo|cop/.test(nm)){s.mode='class';s.method='unique';rasClassify(L,s)}
@@ -1886,7 +1905,7 @@ async function rasWarp(src,gt,crs,resamp,prog){const tf=transformer(crs,S.crs),t
 function crsFromEPSG2(e){if(!e)return null;const c=crsFromEPSG(e);if(c)return c;
  if(e===31977)return utm(17,true);if(e>=31965&&e<=31976)return utm(e-31954,false);if(e>=32601&&e<=32660)return utm(e-32600,false,'WGS84');if(e>=32701&&e<=32760)return utm(e-32700,true,'WGS84');
  if(e>=29168&&e<=29172)return utm(e-29150,false,'SAD69');if(e===29187)return utm(17,true,'SAD69');if(e===5880)return polyBR();if(e===4618)return{kind:'geo',datum:'SAD69'};return null}
-async function openRaster(g){const f=g.tif||g.tiff,name=g.base;const buf=await f.ab();const info=await tiffRead(buf,null,{info:true});
+async function openRaster(g){const f=g.tif||g.tiff,name=g.base;const buf=await tiffSrc(f);const info=await tiffRead(buf,null,{info:true});
  let gt=info.gt;if(g.tfw){const v=(await g.tfw.text()).trim().split(/\s+/).map(Number);if(v.length>=6&&v.every(isFinite))gt=[v[4]-v[0]/2-v[2]/2,v[0],v[2],v[5]-v[1]/2-v[3]/2,v[1],v[3]]}
  if(!gt){await modal('Imagem sem georreferenciamento',`<p>“${esc(name)}” não traz coordenadas (nem marcas GeoTIFF nem arquivo .tfw).</p><p>Georreferencie a imagem antes (no QGIS: Raster › Georreferenciador; no SPRING: exporte como GeoTIFF) ou selecione também o arquivo <b>.tfw</b> que a acompanha.</p>`);return}
  let crs=crsFromEPSG2(info.epsg)||(info.model===2||(!info.epsg&&info.geoEpsg)?crsFromEPSG2(info.geoEpsg||4326):null);
@@ -1904,13 +1923,15 @@ async function openRaster(g){const f=g.tif||g.tiff,name=g.base;const buf=await f
   if(bb){win=rasWin(gt,crs,bb,info.W,info.H);if(!win){toast(`“${name}” não cobre a área escolhida.`,5000);return}}}
  geoBusy(`Lendo “${name}”…`,0);let r;try{r=await tiffRead(buf,p=>geoBusy(`Lendo “${name}”…`,Math.round(p*100)),win?{win}:{})}finally{geoBusy(false)}
  if(r.dec>1)toast(`A imagem foi lida reduzida 1:${r.dec} para caber na memória. Use Raster › Recortar imagem: a área escolhida é relida do arquivo em resolução total.`,9000);
- const resamp=r.cmap||r.bps===8?'nearest':'bilinear';geoBusy('Projetando para o SRC do projeto…',0);let w;try{w=await rasWarp(r,gtWin(gt,r),crs,resamp,p=>geoBusy('Projetando para o SRC do projeto…',Math.round(p*100)))}finally{geoBusy(false)}
+ const emb=r.aef||(r.bands.length===64&&((r.desc&&/^A\d\d$/.test(r.desc[0]||''))||(r.fmt===3&&embRangeOK(r.bands))));
+ const resamp=r.cmap||r.bps===8||emb?'nearest':'bilinear';geoBusy('Projetando para o SRC do projeto…',0);let w;try{w=await rasWarp(r,gtWin(gt,r),crs,resamp,p=>geoBusy('Projetando para o SRC do projeto…',Math.round(p*100)))}finally{geoBusy(false)}
  if(bb){const c=rasCropGrid(w,bb);if(c)w={...c,warped:w.warped}}
- const nb=w.bands.length,names=Array.from({length:nb},(_,i)=>r.desc&&r.desc[i]?r.desc[i]:nb===1?name:'Banda '+(i+1));
- const L=addRasterLayer(bb?name+' (recorte)':name,w,names,crs,{cmap:r.cmap,bps:r.bps,zeroNA:r.nodata==null&&r.fmt!==3&&!r.cmap&&(()=>{const a=r.bands[0],W=r.W,H=r.H;return[0,W-1,(H-1)*W,H*W-1].some(i=>a[i]===0)})()});
+ const nb=w.bands.length,names=Array.from({length:nb},(_,i)=>r.desc&&r.desc[i]?r.desc[i]:emb?'A'+String(i).padStart(2,'0'):nb===1?name:'Banda '+(i+1));
+ const L=addRasterLayer(bb?name+' (recorte)':name,w,names,crs,{cmap:r.cmap,bps:r.bps,zeroNA:!emb&&r.nodata==null&&r.fmt!==3&&!r.cmap&&(()=>{const a=r.bands[0],W=r.W,H=r.H;return[0,W-1,(H-1)*W,H*W-1].some(i=>a[i]===0)})()});
  L._src={f,gt,crs,W:info.W,H:info.H,dec:r.dec,resamp};if(bb)zoomBB(bb);
- if(r.dec===1)toast(`Raster “${name}” carregado: ${fmt(r.W)} × ${fmt(r.H)} pixels${bb?' (recorte)':''}, ${nb} banda(s), ${r.comp}. SRC de origem: ${crsName(crs)}${w.warped?` · reprojetado para ${crsName(S.crs)} (pixel ${pixLabel(w)}, ${resamp==='nearest'?'vizinho mais próximo':'bilinear'})`:''}.`,7000);return L}
-function addRasterLayer(name,w,names,srcCrs,info){const L={id:nid('L'),name,gtype:'raster',feats:[],fields:[],visible:true,srcCrs:typeof srcCrs==='string'?srcCrs:crsName(srcCrs),ras:{W:w.W,H:w.H,x0:w.x0,y0:w.y0,rx:w.rx,ry:w.ry,bands:w.bands,names,ver:rasNew()}};L.style=rasDefaultStyle(L,info);
+ if(r.dec===1)toast(`Raster “${name}” carregado: ${fmt(r.W)} × ${fmt(r.H)} pixels${bb?' (recorte)':''}, ${nb} banda(s), ${r.comp}. SRC de origem: ${crsName(crs)}${w.warped?` · reprojetado para ${crsName(S.crs)} (pixel ${pixLabel(w)}, ${resamp==='nearest'?'vizinho mais próximo':'bilinear'})`:''}.`,7000);
+ if(emb)toast(`“${name}”: embeddings de satélite AlphaEarth (64 dimensões, Google e Google DeepMind, CC-BY 4.0). Exibidos em RGB com A01, A16 e A09. Use Raster › Embeddings para buscar áreas semelhantes ou detectar mudanças, ou classifique com Random Forest ou SVM.`,10000);return L}
+function addRasterLayer(name,w,names,srcCrs,info){const L={id:nid('L'),name,gtype:'raster',feats:[],fields:[],visible:true,srcCrs:typeof srcCrs==='string'?srcCrs:crsName(srcCrs),ras:{W:w.W,H:w.H,x0:w.x0,y0:w.y0,rx:w.rx,ry:w.ry,bands:w.bands,names,ver:rasNew()}};if(isEmbNames(names))L.ras.emb=true;L.style=rasDefaultStyle(L,info);
  const first=!S.layers.length;const idx=(i=>i<0?S.layers.length:i)(S.layers.findIndex(l=>l.gtype==='raster'));H.push({k:'layer',op:'add',L,idx},()=>S.layers.splice(idx,0,L));S.active=L.id;S.dataVer++;S.dirty=true;if(first)zoomAll();markStep('dados');renderLayers();renderStyle();renderTable();redraw();invalidateLayout();return L}
 /* ---------- amostragem entre grades ---------- */
 function rasSampler(L,b,G){const R=L.ras,A=R.bands[b];if(R.W===G.W&&R.H===G.H&&Math.abs(R.x0-G.x0)<1e-6*R.rx&&Math.abs(R.y0-G.y0)<1e-6*R.ry&&Math.abs(R.rx-G.rx)<1e-9&&Math.abs(R.ry-G.ry)<1e-9)return A;
@@ -2280,7 +2301,7 @@ async function rasClipDialog(){if(!needRaster())return;const rs=rasters(),polys=
  if(!bb)return;let made=[];
  for(const id of v.ids){const L=layerById(id);if(!L)continue;let g;
   try{if(L._src&&L._src.dec>1){const src=L._src,win=rasWin(src.gt,src.crs,bb,src.W,src.H);if(!win){toast(`“${L.name}” não cobre a área escolhida.`,4000);continue}
-    const buf=await src.f.ab(),r=await rasBusy(`Relendo “${L.name}” em resolução total…`,async p=>tiffRead(buf,p,{win}));
+    const buf=await tiffSrc(src.f),r=await rasBusy(`Relendo “${L.name}” em resolução total…`,async p=>tiffRead(buf,p,{win}));
     const w=await rasBusy('Projetando para o SRC do projeto…',async p=>rasWarp(r,gtWin(src.gt,r),src.crs,src.resamp,p));g=w;if(r.dec>1)toast(`Mesmo recortada, a área tem ${fmt(r.win.c1-r.win.c0)} × ${fmt(r.win.r1-r.win.r0)} pixels: foi lida reduzida 1:${r.dec}.`,7000)}
    else g={...gridOf(L),bands:L.ras.bands}}catch(e){toast(`Não foi possível recortar “${L.name}”: ${e.message}`,6000);continue}
   const c=rasCropGrid(g,bb);if(!c){toast(`“${L.name}” não cobre a área escolhida.`,4000);continue}
@@ -2325,14 +2346,16 @@ function clsStep1(){const rs=rasters().filter(l=>!(l.ras.meta&&l.ras.meta.kind))
  <div class="row"><label>Área de estudo</label><select data-c="mask" style="flex:1"><option value="">(imagem inteira)</option>${polys.map(l=>`<option value="${l.id}" ${CL.mask===l.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select></div>
  ${(()=>{const ok=clsRawOK();if(!ok)CL.raw=false;return`<div class="row"><label style="min-width:0;${ok?'':'color:#8c959f'}"><input type="checkbox" data-c="raw" ${CL.raw?'checked':''} ${ok?'':'disabled'}> Usar os níveis de cinza originais (sem realce)</label></div>`})()}
  <p class="cltx muted">${CL.raw?'Os valores das bandas entram como estão (0–255), como no SPRING: a similaridade da segmentação tem o mesmo significado que lá.':'Cada banda é esticada para 0–255 com corte de 2% e 98%, o que aumenta o contraste: a similaridade equivalente à do SPRING fica maior (cerca de 2 a 3 vezes em imagens de 8 bits). Para comparar com o SPRING, marque “níveis de cinza originais” (só para imagens de 8 bits, como as do TM).'} Bandas com resoluções diferentes são reamostradas para a grade da primeira.</p>
- <div class="clact"><button class="pri" data-c="prep">Preparar imagem →</button></div>${CL.F?`<p class="clok">✓ ${fmt(CL.nv)} pixels válidos · ${CL.d} bandas · ${fmt(clsHa(CL.nv),1)} ha · ${CL.rawUsed?'níveis originais':'bandas realçadas'}</p>`:''}`}
+ <div class="clact"><button class="pri" data-c="prep">Preparar imagem →</button></div>${CL.F?`<p class="clok">✓ ${fmt(CL.nv)} pixels válidos · ${CL.d} bandas · ${fmt(clsHa(CL.nv),1)} ha · ${CL.rawUsed?'níveis originais':CL.embUsed?'embeddings em escala comum':'bandas realçadas'}</p>`:''}`}
 async function clsPrepare(){const sel=[...CL.sel].map(bandOf).filter(x=>x.L);if(!sel.length)return toast('Marque ao menos uma banda.');if(sel.length>64)return toast('Use no máximo 64 bandas.');
  const G=gridOf(sel[0].L),N=G.W*G.H;if(N>30e6)return toast(`A imagem tem ${fmt(N)} pixels. Recorte a área de estudo (no máximo 30 milhões de pixels) para classificar.`,7000);
  const d=sel.length,F=new Uint8Array(N*d),M=new Uint8Array(N).fill(1);
- await rasBusy('Preparando a imagem…',async prog=>{sel.forEach((x,k)=>{const A=rasSampler(x.L,x.b,G),z=!!x.L.style.zeroNA,st=rasStats(x.L,x.b),lo=CL.raw?0:st.p2,sc=CL.raw?1:255/((st.p98-st.p2)||1);for(let i=0;i<N;i++){const v=A[i];if(v!==v||(z&&v===0)){M[i]=0;continue}let t=Math.round((v-lo)*sc);F[i*d+k]=t<0?0:t>255?255:t}prog((k+1)/d*0.9)});
+ // embeddings: mesma escala em todas as bandas, para preservar as distâncias entre vetores
+ const allEmb=sel.every(x=>x.L.ras.emb);let cs=null;if(allEmb&&!CL.raw){let a=Infinity,b=-Infinity;for(const x of sel){const st=rasStats(x.L,x.b);a=Math.min(a,st.p2);b=Math.max(b,st.p98)}cs=[a,255/((b-a)||1)]}
+ await rasBusy('Preparando a imagem…',async prog=>{sel.forEach((x,k)=>{const A=rasSampler(x.L,x.b,G),z=!!x.L.style.zeroNA,st=cs?null:rasStats(x.L,x.b),lo=cs?cs[0]:CL.raw?0:st.p2,sc=cs?cs[1]:CL.raw?1:255/((st.p98-st.p2)||1);for(let i=0;i<N;i++){const v=A[i];if(v!==v||(z&&v===0)){M[i]=0;continue}let t=Math.round((v-lo)*sc);F[i*d+k]=t<0?0:t>255?255:t}prog((k+1)/d*0.9)});
   if(CL.mask){const P=layerById(CL.mask);if(P){const inn=new Uint8Array(N),R={...G};for(const f of P.feats)zonalScan(R,f,p=>{inn[p]=1});for(let i=0;i<N;i++)if(!inn[i])M[i]=0}}});
  let nv=0;for(let i=0;i<N;i++)nv+=M[i];if(!nv)return toast('Nenhum pixel válido: confira as bandas e a área de estudo.',6000);
- Object.assign(CL,{rawUsed:!!CL.raw,F,M,d,G,N,nv,bnames:sel.map(x=>x.L.ras.names.length>1?x.L.ras.names[x.b]:x.L.name),srcLid:sel[0].L.id,seg:null,res:null});CL.step=2;clsRender()}
+ Object.assign(CL,{rawUsed:!!CL.raw,embUsed:!!cs,F,M,d,G,N,nv,bnames:sel.map(x=>x.L.ras.names.length>1?x.L.ras.names[x.b]:x.L.name),srcLid:sel[0].L.id,seg:null,res:null});CL.step=2;clsRender()}
 /* etapa 2: segmentação */
 function clsStep2(){const px=CL.G.rx*CL.G.ry,T=CL.T??10,A=CL.A??Math.max(4,Math.round(2000/px));
  return`<p class="cltx"><b>Crescimento de regiões</b>: pixels vizinhos parecidos são agrupados em regiões homogêneas. Duas regiões se unem quando a distância entre suas médias é menor que a <b>similaridade</b>; regiões menores que a <b>área mínima</b> são incorporadas à vizinha mais parecida.</p>
@@ -2341,7 +2364,7 @@ function clsStep2(){const px=CL.G.rx*CL.G.ry,T=CL.T??10,A=CL.A??Math.max(4,Math.
  <p class="cltx muted">${CL.rawUsed?'Níveis originais: use os mesmos valores do SPRING (por exemplo, similaridade 8 a 12 e área mínima de 10 a 30 pixels).':'Bandas realçadas: valores de partida de similaridade 15 a 30 e área mínima de 10 a 30 pixels.'} Confira os contornos sobre a composição colorida e ajuste: alvos diferentes não devem cair na mesma região.</p>
  <div class="clact"><button class="pri" data-c="seg">Segmentar</button>${CL.seg?`<label style="min-width:0"><input type="checkbox" data-c="segvis" ${clsLayer(CL.segLid)&&clsLayer(CL.segLid).visible?'checked':''}> mostrar contornos</label><button data-c="go" data-s="3">Próxima etapa →</button>`:`<button data-c="skip">Pular (classificar por pixel) →</button>`}</div>
  ${CL.seg?`<p class="clok">✓ ${fmt(CL.seg.n)} regiões · média de ${fmt(CL.nv/CL.seg.n,0)} pixels (${fmt(clsHa(CL.nv/CL.seg.n),2)} ha) por região</p>`:''}`}
-async function clsSegmentRun(){const T=+CL.T||10,A=Math.max(1,+CL.A||20);const r=await clsRun('clsSegment',[CL.F,CL.M,CL.G.W,CL.G.H,CL.d,T,A],'Segmentando a imagem…').catch(e=>{toast('Segmentação interrompida: '+e.message,5000);return null});if(!r)return;
+async function clsSegmentRun(){const T=+(CL.T??10)||10,A=Math.max(1,+(CL.A??Math.max(4,Math.round(2000/(CL.G.rx*CL.G.ry))))||20);const r=await clsRun('clsSegment',[CL.F,CL.M,CL.G.W,CL.G.H,CL.d,T,A],'Segmentando a imagem…').catch(e=>{toast('Segmentação interrompida: '+e.message,5000);return null});if(!r)return;
  CL.seg={labels:r.labels,n:r.n,T,A};CL.res=null;
  // contornos das regiões como camada raster (1 = borda)
  const{W,H}=CL.G,lab=r.labels,B=new Float32Array(W*H).fill(NaN);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,a=lab[i];if(a<0)continue;if((x<W-1&&lab[i+1]!==a)||(y<H-1&&lab[i+W]!==a))B[i]=1}
@@ -2832,30 +2855,56 @@ function supExtract(){const L=supSrc();if(!L)return{err:'Desenhe ou escolha as a
  return{per}}
 async function supAnalyze(){if(CL.sfrom&&CL.sfrom!=='draw')supClassesFromLayer();if(CL.sc.length<2)return toast('São necessárias ao menos 2 classes com amostras.',4000);const e=supExtract();if(e.err)return toast(e.err,4000);
  const per=e.per,K=CL.sc.length,d=CL.d;const empty=CL.sc.filter((c,i)=>!per[i].length).map(c=>c.name);if(empty.length)return toast('Classes sem amostras válidas: '+empty.join(', '),6000);
- let n=0;for(const a of per)n+=a.length;const X=new Float64Array(n*d),y=new Int32Array(n),poly=new Int32Array(n);let i=0;per.forEach((a,k)=>{for(const[p,pid]of a){for(let b=0;b<d;b++)X[i*d+b]=CL.F[p*d+b];y[i]=k;poly[i]=pid;i++}});
+ let n=0;for(const a of per)n+=a.length;const X=new Float64Array(n*d),y=new Int32Array(n),poly=new Int32Array(n),pix=new Int32Array(n);let i=0;per.forEach((a,k)=>{for(const[p,pid]of a){for(let b=0;b<d;b++)X[i*d+b]=CL.F[p*d+b];y[i]=k;poly[i]=pid;pix[i]=p;i++}});
  const jm=supJM(X,y,n,d,K);const few=CL.sc.filter((c,k)=>new Set(Array.from(poly.filter((_,q)=>y[q]===k))).size<3).map(c=>c.name),small=CL.sc.filter((c,k)=>per[k].length<10*d).map(c=>c.name);
- CL.samp={X,y,poly,n,K,cnt:per.map(a=>a.length),mu:jm.mu,jm:jm.J,warn:[few.length?`poucos polígonos (menos de 3) em: ${few.join(', ')}`:'',small.length?`poucos pixels para o MaxVer (o ideal é mais de ${10*d} por classe) em: ${small.join(', ')}`:''].filter(Boolean).join('; ')};clsRender()}
+ CL.samp={X,y,poly,pix,n,K,cnt:per.map(a=>a.length),mu:jm.mu,jm:jm.J,warn:[few.length?`poucos polígonos (menos de 3) em: ${few.join(', ')}`:'',small.length?`poucos pixels para o MaxVer (o ideal é mais de ${10*d} por classe) em: ${small.join(', ')}`:''].filter(Boolean).join('; ')};clsRender()}
 /* ---------- etapa 3: classificação ---------- */
-function supStep3(){const m=CL.smethod;return`${Object.entries(SUP_M).map(([k,[t]])=>`<div class="row"><label style="min-width:0"><input type="radio" name="smethod" data-c="smethod" value="${k}" ${m===k?'checked':''}> <b>${t}</b></label></div>`).join('')}<p class="cltx">${SUP_M[m][1]}</p>
+function supObjHTML(){const px=CL.G.rx*CL.G.ry,T=CL.T??10,A=CL.A??Math.max(4,Math.round(2000/px));
+ return`<p class="cltx">Na <b>análise de imagens baseada em objetos</b> (GEOBIA), a imagem é antes dividida em regiões homogêneas (segmentação). Cada região é classificada inteira, a partir da média e do desvio padrão das bandas e da forma da região. O mapa sai sem o efeito “sal e pimenta” e com bordas mais limpas, o que favorece imagens de alta resolução e o mapeamento de talhões.</p>
+ <div class="row"><label>Similaridade</label><input type="number" data-c="T" min="1" max="100" step="1" value="${T}" style="width:70px"><label style="min-width:0">Área mínima</label><input type="number" data-c="A" min="1" step="1" value="${A}" style="width:70px"><span class="muted">pixels = ${fmt(A*px/1e4,2)} ha</span></div>
+ <div class="clact"><button data-c="seg">${CL.seg?'Segmentar de novo':'Segmentar'}</button>${CL.seg?`<label style="min-width:0"><input type="checkbox" data-c="segvis" ${clsLayer(CL.segLid)&&clsLayer(CL.segLid).visible?'checked':''}> mostrar contornos</label>`:''}</div>
+ ${CL.seg?`<p class="clok">✓ ${fmt(CL.seg.n)} regiões · média de ${fmt(CL.nv/CL.seg.n,0)} pixels (${fmt(clsHa(CL.nv/CL.seg.n),2)} ha) por região</p>`:'<p class="cltx muted">Segmente a imagem antes de classificar. Confira os contornos: cada região deve conter um só tipo de alvo (prefira regiões menores a regiões que misturem classes).</p>'}
+ <div class="row"><label style="min-width:0"><input type="checkbox" data-c="ofeat" ${CL.ofeat!==false?'checked':''}> Usar também textura (desvio padrão das bandas) e forma (área e compacidade) das regiões</label></div>`}
+function supStep3(){const m=CL.smethod,obj=CL.unit==='obj';return`<h5>Unidade de classificação</h5><div class="row"><label style="min-width:0"><input type="radio" name="sunit" data-c="sunit" value="pix" ${obj?'':'checked'}> <b>Pixel</b></label><label style="min-width:0"><input type="radio" name="sunit" data-c="sunit" value="obj" ${obj?'checked':''}> <b>Objeto (GEOBIA)</b></label></div>${obj?supObjHTML():''}<h5>Classificador</h5>${Object.entries(SUP_M).map(([k,[t]])=>`<div class="row"><label style="min-width:0"><input type="radio" name="smethod" data-c="smethod" value="${k}" ${m===k?'checked':''}> <b>${t}</b></label></div>`).join('')}<p class="cltx">${SUP_M[m][1]}</p>
  ${m==='rf'?`<div class="row"><label>Número de árvores</label><input type="number" data-c="trees" min="10" max="500" value="${CL.trees}" style="width:70px"></div>`:''}${m==='svm'?`<div class="row"><label>Parâmetro C</label><input type="number" data-c="svC" min="0.1" step="any" value="${CL.svC}" style="width:70px"><span class="muted">maior = fronteiras mais ajustadas às amostras</span></div>`:''}
  <div class="row"><label style="min-width:0"><input type="checkbox" data-c="hold" ${CL.hold?'checked':''}> Reservar 30% dos polígonos de cada classe para validação</label></div>
  <div class="row"><label style="min-width:0"><input type="checkbox" data-c="mkconf" ${CL.mkconf?'checked':''}> Criar camada de confiança da classificação</label></div>
- <div class="clact"><button class="pri" data-c="sclass">Classificar</button>${CL.sres?'<button data-c="go" data-s="4">Avaliar →</button>':''}</div>${CL.sres?supResHTML():''}`}
-function supResHTML(){const r=CL.sres;let h=`<p class="clok">✓ ${esc(r.name)} · ${fmt(r.ms/1000,1)} s${r.oob!=null?` · exatidão fora da bolsa (OOB): ${fmt(r.oob*100,1)}%`:''}${r.acc?` · validação: exatidão global ${fmt(r.acc.oa*100,1)}%, Kappa ${fmt(r.acc.kappa,3)}`:''}</p>`;
- if(r.imp)h+=`<h5>Importância das bandas (Random Forest)</h5><table class="clt">${r.imp.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<tr><td>${esc(CL.bnames[i])}</td><td style="width:60%"><div style="background:#2171b5;height:9px;width:${Math.round(v/Math.max(...r.imp)*100)}%"></div></td><td style="text-align:right">${fmt(v*100,1)}%</td></tr>`).join('')}</table>`;return h}
-async function supClassify(){const s=CL.samp;if(!s)return toast('Analise as amostras antes (etapa 2).',4000);const K=s.K,d=CL.d,rnd=supRng(13);let tr=[],va=[];
+ ${CL.d>20&&m==='maxver'?'<p class="cltx" style="color:#9a6700">Com muitas bandas (como os 64 dos embeddings), o MaxVer precisa de muitas amostras por classe; prefira Random Forest ou SVM.</p>':''}<div class="clact"><button class="pri" data-c="sclass" ${obj&&!CL.seg?'disabled':''}>Classificar</button>${CL.sres?'<button data-c="go" data-s="4">Avaliar →</button>':''}</div>${CL.sres?supResHTML():''}`}
+function supResHTML(){const r=CL.sres;let h=`<p class="clok">✓ ${esc(r.name)}${r.obj?` · por objeto (${fmt(r.obj)} regiões, ${fmt(r.nto)} com amostras de treino)`:''} · ${fmt(r.ms/1000,1)} s${r.oob!=null?` · exatidão fora da bolsa (OOB): ${fmt(r.oob*100,1)}%`:''}${r.acc?` · validação: exatidão global ${fmt(r.acc.oa*100,1)}%, Kappa ${fmt(r.acc.kappa,3)}`:''}</p>`;
+ if(r.imp)h+=`<h5>Importância ${r.obj?'dos atributos':'das bandas'} (Random Forest)</h5><table class="clt">${r.imp.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<tr><td>${esc((r.fnames||CL.bnames)[i])}</td><td style="width:60%"><div style="background:#2171b5;height:9px;width:${Math.round(v/Math.max(...r.imp)*100)}%"></div></td><td style="text-align:right">${fmt(v*100,1)}%</td></tr>`).join('')}</table>`;return h}
+/* atributos de cada região: médias, desvios, área e compacidade, todos em 0–255 */
+function supObjFeatures(withTex){const lab=CL.seg.labels,ns=CL.seg.n,d=CL.d,F=CL.F,W=CL.G.W,H=CL.G.H,cnt=new Float64Array(ns),sm=new Float64Array(ns*d),sq=withTex?new Float64Array(ns*d):null,per=withTex?new Float64Array(ns):null;
+ for(let i=0;i<lab.length;i++){const a=lab[i];if(a<0)continue;cnt[a]++;const o=a*d,p=i*d;for(let b=0;b<d;b++){const v=F[p+b];sm[o+b]+=v;if(sq)sq[o+b]+=v*v}
+  if(per){const x=i%W,y=(i-x)/W;if(x===0||lab[i-1]!==a)per[a]++;if(x===W-1||lab[i+1]!==a)per[a]++;if(y===0||lab[i-W]!==a)per[a]++;if(y===H-1||lab[i+W]!==a)per[a]++}}
+ const dF=withTex?2*d+2:d,X=new Float32Array(ns*dF);
+ for(let a=0;a<ns;a++){const c=cnt[a]||1;for(let b=0;b<d;b++)X[a*dF+b]=sm[a*d+b]/c}
+ if(withTex){const cols=[];for(let b=0;b<d;b++)cols.push(a=>{const c=cnt[a]||1,m=sm[a*d+b]/c;return Math.sqrt(Math.max(0,sq[a*d+b]/c-m*m))});cols.push(a=>Math.log(cnt[a]||1),a=>per[a]/(4*Math.sqrt(cnt[a]||1)));
+  cols.forEach((fn,j)=>{const v=new Float64Array(ns);let lo=Infinity,hi=-Infinity;for(let a=0;a<ns;a++){v[a]=fn(a);if(cnt[a]){if(v[a]<lo)lo=v[a];if(v[a]>hi)hi=v[a]}}const sc=hi>lo?255/(hi-lo):0;for(let a=0;a<ns;a++)X[a*dF+d+j]=Math.max(0,Math.min(255,(v[a]-lo)*sc))})}
+ return{X,dF,names:withTex?[...CL.bnames,...CL.bnames.map(n=>'Desvio '+n),'Área (log)','Compacidade']:CL.bnames.slice()}}
+async function supClassify(){const s=CL.samp;if(!s)return toast('Analise as amostras antes (etapa 2).',4000);const obj=CL.unit==='obj';if(obj&&!CL.seg)return toast('Segmente a imagem antes (unidade Objeto).',4000);const K=s.K,d=CL.d,rnd=supRng(13);let tr=[],va=[];
  if(CL.hold){for(let k=0;k<K;k++){const ids=[...new Set(Array.from(s.poly.filter((_,q)=>s.y[q]===k)))];for(let i=ids.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
    if(ids.length>=2){const nv=Math.max(1,Math.round(ids.length*0.3)),vset=new Set(ids.slice(0,nv));for(let q=0;q<s.n;q++)if(s.y[q]===k)(vset.has(s.poly[q])?va:tr).push(q)}else{for(let q=0;q<s.n;q++)if(s.y[q]===k)(rnd()<0.3?va:tr).push(q)}}}
  else tr=Array.from({length:s.n},(_,i)=>i);
- const pack=a=>{const X=new Float64Array(a.length*d),y=new Int32Array(a.length);a.forEach((q,i)=>{for(let b=0;b<d;b++)X[i*d+b]=s.X[q*d+b];y[i]=s.y[q]});return{X,y}};const T=pack(tr),Vd=pack(va);
- const t0=performance.now();let r;try{r=await supRunW('supRun',[CL.smethod,T.X,T.y,tr.length,Vd.X,Vd.y,va.length,d,K,{trees:CL.trees,C:CL.svC},CL.F,CL.M,CL.N],'Classificando ('+SUP_M[CL.smethod][0]+')…')}catch(e){return toast('Classificação interrompida: '+e.message,5000)}
- const B=new Float32Array(CL.N);for(let i=0;i<CL.N;i++)B[i]=r.codes[i]?r.codes[i]:NaN;const name='Classificação — '+SUP_M[CL.smethod][0];let L=clsLayer(CL.themeLid);
+ const pack=a=>{const X=new Float64Array(a.length*d),y=new Int32Array(a.length);a.forEach((q,i)=>{for(let b=0;b<d;b++)X[i*d+b]=s.X[q*d+b];y[i]=s.y[q]});return{X,y}};
+ const t0=performance.now(),opt={trees:CL.trees,C:CL.svC},B=new Float32Array(CL.N);let r,obInfo=null;
+ if(!obj){const T=pack(tr),Vd=pack(va);try{r=await supRunW('supRun',[CL.smethod,T.X,T.y,tr.length,Vd.X,Vd.y,va.length,d,K,opt,CL.F,CL.M,CL.N],'Classificando ('+SUP_M[CL.smethod][0]+')…')}catch(e){return toast('Classificação interrompida: '+e.message,5000)}
+  for(let i=0;i<CL.N;i++)B[i]=r.codes[i]?r.codes[i]:NaN}
+ else{const lab=CL.seg.labels,ns=CL.seg.n,fe=supObjFeatures(CL.ofeat!==false),votes=new Map();
+  // rótulo de cada região: classe da maioria dos pixels de treino que caem nela
+  for(const q of tr){const a=lab[s.pix[q]];if(a<0)continue;let v=votes.get(a);if(!v){v=new Float64Array(K);votes.set(a,v)}v[s.y[q]]++}
+  const ids=[...votes.keys()],Xo=new Float64Array(ids.length*fe.dF),yo=new Int32Array(ids.length);ids.forEach((a,i)=>{const v=votes.get(a);let b=0;for(let k=1;k<K;k++)if(v[k]>v[b])b=k;yo[i]=b;for(let j=0;j<fe.dF;j++)Xo[i*fe.dF+j]=fe.X[a*fe.dF+j]});
+  const cnt=new Array(K).fill(0);for(const k of yo)cnt[k]++;const miss=CL.sc.filter((c,k)=>!cnt[k]).map(c=>c.name);if(miss.length)return toast('Nenhuma região de treino para: '+miss.join(', ')+'. Desenhe mais amostras ou segmente com regiões menores.',7000);
+  if(CL.smethod==='maxver'&&cnt.some(c=>c<fe.dF+1))toast(`Poucas regiões de treino por classe (mínimo ${Math.min(...cnt)}) para o MaxVer com ${fe.dF} atributos: o resultado pode ser instável. Prefira Random Forest ou SVM, ou desmarque textura e forma.`,8000);
+  try{r=await supRunW('supRun',[CL.smethod,Xo,yo,ids.length,new Float64Array(0),new Int32Array(0),0,fe.dF,K,opt,fe.X,new Uint8Array(ns).fill(1),ns],'Classificando as regiões ('+SUP_M[CL.smethod][0]+')…')}catch(e){return toast('Classificação interrompida: '+e.message,5000)}
+  const sc=r.codes,scf=r.conf,cf=new Float32Array(CL.N).fill(NaN);for(let i=0;i<CL.N;i++){const a=lab[i];if(a<0||!CL.M[i]){B[i]=NaN;continue}B[i]=sc[a]||NaN;cf[i]=scf[a]}
+  r={codes:null,conf:cf,oob:r.oob,imp:r.imp,pv:va.length?Int32Array.from(va,q=>{const a=lab[s.pix[q]];return a<0?-1:sc[a]-1}):null};obInfo={n:ns,nto:ids.length,names:fe.names}}
+ const Vy=Int32Array.from(va,q=>s.y[q]);const name='Classificação — '+SUP_M[CL.smethod][0]+(obj?' (objetos)':'');let L=clsLayer(CL.themeLid);
  if(L){L.ras.bands=[B];Object.assign(L.ras,{W:CL.G.W,H:CL.G.H,x0:CL.G.x0,y0:CL.G.y0,rx:CL.G.rx,ry:CL.G.ry,ver:rasNew()});L._st=null;L._ar=null;L.name=name;L.visible=true}else{L=addRasterLayer(name,{...CL.G,bands:[B]},['Classe'],layerById(CL.srcLid).srcCrs,{});CL.themeLid=L.id}
  Object.assign(L.style,{mode:'class',method:'unique',legendName:L.style.legendName&&!/^Classificação/.test(L.style.legendName)?L.style.legendName:'Uso e cobertura da terra',classes:CL.sc.map((c,i)=>({v:i+1,min:i+1,max:i+1,label:c.name,color:c.color})),srcRes:layerById(CL.srcLid).style.srcRes,op:1});L.ras.meta={kind:'theme',sup:true};CL.undo=[];
  if(CL.mkconf){let C2=clsLayer(CL.confLid);if(C2){C2.ras.bands=[r.conf];Object.assign(C2.ras,{W:CL.G.W,H:CL.G.H,x0:CL.G.x0,y0:CL.G.y0,rx:CL.G.rx,ry:CL.G.ry,ver:rasNew()});C2._st=null;C2.visible=false}else{C2=addRasterLayer('Confiança da classificação',{...CL.G,bands:[r.conf]},['Confiança'],layerById(CL.srcLid).srcCrs,{});CL.confLid=C2.id;C2.visible=false}
   Object.assign(C2.style,{mode:'gray',ramp:'Viridis',stretch:'manual',min:0,max:1,legendName:'Confiança (0 a 1)',showInLegend:false});C2.ras.meta={kind:'conf'};const i=S.layers.indexOf(C2);S.layers.splice(i,1);S.layers.splice(S.layers.indexOf(L)+1,0,C2)}
  const ti=S.layers.indexOf(L);S.layers.splice(ti,1);S.layers.splice(Math.max(0,S.layers.findIndex(l=>l.gtype==='raster')),0,L);
- CL.sres={name:SUP_M[CL.smethod][0],ms:performance.now()-t0,oob:r.oob,imp:r.imp,acc:va.length?supAccuracy(Vd.y,r.pv,K):null,nv:va.length,nt:tr.length};CL.acc=CL.sres.acc?{src:'hold',a:CL.sres.acc}:null;
+ CL.sres={name:SUP_M[CL.smethod][0],ms:performance.now()-t0,oob:r.oob,imp:r.imp,acc:va.length?supAccuracy(Vy,r.pv,K):null,nv:va.length,nt:tr.length,obj:obInfo&&obInfo.n,nto:obInfo&&obInfo.nto,fnames:obInfo&&obInfo.names};CL.acc=CL.sres.acc?{src:'hold',a:CL.sres.acc}:null;
  S.active=L.id;S.dataVer++;styleChanged();renderLayers();renderStyle();clsRender()}
 /* ---------- etapa 4: avaliação de exatidão ---------- */
 function supMatrixHTML(a,names){const K=names.length;return`<div style="overflow:auto"><table class="clt jm"><thead><tr><th style="font-size:10px">Mapa ↓ / Referência →</th>${names.map((n,i)=>`<th title="${esc(n)}">${i+1}</th>`).join('')}<th>Total</th><th>Usuário</th></tr></thead><tbody>
@@ -2918,15 +2967,154 @@ function supChange(c,t){
  if(c==='sfield'){CL.sfield=t.value;supClassesFromLayer();CL.samp=null;clsRender();return true}
  if(c==='sname'){const k=+t.dataset.k,old=CL.sc[k].name,nm=t.value.trim()||old;if(CL.sc.some((c,i)=>i!==k&&c.name===nm)){toast('Já existe uma classe com esse nome.');t.value=old;return true}const L=supSampleLayer(false);if(L)for(const f of L.feats)if(f.p.CLASSE===old)f.p.CLASSE=nm;CL.sc[k].name=nm;CL.samp=null;supSampleStyle();renderTable();return true}
  if(c==='scol'){CL.sc[+t.dataset.k].color=t.value;supSampleStyle();if(CL.samp)clsRender();return true}
- if(c==='smethod'){CL.smethod=t.value;clsRender();return true}if(c==='trees'||c==='svC'||c==='npts'){CL[c]=+t.value;return true}if(c==='hold'||c==='mkconf'||c==='vstrat'){CL[c]=t.checked;return true}
+ if(c==='smethod'){CL.smethod=t.value;clsRender();return true}if(c==='sunit'){CL.unit=t.value;clsRender();return true}if(c==='ofeat'){CL.ofeat=t.checked;return true}if(c==='trees'||c==='svC'||c==='npts'){CL[c]=+t.value;return true}if(c==='hold'||c==='mkconf'||c==='vstrat'){CL[c]=t.checked;return true}
  if(c==='vsrc'){CL.vsrc=t.value;if(t.value.startsWith('L:')){const L=layerById(t.value.slice(2));CL.vfield=(L.fields.find(f=>/ref|classe|class/i.test(f.name))||L.fields[0]||{}).name}clsRender();return true}if(c==='vfield'){CL.vfield=t.value;return true}
  if(c==='lrad'){CL.lab.rad=Math.max(5,+t.value||30);supLabelGo(CL.lab.i);return true}return false}
 async function supDelClass(k){const nm=CL.sc[k].name,L=supSampleLayer(false),n=L?L.feats.filter(f=>f.p.CLASSE===nm).length:0;
  if(n&&!await modal('Remover classe',`<p>Remover a classe “${esc(nm)}” e seus ${n} polígono(s) de amostra?</p>`,[{t:'Cancelar',v:false},{t:'Remover',primary:true,v:true}]))return;
  if(L&&n){histFeats(L,()=>{L.feats=L.feats.filter(f=>f.p.CLASSE!==nm)});S.dataVer++}CL.sc.splice(k,1);CL.cur=null;CL.samp=null;supSampleStyle();redraw();clsRender()}
 
+/* ============ embeddings de satélite AlphaEarth (v1.9) ============ */
+const isEmbNames=n=>Array.isArray(n)&&n.length===64&&n.every((x,i)=>x==='A'+String(i).padStart(2,'0'));
+function embRangeOK(bands){let ok=0,bad=0;for(const b of[0,7,31]){const a=bands[b];if(!a)continue;for(let i=0;i<a.length;i+=Math.max(1,a.length>>10)){const v=a[i];if(v!==v)continue;if(Math.abs(v)<=1.0001)ok++;else bad++}}return ok>20&&!bad}
+const embLayers=()=>rasters().filter(L=>L.ras.emb);
+/* vetor unitário médio de um conjunto de pixels */
+function embMean(R,idx){const v=new Float64Array(64);let n=0;for(const p of idx){let s=0;const x=new Float64Array(64);for(let b=0;b<64;b++){const a=R.bands[b][p];if(a!==a){s=-1;break}x[b]=a;s+=a*a}if(s<=0)continue;s=Math.sqrt(s);for(let b=0;b<64;b++)v[b]+=x[b]/s;n++}
+ if(!n)return null;let s=0;for(let b=0;b<64;b++)s+=v[b]*v[b];s=Math.sqrt(s)||1;for(let b=0;b<64;b++)v[b]/=s;return{v,n}}
+/* similaridade de cosseno de cada pixel com um vetor de referência */
+async function embSimilarity(R,ref,prog){const N=R.W*R.H,out=new Float32Array(N).fill(NaN),B=R.bands;let last=performance.now();
+ for(let i=0;i<N;i++){let d=0,s=0,ok=true;for(let b=0;b<64;b++){const a=B[b][i];if(a!==a){ok=false;break}d+=a*ref[b];s+=a*a}if(ok&&s>0)out[i]=d/Math.sqrt(s);
+  if((i&32767)===0&&performance.now()-last>120){last=performance.now();prog(i/N);await new Promise(r=>setTimeout(r,0))}}return out}
+/* similaridade entre dois anos, pixel a pixel (1 = sem mudança) */
+async function embChange(A,Bl,prog){const R=A.ras,G=gridOf(A),N=R.W*R.H,out=new Float32Array(N).fill(NaN),bb=[];for(let b=0;b<64;b++){bb.push(rasSampler(Bl,b,G));if(b%8===7){prog(b/64*0.4);await new Promise(r=>setTimeout(r,0))}}
+ let last=performance.now();for(let i=0;i<N;i++){let d=0,sa=0,sb=0,ok=true;for(let b=0;b<64;b++){const x=R.bands[b][i],y=bb[b][i];if(x!==x||y!==y){ok=false;break}d+=x*y;sa+=x*x;sb+=y*y}if(ok&&sa>0&&sb>0)out[i]=d/Math.sqrt(sa*sb);
+  if((i&32767)===0&&performance.now()-last>120){last=performance.now();prog(0.4+0.6*i/N);await new Promise(r=>setTimeout(r,0))}}return out}
+function embPixel(R,x,y){const c=Math.floor((x-R.x0)/R.rx),r=Math.floor((R.y0-y)/R.ry);return c<0||r<0||c>=R.W||r>=R.H?-1:r*R.W+c}
+async function embDialog(){const Ls=embLayers();if(!Ls.length){const go=await modal('Embeddings de satélite',`<p>Nenhuma camada de embeddings AlphaEarth aberta. Os embeddings são imagens de 64 bandas (A00 a A63), uma por ano, de 2017 em diante, com pixel de 10 m.</p><p>Para obtê-los, o CartoLab gera o script de exportação do Google Earth Engine para a sua área de estudo.</p>`,[{t:'Fechar',v:false},{t:'Gerar script do Earth Engine…',primary:true,v:true}]);if(go)embGetDialog();return}
+ const polys=S.layers.filter(l=>l.gtype==='polygon'||l.gtype==='point'),opt=Ls.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('');
+ const v=await modal('Embeddings de satélite (AlphaEarth)',`<p class="muted">Cada pixel é um vetor de 64 números que resume um ano de observações de vários satélites (óptico, radar, LiDAR, clima). Pixels com vetores parecidos têm cobertura e dinâmica parecidas. A comparação usa a <b>similaridade de cosseno</b> (produto escalar): 1 = idênticos.</p>
+  <div class="row"><label style="min-width:0"><input type="radio" name="emM" value="sim" checked> <b>Busca por similaridade</b>: onde há áreas parecidas com uma referência?</label></div>
+  <div class="row"><label style="min-width:0"><input type="radio" name="emM" value="chg" ${Ls.length>1?'':'disabled'}> <b>Detecção de mudança</b>: comparar dois anos ${Ls.length>1?'':'<span class="muted">(abra duas camadas de embeddings)</span>'}</label></div>
+  <div class="row"><label>Embeddings</label><select id="emA" style="flex:1">${opt}</select></div>
+  <div id="emSim"><div class="row"><label>Referência</label><select id="emR" style="flex:1"><option value="pts">Clicar pontos no mapa</option>${polys.map(l=>`<option value="${l.id}">Feições da camada “${esc(l.name)}”${l.gtype==='point'?' (pontos)':''}</option>`).join('')}</select></div>
+   <div class="row" id="emFr" style="display:none"><label>Só as feições com</label><select id="emF"></select><input id="emV" type="text" placeholder="valor (vazio = todas)" style="flex:1"></div></div>
+  <div id="emChg" style="display:none"><div class="row"><label>Segundo ano</label><select id="emB" style="flex:1">${Ls.map((l,i)=>`<option value="${l.id}" ${i===1?'selected':''}>${esc(l.name)}</option>`).join('')}</select></div></div>`,
+  [{t:'Cancelar',v:null},{t:'Calcular',primary:true,v:m=>({mode:m.querySelector('[name=emM]:checked').value,A:m.querySelector('#emA').value,B:m.querySelector('#emB')&&m.querySelector('#emB').value,R:m.querySelector('#emR').value,F:m.querySelector('#emF').value,V:m.querySelector('#emV').value.trim()})}],
+  m=>{const up=()=>{const md=m.querySelector('[name=emM]:checked').value;m.querySelector('#emSim').style.display=md==='sim'?'':'none';m.querySelector('#emChg').style.display=md==='chg'?'':'none';const r=m.querySelector('#emR').value,L=r!=='pts'&&layerById(r);m.querySelector('#emFr').style.display=L?'flex':'none';if(L)m.querySelector('#emF').innerHTML=L.fields.map(f=>`<option>${esc(f.name)}</option>`).join('')};m.querySelectorAll('[name=emM]').forEach(e=>e.onchange=up);m.querySelector('#emR').onchange=up;up()});
+ if(!v)return;const A=layerById(v.A),R=A.ras;
+ if(v.mode==='chg'){const B=layerById(v.B);if(!B||B===A)return toast('Escolha duas camadas diferentes.',4000);const out=await rasBusy('Comparando os dois anos…',async p=>embChange(A,B,p));
+  const L=addRasterLayer(`Similaridade entre anos: ${A.name} × ${B.name}`,{...gridOf(A),bands:[out]},['Similaridade'],A.srcCrs,{});Object.assign(L.style,{mode:'gray',ramp:'Viridis',stretch:'p2',legendName:'Similaridade entre anos (baixa = mudança)',srcRes:A.style.srcRes});styleChanged();renderStyle();
+  const st=rasStats(L,0);return toast(`Similaridade entre anos: média de ${fmt(st.mean,2)}. Valores baixos indicam mudança (desmatamento, nova lavoura, expansão urbana…). Use Raster › Fatiar em classes para delimitar as áreas com mudança (por exemplo, abaixo de 0,7).`,10000)}
+ let idx=[];
+ if(v.R==='pts'){toast('Clique pontos de referência no mapa; Esc encerra.',6000);for(;;){const p=await pickPoint(`Ponto de referência ${idx.length+1}: clique no mapa (Esc encerra).`);if(!p)break;const i=embPixel(R,p[0],p[1]);if(i<0){toast('Fora da imagem de embeddings.');continue}
+   // 3 × 3 pixels ao redor do clique
+   const c=i%R.W,r=Math.floor(i/R.W);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const cc=c+dx,rr=r+dy;if(cc>=0&&rr>=0&&cc<R.W&&rr<R.H)idx.push(rr*R.W+cc)}}}
+ else{const P=layerById(v.R),G=gridOf(A);for(const f of P.feats){if(v.V&&String(f.p[v.F]??'')!==v.V)continue;if(P.gtype==='point'){for(const q of f.g){const i=embPixel(R,q[0][0],q[0][1]);if(i>=0)idx.push(i)}}else zonalScan(G,f,p=>idx.push(p))}}
+ const mv=embMean(R,idx);if(!mv)return toast('Nenhum pixel de referência válido dentro da imagem de embeddings.',5000);
+ const out=await rasBusy('Calculando a similaridade…',async p=>embSimilarity(R,mv.v,p));
+ const L=addRasterLayer(`Similaridade com a referência (${A.name})`,{...gridOf(A),bands:[out]},['Similaridade'],A.srcCrs,{});Object.assign(L.style,{mode:'gray',ramp:'Viridis',stretch:'p2',legendName:'Similaridade com a referência',srcRes:A.style.srcRes});styleChanged();renderStyle();
+ toast(`Referência com ${fmt(mv.n)} pixels. Valores próximos de 1 = áreas parecidas com a referência. Use Raster › Fatiar em classes (por exemplo, acima de 0,9) para delimitá-las.`,10000)}
+/* script de exportação para o Google Earth Engine */
+async function embGetDialog(){let bb=null,src='vista';const polys=S.layers.filter(l=>l.gtype==='polygon'&&l.feats.length);
+ const v=await modal('Obter embeddings AlphaEarth (Google Earth Engine)',`<p>O conjunto <b>Satellite Embedding V1</b> (Google e Google DeepMind, licença CC-BY 4.0) tem um mapa de embeddings por ano, de 2017 em diante, com pixel de 10 m. O CartoLab monta o script que exporta a sua área para o Google Drive.</p>
+  <div class="row"><label>Área</label><select id="egA" style="flex:1"><option value="view">Vista atual do mapa</option>${polys.map(l=>`<option value="${l.id}">Extensão da camada “${esc(l.name)}”</option>`).join('')}</select></div>
+  <div class="row"><label>Ano</label><select id="egY">${Array.from({length:9},(_,i)=>2025-i).map(y=>`<option ${y===2024?'selected':''}>${y}</option>`).join('')}</select><label style="min-width:0">Pixel</label><select id="egS"><option value="10">10 m (original)</option><option value="20">20 m</option><option value="30">30 m</option></select></div>
+  <p class="muted" id="egI"></p>`,[{t:'Cancelar',v:null},{t:'Gerar script',primary:true,v:m=>({a:m.querySelector('#egA').value,y:+m.querySelector('#egY').value,s:+m.querySelector('#egS').value})}],
+  m=>{const up=()=>{const a=m.querySelector('#egA').value,b=a==='view'?viewBB():dataExtentOf(layerById(a)),sc=+m.querySelector('#egS').value,px=(b[2]-b[0])/sc*(b[3]-b[1])/sc,mb=px*64/1e6;m.querySelector('#egI').innerHTML=`Área de ${fmt((b[2]-b[0])/1000,1)} × ${fmt((b[3]-b[1])/1000,1)} km: cerca de ${fmt(px/1e6,1)} milhão(ões) de pixels e ${fmt(mb,0)} MB (8 bits por banda). ${mb>240?'<b style="color:#9a6700">Arquivo grande: o CartoLab o lerá reduzido; prefira pixel de 20 ou 30 m ou uma área menor.</b>':''}`};m.querySelectorAll('select').forEach(e=>e.onchange=up);up()});
+ if(!v)return;bb=v.a==='view'?viewBB():dataExtentOf(layerById(v.a));const c=[[bb[0],bb[1]],[bb[2],bb[1]],[bb[2],bb[3]],[bb[0],bb[3]]].map(([x,y])=>toGeo(x,y,S.crs));
+ const lo=c.map(q=>q[0]),la=c.map(q=>q[1]),r6=x=>Math.round(x*1e6)/1e6,box=[Math.min(...lo),Math.min(...la),Math.max(...lo),Math.max(...la)].map(r6),ep=crsEPSG(S.crs)||4326;
+ const code=`// CartoLab ${APP_VERSION} — exportar embeddings AlphaEarth (Google Satellite Embedding V1, CC-BY 4.0)
+// "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind."
+// 1) Cole este script no Code Editor do Earth Engine (https://code.earthengine.google.com) e clique em Run.
+// 2) Na aba Tasks, clique em RUN na tarefa "embeddings_${v.y}". O arquivo vai para a pasta CartoLab do seu Google Drive.
+// 3) Baixe o GeoTIFF e abra-o no CartoLab (Arquivo › Abrir).
+var ano = ${v.y};
+var regiao = ee.Geometry.Rectangle([${box.join(', ')}]);
+var emb = ee.ImageCollection('GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL')
+  .filterDate(ano + '-01-01', (ano + 1) + '-01-01')
+  .filterBounds(regiao)
+  .mosaic();
+// Quantização em 8 bits, a mesma dos arquivos COG do Google: q = sinal(v) × raiz(|v|) × 127,5.
+// O CartoLab desfaz a quantização ao abrir o arquivo (−128 = sem dado).
+var q = emb.abs().sqrt().multiply(127.5).multiply(emb.signum()).round().clamp(-127, 127);
+var saida = q.clip(regiao).unmask(-128, false).toInt8();
+Map.centerObject(regiao);
+Map.addLayer(emb.clip(regiao), {bands: ['A01', 'A16', 'A09'], min: -0.3, max: 0.3}, 'Embeddings ' + ano);
+Export.image.toDrive({
+  image: saida,
+  description: 'embeddings_' + ano,
+  folder: 'CartoLab',
+  region: regiao,
+  scale: ${v.s},
+  crs: 'EPSG:${ep}',
+  maxPixels: 1e10,
+  fileFormat: 'GeoTIFF',
+  formatOptions: {noData: -128}
+});`;
+ await modal('Script do Google Earth Engine',`<p>Copie o script e cole no <b>Code Editor</b> do Earth Engine (é preciso uma conta do Earth Engine, gratuita para uso acadêmico e sem fins comerciais).</p><textarea id="egC" readonly style="width:100%;height:300px;font:11px/1.35 monospace;white-space:pre">${esc(code)}</textarea>
+  <p class="muted">Se a área for grande, o Earth Engine pode dividir a saída em vários arquivos: abra-os e use Raster › Mosaico, ou diminua a área. Também é possível baixar os blocos COG de 8192 × 8192 pixels do bucket público <code>gs://alphaearth_foundations</code>: o CartoLab abre esses arquivos grandes lendo só a área de interesse.</p>`,
+  [{t:'Baixar .js',v:'dl'},{t:'Copiar',primary:true,v:'cp'}],m=>{m.querySelector('.modal').style.minWidth='640px'}).then(a=>{if(a==='cp'){navigator.clipboard&&navigator.clipboard.writeText(code).then(()=>toast('Script copiado. Cole no Code Editor do Earth Engine.',5000),()=>toast('Não foi possível copiar: selecione o texto e use Ctrl+C.',5000))}else if(a==='dl')download(`embeddings_${v.y}_earthengine.js`,new Blob([code],{type:'text/javascript'}))})}
+
+/* ============ série temporal multidatas (v1.9) ============ */
+function tsDateOf(s){s=String(s);let m=s.match(/(?:^|[^0-9])((?:19|20)\d{2})[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?![0-9])/);if(m)return`${m[1]}-${m[2]}-${m[3]}`;
+ m=s.match(/(?:^|[^0-9A-Za-z])A((?:19|20)\d{2})(\d{3})(?![0-9])/);if(m){const d=new Date(Date.UTC(+m[1],0,+m[2]));return d.toISOString().slice(0,10)}return''}
+const tsDoy=s=>{const d=new Date(s+'T00:00:00Z');return isNaN(d)?NaN:Math.round((d-Date.UTC(d.getUTCFullYear(),0,1))/864e5)+1};
+function tsGuess(Ls,role){const tm=Ls.some(L=>/\b(lt0?[45]|le0?7)\b|landsat ?[457]\b|\btm\b|etm/.test(norm(L.name).replace(/[_\-.]/g,' ')));
+ const P=tm?{NIR:/b0?4\b|nir|infra/,Vermelho:/b0?3\b|red|verm/,Verde:/b0?2\b|green|verde/,Azul:/b0?1\b|blue|azul/,SWIR1:/b0?5\b|swir/}:{NIR:/b0?8a?\b|b8\b|b0?5\b|nir|infra/,Vermelho:/b0?4\b|red|verm/,Verde:/b0?3\b|green|verde/,Azul:/b0?2\b|blue|azul/,SWIR1:/b11\b|b0?6\b|swir/};
+ if(role==='Banda')return Ls[0].id+':0';const re=P[role];for(const L of Ls)for(let b=0;b<L.ras.names.length;b++)if(re.test(norm((L.ras.names.length>1?L.ras.names[b]:L.name)).replace(/[_\-.]/g,' ')))return L.id+':'+b;
+ for(const L of Ls)for(let b=0;b<L.ras.names.length;b++)if(re.test(norm(L.name+' '+L.ras.names[b]).replace(/[_\-.]/g,' ')))return L.id+':'+b;return''}
+/* agrupa as camadas raster pela data no nome */
+function tsGroups(){const rs=rasters().filter(l=>!(l.ras.meta&&l.ras.meta.kind)&&!l.ras.ts&&!l.ras.tsm),m=new Map();for(const L of rs){const d=tsDateOf(L.name)||tsDateOf(L.ras.names.join(' '));const k=d||'?'+L.id;if(!m.has(k))m.set(k,{date:d,Ls:[]});m.get(k).Ls.push(L)}
+ return[...m.values()].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'))}
+const tsBandOpts=sel=>rasters().map(L=>L.ras.names.map((n,b)=>{const k=L.id+':'+b,sh=(t,m)=>t.length>m?'…'+t.slice(-m+1):t;return`<option value="${k}" title="${esc(L.name)}${L.ras.names.length>1?' — '+esc(n):''}" ${sel===k?'selected':''}>${esc(L.ras.names.length>1?sh(L.name,16)+' — '+n:sh(L.name,26))}</option>`}).join('')).join('');
+const TS_MET=[['min','Mínimo'],['max','Máximo'],['mean','Média'],['std','Desvio padrão'],['amp','Amplitude (máx. − mín.)'],['dmax','Dia do ano do máximo'],['diff','Diferença (última − primeira data)']];
+async function tsDialog(){if(!needRaster())return;const groups=tsGroups();if(groups.length<2&&!groups.some(g=>g.Ls.some(L=>L.ras.bands.length>1)))return toast('Abra imagens de pelo menos duas datas.',5000);
+ const qopt=`<option value="BANDA">Uma banda ou índice já calculado em cada data</option>${['NDVI','EVI','SAVI','NDWI','NDMI'].map(k=>`<option value="${k}" ${k==='NDVI'?'selected':''}>${k}: ${IDX[k].f}</option>`).join('')}`;
+ const rows=q=>{const roles=q==='BANDA'?['Banda']:IDX[q].r;return`<table class="clt" style="width:100%"><thead><tr><th></th><th>Data</th>${roles.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${groups.map((g,i)=>`<tr><td><input type="checkbox" class="tsOn" data-i="${i}" checked></td><td><input type="date" class="tsD" data-i="${i}" value="${g.date}" style="width:130px"></td>${roles.map((r,j)=>`<td><select class="tsB" data-i="${i}" data-j="${j}" style="max-width:230px">${tsBandOpts(tsGuess(g.Ls,r))}</select></td>`).join('')}</tr>`).join('')}</tbody></table>`};
+ const v=await modal('Série temporal',`<p class="muted">Empilha imagens de várias datas da mesma área numa só camada (uma banda por data) e calcula métricas temporais, como o máximo e a amplitude do NDVI ao longo do ano. Essas métricas separam culturas de ciclos diferentes, pastagem, vegetação nativa e áreas irrigadas melhor que uma única data. As camadas são agrupadas pela data que aparece no nome do arquivo; confira as datas e as bandas.</p>
+  <div class="row"><label>Variável</label><select id="tsQ" style="flex:1">${qopt}</select></div>
+  <div class="row"><label>Fator de escala</label><select id="tsS" style="flex:1">${Object.entries(SCALES_SR).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div>
+  <div id="tsR" style="max-height:260px;overflow:auto"></div>
+  <div class="row" style="flex-wrap:wrap;gap:4px 12px"><label style="min-width:0"><b>Métricas:</b></label>${TS_MET.map(([k,t])=>`<label style="min-width:0"><input type="checkbox" class="tsM" value="${k}" ${k==='diff'?'':'checked'}> ${t}</label>`).join('')}</div>
+  <div class="row"><label>Nome</label><input id="tsN" type="text" value="NDVI" style="flex:1"></div>
+  <p class="muted">Pixels sem dado (nuvem mascarada, zero nas bordas) são ignorados nas métricas. Imagens de resoluções diferentes são reamostradas para a grade da primeira data.</p>`,
+  [{t:'Cancelar',v:null},{t:'Criar série',primary:true,v:m=>{const q=m.querySelector('#tsQ').value,nr=q==='BANDA'?1:IDX[q].r.length;const rs=[];m.querySelectorAll('.tsOn').forEach(c=>{if(!c.checked)return;const i=+c.dataset.i;rs.push({date:m.querySelector(`.tsD[data-i="${i}"]`).value,bands:Array.from({length:nr},(_,j)=>bandOf(m.querySelector(`.tsB[data-i="${i}"][data-j="${j}"]`).value))})});
+   return{q,rs,sc:SCALES_SR[m.querySelector('#tsS').value],met:[...m.querySelectorAll('.tsM:checked')].map(c=>c.value),name:m.querySelector('#tsN').value.trim()||q}}}],
+  m=>{m.querySelector('.modal').style.minWidth='700px';const up=()=>{const q=m.querySelector('#tsQ').value;m.querySelector('#tsR').innerHTML=rows(q);m.querySelector('#tsN').value=q==='BANDA'?'Banda':q;if(q!=='BANDA'&&m.querySelector('#tsS').value==='none'){const g=norm(groups[0].Ls[0].name);m.querySelector('#tsS').value=/lc0?[89]|lt0?[45]|le0?7|landsat/.test(g)?'ls':/s2[ab]|sentinel|msil2a/.test(g)?'s2':'none'}};m.querySelector('#tsQ').onchange=up;up()});
+ if(!v)return;const rs=v.rs.filter(r=>r.bands.every(b=>b&&b.L));if(rs.length<2)return toast('Escolha ao menos duas datas.',4000);
+ rs.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));const G=gridOf(rs[0].bands[0].L),N=G.W*G.H,[,k,o]=v.sc,fn=v.q==='BANDA'?x=>x:IDX[v.q].fn,T=rs.length;
+ const ser=await rasBusy('Montando a série temporal…',async prog=>{const out=[];for(let t=0;t<T;t++){const r=rs[t],arr=r.bands.map(x=>rasSampler(x.L,x.b,G)),zna=r.bands.map(x=>!!(x.L.style.zeroNA||(k!==1&&v.q!=='BANDA'))),res=new Float32Array(N),a=new Array(arr.length);
+   for(let i=0;i<N;i++){let bad=false;for(let q=0;q<arr.length;q++){const val=arr[q][i];if(val!==val||(val===0&&zna[q])){bad=true;break}a[q]=val*k+o}let y=bad?NaN:fn(...a);if(!isFinite(y))y=NaN;res[i]=y}
+   out.push(res);prog((t+1)/T*0.9);await new Promise(r=>setTimeout(r,0))}return out});
+ const dates=rs.map((r,i)=>r.date||'Data '+(i+1)),src=rs[0].bands[0].L;
+ const L=addRasterLayer(`Série temporal — ${v.name}`,{...G,bands:ser},dates,src.srcCrs,{});L.ras.ts={dates:rs.map(r=>r.date),q:v.name};
+ Object.assign(L.style,{mode:T>=3?'rgb':'gray',rgb:[0,Math.floor((T-1)/2),T-1],band:T-1,ramp:IDX[v.q]?IDX[v.q].ramp:'Cinza',stretch:'p2',legendName:`${v.name}: série temporal`,srcRes:src.style.srcRes});styleChanged();renderStyle();
+ if(v.met.length){const met=await rasBusy('Calculando as métricas temporais…',async()=>{const M=Object.fromEntries(v.met.map(k=>[k,new Float32Array(N).fill(NaN)])),doy=rs.map(r=>tsDoy(r.date));
+   for(let i=0;i<N;i++){let n=0,s=0,s2=0,mn=Infinity,mx=-Infinity,im=-1,first=NaN,last=NaN;for(let t=0;t<T;t++){const y=ser[t][i];if(y!==y)continue;if(first!==first)first=y;last=y;n++;s+=y;s2+=y*y;if(y<mn)mn=y;if(y>mx){mx=y;im=t}}
+    if(!n)continue;const mean=s/n;if(M.min)M.min[i]=mn;if(M.max)M.max[i]=mx;if(M.mean)M.mean[i]=mean;if(M.std)M.std[i]=n>1?Math.sqrt(Math.max(0,(s2-n*mean*mean)/(n-1))):0;if(M.amp)M.amp[i]=mx-mn;if(M.dmax)M.dmax[i]=isFinite(doy[im])?doy[im]:im+1;if(M.diff&&n>1&&ser[0][i]===ser[0][i]&&ser[T-1][i]===ser[T-1][i])M.diff[i]=ser[T-1][i]-ser[0][i]}return M});
+  const names=v.met.map(k=>TS_MET.find(x=>x[0]===k)[1]),ML=addRasterLayer(`Métricas temporais — ${v.name}`,{...G,bands:v.met.map(k=>met[k])},names,src.srcCrs,{});ML.ras.tsm={q:v.name,dates};
+  const ai=v.met.indexOf('amp');Object.assign(ML.style,{mode:'gray',band:ai>=0?ai:0,ramp:'Viridis',stretch:'p2',legendName:`${v.name}: ${names[ai>=0?ai:0].toLowerCase()}`,srcRes:src.style.srcRes});styleChanged();renderStyle()}
+ S.active=L.id;renderLayers();renderStyle();toast(`Série com ${T} datas criada${v.met.length?' e métricas temporais calculadas':''}. ${T>=3?`A composição RGB usa a primeira (R), a do meio (G) e a última data (B): cores indicam mudança ao longo do período. `:''}Use Raster › Perfil temporal para ver a curva de um ponto, e classifique usando as bandas da série ou das métricas.`,11000)}
+/* perfil temporal: curva de valores de pixels escolhidos no mapa */
+function tsChart(dates,pts,q){const W=600,H=260,l=46,r=12,t=12,b=48,tm=dates.map(d=>d?Date.parse(d+'T00:00:00Z'):NaN),useT=tm.every(isFinite)&&new Set(tm).size===tm.length,xs=useT?tm:dates.map((_,i)=>i),x0=Math.min(...xs),x1=Math.max(...xs);
+ let lo=Infinity,hi=-Infinity;for(const p of pts)for(const v of p.vals)if(v===v){lo=Math.min(lo,v);hi=Math.max(hi,v)}if(!isFinite(lo)){lo=0;hi=1}if(hi-lo<1e-9){hi+=0.5;lo-=0.5}const pad=(hi-lo)*0.08;lo-=pad;hi+=pad;
+ const X=v=>l+(x1>x0?(v-x0)/(x1-x0):0.5)*(W-l-r),Y=v=>t+(1-(v-lo)/(hi-lo))*(H-t-b),dd=decimalsFor(lo,hi);let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;font:10px sans-serif">`;
+ for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e8ec"/><text x="${l-4}" y="${Y(v)+3}" text-anchor="end" fill="#57606a">${fmt(v,dd)}</text>`}
+ const step=Math.max(1,Math.ceil(dates.length/9));dates.forEach((d,i)=>{if(i%step&&i!==dates.length-1)return;const x=X(xs[i]);o+=`<line x1="${x}" x2="${x}" y1="${H-b}" y2="${H-b+4}" stroke="#8c959f"/><text transform="translate(${x},${H-b+14}) rotate(-35)" text-anchor="end" fill="#57606a">${esc(d||'D'+(i+1))}</text>`});
+ o+=`<text x="12" y="${t+(H-t-b)/2}" transform="rotate(-90 12 ${t+(H-t-b)/2})" text-anchor="middle" fill="#24292f">${esc(q)}</text>`;
+ pts.forEach((p,k)=>{const c=DISTINCT[k%DISTINCT.length];let path='',pen=false;p.vals.forEach((v,i)=>{if(v!==v){pen=false;return}path+=(pen?'L':'M')+X(xs[i]).toFixed(1)+','+Y(v).toFixed(1);pen=true});o+=`<path d="${path}" fill="none" stroke="${c}" stroke-width="2"/>`+p.vals.map((v,i)=>v===v?`<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="${c}"/>`:'').join('')});
+ return o+'</svg>'}
+async function tsProfile(){const Ls=rasters().filter(l=>l.ras.ts);if(!Ls.length)return toast('Crie antes uma série temporal (Raster › Série temporal).',5000);let L=Ls.find(l=>l.id===S.active)||Ls[0];
+ if(Ls.length>1){const id=await modal('Perfil temporal',`<div class="row"><label>Série</label><select id="tpL" style="flex:1">${Ls.map(l=>`<option value="${l.id}" ${l===L?'selected':''}>${esc(l.name)}</option>`).join('')}</select></div>`,[{t:'Cancelar',v:null},{t:'Continuar',primary:true,v:m=>m.querySelector('#tpL').value}]);if(!id)return;L=layerById(id)}
+ const R=L.ras,dates=R.names,pts=[];
+ let pick=true;for(;;){if(pick&&pts.length<DISTINCT.length){const p=await pickPoint(`Perfil temporal: clique um ponto do mapa (${pts.length?'Esc volta ao gráfico':'Esc cancela'}).`);if(p){const i=embPixel(R,p[0],p[1]);if(i<0)toast('Ponto fora da série.');else pts.push({x:p[0],y:p[1],vals:R.bands.map(a=>a[i])})}else if(!pts.length)return}
+  const a=await modal(`Perfil temporal — ${esc(R.ts.q)}`,`${tsChart(dates,pts,R.ts.q)}<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px">${pts.map((p,k)=>`<span><b style="color:${DISTINCT[k%DISTINCT.length]}">━ P${k+1}</b> E ${fmt(p.x,0)} N ${fmt(p.y,0)}</span>`).join('')}</div>`,
+   [{t:'Fechar',v:null},{t:'Tabela (CSV)',v:'csv'},{t:'Limpar',v:'clr'},{t:'+ Outro ponto',primary:true,v:'add'}],m=>{m.querySelector('.modal').style.minWidth='640px'});
+  if(a==='csv'){const n=v=>v===v?String(Math.round(v*1e4)/1e4).replace('.',','):'';download(`perfil_temporal_${safeName(R.ts.q)}.csv`,new Blob(['﻿data;'+pts.map((p,k)=>`P${k+1} (E ${Math.round(p.x)} N ${Math.round(p.y)})`).join(';')+'\r\n'+dates.map((d,i)=>[d,...pts.map(p=>n(p.vals[i]))].join(';')).join('\r\n')+'\r\n'],{type:'text/csv'}));pick=false;continue}
+  if(a==='clr'){pts.length=0;pick=true;continue}if(a!=='add')return;pick=true}}
+
 $('#bExpGpkg').onclick=()=>exportGpkgDialog();
-$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,hyd:hydOpen,mosaic:rasMosaicDialog,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:rasSlopeDialog,zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
+$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,hyd:hydOpen,ts:tsDialog,tsprof:tsProfile,emb:embDialog,embget:embGetDialog,mosaic:rasMosaicDialog,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:rasSlopeDialog,zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
 fillCrsSelect();resizeCanvas();renderLayers();renderStyle();renderBM();H.reset();offerRecovery();
 </script>
 </body>
