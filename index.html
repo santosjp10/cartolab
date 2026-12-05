@@ -53,9 +53,10 @@ header button:hover{background:#424a53}
 header button.on{background:#1f6feb;border-color:#1f6feb}
 header select{background:#32383f;color:#fff;border-color:#57606a}
 header label{font-size:12px;color:#c9d1d9}
-#clsPanel,#hydPanel{position:absolute;top:44px;right:8px;width:420px;max-width:calc(100% - 16px);max-height:calc(100% - 56px);overflow:auto;background:#fff;border:1px solid #c4c9d0;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:5;display:none;font-size:12.5px}
+#clsPanel,#hydPanel,#terPanel{position:absolute;top:44px;right:8px;width:420px;max-width:calc(100% - 16px);max-height:calc(100% - 56px);overflow:auto;background:#fff;border:1px solid #c4c9d0;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:5;display:none;font-size:12.5px}
 .clh{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e5e8ec;position:sticky;top:0;background:#fff;z-index:1}
-.clmode{display:flex;gap:0;padding:6px 8px 0}.clmode button{flex:1;border:1px solid #d0d7de;background:#fff;padding:4px 6px;font-size:12px}.clmode button:first-child{border-radius:6px 0 0 6px}.clmode button:last-child{border-radius:0 6px 6px 0;border-left:0}.clmode button.cur{background:#1f6feb;color:#fff;border-color:#1f6feb}.clt.jm{font-size:11px}.clt.jm td,.clt.jm th{padding:2px 4px}#clsPanel button.on,#hydPanel button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
+.tertabs{flex-wrap:wrap}.tertabs button{flex:0 0 auto;padding:3px 8px;font-size:11.5px}.tertabs button.done:not(.cur){color:#1a7f37}.tertabs button.done::before{content:'✓';margin-right:2px;color:#1a7f37}
+.clmode{display:flex;gap:0;padding:6px 8px 0}.clmode button{flex:1;border:1px solid #d0d7de;background:#fff;padding:4px 6px;font-size:12px}.clmode button:first-child{border-radius:6px 0 0 6px}.clmode button:last-child{border-radius:0 6px 6px 0;border-left:0}.clmode button.cur{background:#1f6feb;color:#fff;border-color:#1f6feb}.clt.jm{font-size:11px}.clt.jm td,.clt.jm th{padding:2px 4px}#clsPanel button.on,#hydPanel button.on,#terPanel button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
 .clsteps{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid #e5e8ec;flex-wrap:wrap;background:#f6f8fa}
 .clsteps button{border:1px solid transparent;background:transparent;font-size:11.5px;padding:2px 6px;border-radius:12px;display:flex;gap:4px;align-items:center;color:#57606a}
 .clsteps button span{display:inline-flex;width:17px;height:17px;border-radius:9px;background:#d0d7de;color:#fff;align-items:center;justify-content:center;font-size:10px;font-weight:700}
@@ -177,12 +178,12 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
   <button data-geo="xtab">Tabulação cruzada de áreas…</button>
  </div></div>
  <div class="menu" id="mRaster"><button class="mbtn">Raster</button><div class="mdrop">
-  <button data-ras="cls"><b>Classificação de imagem (supervisionada e não supervisionada)…</b></button><button data-ras="hyd"><b>Hidrologia: bacias hidrográficas…</b></button><hr>
+  <button data-ras="cls"><b>Classificação de imagem (supervisionada e não supervisionada)…</b></button><button data-ras="ter"><b>Análise do terreno (MDE)…</b></button><button data-ras="hyd"><b>Hidrologia: bacias hidrográficas…</b></button><hr>
   <button data-ras="clip">Recortar imagem…</button><button data-ras="mosaic">Mosaico de imagens (folhas)…</button>
   <button data-ras="compose">Composição colorida (RGB)…</button><button data-ras="index">Índices: NDVI, NDWI, SAVI, EVI…</button><button data-ras="slice">Fatiar em classes…</button><hr>
   <button data-ras="ts">Série temporal (várias datas)…</button><button data-ras="tsprof">Perfil temporal de um ponto…</button><hr>
   <button data-ras="emb">Embeddings AlphaEarth: similaridade e mudança…</button><button data-ras="embget">Obter embeddings AlphaEarth (Earth Engine)…</button><hr>
-  <button data-ras="slope">Declividade e relevo sombreado…</button><button data-ras="zonal">Estatística zonal (por polígono)…</button><hr>
+  <button data-ras="slope">Declividade e relevo sombreado…</button><button data-ras="contour">Curvas de nível…</button><button data-ras="profile">Perfil topográfico…</button><button data-ras="zonal">Estatística zonal (por polígono)…</button><hr>
   <button data-ras="export">Exportar raster (GeoTIFF)…</button>
  </div></div>
  <div class="menu"><button class="mbtn">Exportar</button><div class="mdrop">
@@ -991,6 +992,7 @@ $('#bHelp').onclick=()=>modal('Como usar o CartoLab',`<ol>
 <li><b>Imagens (raster)</b>: abra GeoTIFF de satélite ou de MDE (sem compressão, LZW ou Deflate; bandas em arquivos separados ou empilhadas). A imagem é convertida para o SRC do projeto. No Estilo, escolha <b>Composição colorida</b>, <b>Banda única</b> com rampa de cores ou <b>Classes</b> (fatiamento com área por classe). O menu <b>Raster</b> traz composição a partir de arquivos separados, índices (NDVI, NDWI, NDMI, SAVI, EVI e fórmula livre, com fator de escala do Sentinel-2 e do Landsat), declividade com as classes de relevo da EMBRAPA, relevo sombreado, estatística zonal por polígono (média de NDVI por talhão, por exemplo) e exportação em GeoTIFF.</li>
 <li><b>Hidrologia</b> (Raster › Hidrologia): a partir de um MDE (ALOS PALSAR, SRTM e arquivos .hgt, TOPODATA, Copernicus), preenche falhas e depressões, calcula direção (D8) e acumulação de fluxo, extrai a rede de drenagem com ordem de Strahler, delimita bacias e sub-bacias a partir do exutório e gera a caracterização morfométrica (Kc, Kf, IC, Dd, declividades, curva hipsométrica, perfil longitudinal, tempo de concentração), com relatório em CSV e quadro para o layout.</li>
 <li><b>Recortar imagem</b> (Raster › Recortar): pela área de uma camada de polígonos, por um retângulo desenhado ou pela vista atual. Imagens grandes podem ser abertas já recortadas, em resolução total.</li>
+<li><b>Análise do terreno (MDE)</b> (Raster › Análise do terreno): painel único para ALOS PALSAR, SRTM, TOPODATA, Copernicus e outros MDE, com estatísticas altimétricas (mínima, máxima, média, desvio, curva e integral hipsométrica, também dentro de um polígono), mapa hipsométrico com intervalos e cores personalizados, declividade em % ou graus (classes da EMBRAPA, De Biasi ou do Código Florestal), orientação das vertentes com rosa das orientações, relevo sombreado simples ou multidirecional, curvas de nível com curvas mestras rotuladas, formas do relevo (geomorfons ou curvaturas vertical e horizontal), perfis topográficos longitudinais e transversais e acesso à delimitação de bacias. Os mapas de classes podem ser convertidos em polígonos e exportados em GeoTIFF, Shapefile e GeoPackage, com quadros de áreas, perfis e gráficos para o layout.</li>
 <li><b>Classificação por objetos (GEOBIA)</b>: no modo supervisionado, a unidade “Objeto” segmenta a imagem e classifica cada região pela média e desvio padrão das bandas e pela forma.</li>
 <li><b>Série temporal</b> (Raster › Série temporal): empilha imagens de várias datas (uma banda por data), calcula um índice em cada data (NDVI, EVI, SAVI, NDWI, NDMI) e as métricas temporais (mínimo, máximo, média, desvio, amplitude, dia do máximo, diferença). O Perfil temporal mostra a curva de pontos clicados no mapa.</li>
 <li><b>Embeddings AlphaEarth</b> (Google e Google DeepMind, CC-BY 4.0): imagens de 64 bandas (A00 a A63), uma por ano desde 2017, pixel de 10 m. O CartoLab gera o script de exportação do Earth Engine, abre os GeoTIFF em 8 bits (desfazendo a quantização) e os COG grandes lendo só a área de interesse, busca áreas semelhantes a uma referência e detecta mudanças entre anos pela similaridade de cosseno. Também podem ser classificados (prefira Random Forest ou SVM).</li>
@@ -1063,7 +1065,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='1.9.0';
+const APP_VERSION='2.0.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -2324,7 +2326,7 @@ const THEME_SUG=['Água','Mata / floresta','Cerrado','Mata ciliar','Pastagem','A
 const clsHa=px=>px*CL.G.rx*CL.G.ry/1e4;
 function clsLayer(id){const L=id&&layerById(id);return L&&S.layers.includes(L)?L:null}
 /* ---------- painel ---------- */
-function clsOpen(){if(!needRaster())return;setTab('map');const hp=$('#hydPanel');if(hp)hp.style.display='none';let p=$('#clsPanel');if(!p){p=document.createElement('div');p.id='clsPanel';$('#mapView').appendChild(p);
+function clsOpen(){if(!needRaster())return;setTab('map');const hp=$('#hydPanel');if(hp)hp.style.display='none';const tp=$('#terPanel');if(tp)tp.style.display='none';let p=$('#clsPanel');if(!p){p=document.createElement('div');p.id='clsPanel';$('#mapView').appendChild(p);
   p.addEventListener('click',clsClick);p.addEventListener('change',clsChange)}
  // recupera uma classificação feita antes (camada de classes espectrais salva no projeto)
  if(!CL.res){const L=S.layers.find(l=>l.gtype==='raster'&&l.ras.meta&&l.ras.meta.kind==='cls');if(L){const m=L.ras.meta;CL.res={K:m.K,area:m.area,means:m.means,method:m.method};CL.resLid=L.id;CL.bnames=m.bnames;CL.themes=m.themes||[];CL.G=gridOf(L);CL.step=4;const T=S.layers.find(l=>l.gtype==='raster'&&l.ras.meta&&l.ras.meta.kind==='theme');if(T)CL.themeLid=T.id}}
@@ -2554,7 +2556,7 @@ const HY={step:1,sel:null,voids:true,G:null,Z:null,flow:null,thr:null,minOrd:1,s
 const HYD_STEPS=['MDE','Fluxo','Drenagem','Bacia','Morfometria'];
 const hyCell=()=>HY.G.rx*HY.G.ry,hyKm2=n=>n*hyCell()/1e6;
 function hydOpen(){if(!needRaster())return;setTab('map');let p=$('#hydPanel');if(!p){p=document.createElement('div');p.id='hydPanel';p.className='clspanel';$('#mapView').appendChild(p);p.addEventListener('click',hydClick);p.addEventListener('change',hydChange)}
- const cp=$('#clsPanel');if(cp)cp.style.display='none';p.style.display='block';hydRender()}
+ const cp=$('#clsPanel');if(cp)cp.style.display='none';const tp=$('#terPanel');if(tp)tp.style.display='none';p.style.display='block';hydRender()}
 function hydRender(){const p=$('#hydPanel');if(!p||p.style.display==='none')return;const st=HY.step;
  let h=`<div class="clh"><b>Hidrologia: bacias hidrográficas</b><span><button class="sm" data-h="min" title="Recolher ou abrir">${HY.min?'▢':'—'}</button> <button class="sm" data-h="close" title="Fechar">✕</button></span></div>`;
  if(HY.min){p.innerHTML=h;return}
@@ -3113,8 +3115,328 @@ async function tsProfile(){const Ls=rasters().filter(l=>l.ras.ts);if(!Ls.length)
   if(a==='csv'){const n=v=>v===v?String(Math.round(v*1e4)/1e4).replace('.',','):'';download(`perfil_temporal_${safeName(R.ts.q)}.csv`,new Blob(['﻿data;'+pts.map((p,k)=>`P${k+1} (E ${Math.round(p.x)} N ${Math.round(p.y)})`).join(';')+'\r\n'+dates.map((d,i)=>[d,...pts.map(p=>n(p.vals[i]))].join(';')).join('\r\n')+'\r\n'],{type:'text/csv'}));pick=false;continue}
   if(a==='clr'){pts.length=0;pick=true;continue}if(a!=='add')return;pick=true}}
 
+/* ============ análise de terreno: algoritmos (v2.0) ============
+   Funções puras (rodam num Web Worker). Z: Float32Array W×H em metros (NaN = sem dado); rx, ry: tamanho da célula (m). */
+/* derivadas de Horn: dz/dx (leste) e dz/dy (sul → norte invertido), como no hornSlope */
+function terHorn(Z,W,i,rx,ry){const a=Z[i-W-1],b=Z[i-W],c=Z[i-W+1],d=Z[i-1],f=Z[i+1],g=Z[i+W-1],h=Z[i+W],k=Z[i+W+1];if(a!==a||b!==b||c!==c||d!==d||f!==f||g!==g||h!==h||k!==k)return null;
+ return[((c+2*f+k)-(a+2*d+g))/(8*rx),((g+2*h+k)-(a+2*b+c))/(8*ry)]}
+/* orientação das vertentes: azimute (0–360°, a partir do norte, sentido horário) para onde a encosta desce; −1 = plano */
+function terAspect(Z,W,H,rx,ry,flatDeg,prog){const out=new Float32Array(W*H).fill(NaN),ft=Math.tan(flatDeg*Math.PI/180);
+ for(let y=1;y<H-1;y++){for(let x=1;x<W-1;x++){const i=y*W+x;if(Z[i]!==Z[i])continue;const g=terHorn(Z,W,i,rx,ry);if(!g)continue;const[dx,dy]=g;if(Math.hypot(dx,dy)<ft){out[i]=-1;continue}let a=Math.atan2(-dx,dy)*180/Math.PI;if(a<0)a+=360;out[i]=a}
+  if(prog&&(y&63)===0)prog(y/H)}return out}
+const TER_ASP=[['Plano','#bfbfbf'],['Norte (N)','#ff0000'],['Nordeste (NE)','#ffa600'],['Leste (L)','#ffff00'],['Sudeste (SE)','#00ff00'],['Sul (S)','#00ffff'],['Sudoeste (SO)','#00a6ff'],['Oeste (O)','#0000ff'],['Noroeste (NO)','#ff00ff']];
+function terAspectCodes(A){const out=new Float32Array(A.length).fill(NaN);for(let i=0;i<A.length;i++){const a=A[i];if(a!==a)continue;out[i]=a<0?1:2+Math.floor(((a+22.5)%360)/45)}return out}
+/* relevo sombreado: simples (Horn) ou multidirecional (225°, 270°, 315° e 360°, ponderados pela orientação, como no GDAL) */
+function terShade(Z,W,H,rx,ry,zf,az,alt,multi,prog){const out=new Float32Array(W*H).fill(NaN),al=alt*Math.PI/180,sa=Math.sin(al),ca=Math.cos(al),AZ=multi?[225,270,315,360]:[az];
+ for(let y=1;y<H-1;y++){for(let x=1;x<W-1;x++){const i=y*W+x;if(Z[i]!==Z[i])continue;const g=terHorn(Z,W,i,rx,ry);if(!g)continue;const dx=g[0]*zf,dy=g[1]*zf,s=Math.atan(Math.hypot(dx,dy)),asp=Math.atan2(-dx,dy);
+   let v=0,ws=0;for(const a of AZ){const ar=a*Math.PI/180,c=sa*Math.cos(s)+ca*Math.sin(s)*Math.cos(ar-asp),w=multi?(1-Math.cos(2*(asp-ar)))/2+1e-6:1;v+=w*Math.max(0,c);ws+=w}out[i]=Math.round(1+254*v/ws)}
+  if(prog&&(y&63)===0)prog(y/H)}return out}
+/* curvaturas (°/m), diferenças finitas de Zevenbergen e Thorne (1987) sobre o MDE (opcionalmente suavizado 3 × 3):
+   vertical (perfil): variação da declividade ao longo da maior declividade, convexo > 0;
+   horizontal (plano): variação da orientação ao longo da curva de nível, convergente < 0 */
+function terCurv(Z0,W,H,rx,ry,smooth,prog){let Z=Z0;if(smooth){Z=new Float32Array(W*H).fill(NaN);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;let s=0,n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const v=Z0[i+dy*W+dx];if(v===v){s+=v;n++}}if(Z0[i]===Z0[i]&&n===9)Z[i]=s/9}}
+ const cv=new Float32Array(W*H).fill(NaN),ch=new Float32Array(W*H).fill(NaN),R2D=180/Math.PI;
+ for(let y=1;y<H-1;y++){for(let x=1;x<W-1;x++){const i=y*W+x,z=Z[i],A=Z[i-W-1],B=Z[i-W],C=Z[i-W+1],D=Z[i-1],F=Z[i+1],G=Z[i+W-1],Hh=Z[i+W],I=Z[i+W+1];if(z!==z||A!==A||B!==B||C!==C||D!==D||F!==F||G!==G||Hh!==Hh||I!==I)continue;
+   const p=(F-D)/(2*rx),q=(B-Hh)/(2*ry),r=(D+F-2*z)/(rx*rx),t=(B+Hh-2*z)/(ry*ry),s=(C+G-A-I)/(4*rx*ry),g2=p*p+q*q;if(g2<1e-10){cv[i]=0;ch[i]=0;continue}
+   cv[i]=-(p*p*r+2*p*q*s+q*q*t)/(g2*(1+g2))*R2D;ch[i]=-(q*q*r-2*p*q*s+p*p*t)/Math.pow(g2,1.5)*R2D}
+  if(prog&&(y&63)===0)prog(y/H)}return{cv,ch}}
+/* geomorfons (Jasiewicz e Stepinski, 2013): padrão ternário em 8 direções até L células; 10 formas de relevo */
+function terGeomorphon(Z,W,H,rx,ry,L,flatDeg,prog){const out=new Uint8Array(W*H),t=flatDeg,DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1],R2D=180/Math.PI;
+ const FL=1,PK=2,RI=3,SH=4,SP=5,SL=6,HL=7,FS=8,VL=9,PT=10,X=0;
+ const T=[[FL,FL,FL,FS,FS,VL,VL,VL,PT],[FL,FL,FS,FS,FS,VL,VL,VL,X],[FL,SH,SL,SL,HL,HL,VL,X,X],[SH,SH,SL,SL,SL,HL,X,X,X],[SH,SH,SP,SL,SL,X,X,X,X],[RI,RI,SP,SP,X,X,X,X,X],[RI,RI,RI,X,X,X,X,X,X],[RI,RI,X,X,X,X,X,X,X],[PK,X,X,X,X,X,X,X,X]];
+ const st=DX.map((dx,k)=>Math.hypot(dx*rx,DY[k]*ry));
+ for(let y=0;y<H;y++){for(let x=0;x<W;x++){const i=y*W+x,z=Z[i];if(z!==z)continue;let plus=0,minus=0;
+   for(let k=0;k<8;k++){let mx=-Infinity,mn=Infinity,cx=x,cy=y;for(let s=1;s<=L;s++){cx+=DX[k];cy+=DY[k];if(cx<0||cy<0||cx>=W||cy>=H)break;const zn=Z[cy*W+cx];if(zn!==zn)continue;const g=(zn-z)/(s*st[k]);if(g>mx)mx=g;if(g<mn)mn=g}
+    if(mx===-Infinity)continue;const d=(Math.atan(mx)+Math.atan(mn))*R2D;if(d>t)plus++;else if(d<-t)minus++}
+   out[i]=T[minus][plus]||SL}
+  if(prog&&(y&15)===0)prog(y/H)}return out}
+/* curvas de nível por quadrados marchantes (marching squares) nos centros das células; pontos de sela resolvidos pela média do centro.
+   Devolve linhas encadeadas, simplificadas (Douglas–Peucker) e suavizadas (Chaikin). */
+function terContours(Z,W,H,x0,y0,rx,ry,base,iv,simpTol,chaikin,minLen,prog){
+ let segL=[],segA=[],segB=[];const cap0=1<<16;let L32=new Int32Array(cap0),A32=new Float64Array(cap0),B32=new Float64Array(cap0),ns=0;
+ const push=(l,a,b)=>{if(ns===L32.length){const n=ns*2,l2=new Int32Array(n),a2=new Float64Array(n),b2=new Float64Array(n);l2.set(L32);a2.set(A32);b2.set(B32);L32=l2;A32=a2;B32=b2}L32[ns]=l;A32[ns]=a;B32[ns]=b;ns++};
+ // chaves de aresta: horizontal (entre (i,j) e (i+1,j)) = (j*W+i)*2 ; vertical (entre (i,j) e (i,j+1)) = (j*W+i)*2+1
+ for(let j=0;j<H-1;j++){for(let i=0;i<W-1;i++){const p=j*W+i,a=Z[p],b=Z[p+1],c=Z[p+W+1],d=Z[p+W];if(a!==a||b!==b||c!==c||d!==d)continue;
+   const mn=Math.min(a,b,c,d),mx=Math.max(a,b,c,d);let l0=Math.ceil((mn-base)/iv),l1=Math.floor((mx-base)/iv);if(base+l0*iv===mn&&mn===mx)continue;
+   const eT=p*2,eR=(p+1)*2+1,eB=(p+W)*2,eL=p*2+1;
+   for(let l=l0;l<=l1;l++){const v=base+l*iv,cs=(a>=v?8:0)|(b>=v?4:0)|(c>=v?2:0)|(d>=v?1:0);if(cs===0||cs===15)continue;
+    switch(cs){case 1:case 14:push(l,eL,eB);break;case 2:case 13:push(l,eB,eR);break;case 3:case 12:push(l,eL,eR);break;case 4:case 11:push(l,eT,eR);break;case 6:case 9:push(l,eT,eB);break;case 7:case 8:push(l,eT,eL);break;
+     case 5:{const ctr=(a+b+c+d)/4>=v;if(ctr){push(l,eT,eL);push(l,eB,eR)}else{push(l,eT,eR);push(l,eL,eB)}break}
+     case 10:{const ctr=(a+b+c+d)/4>=v;if(ctr){push(l,eT,eR);push(l,eL,eB)}else{push(l,eT,eL);push(l,eB,eR)}break}}}}
+  if(prog&&(j&63)===0)prog(0.5*j/H)}
+ // agrupa por nível (ordenação por contagem)
+ const lv=new Map();for(let s=0;s<ns;s++){const l=L32[s];let a=lv.get(l);if(!a){a=[];lv.set(l,a)}a.push(s)}
+ const pt=(key,v)=>{const e=key>>>0,vert=e%2,q=(e-vert)/2,i=q%W,j=(q-i)/W,i2=vert?i:i+1,j2=vert?j+1:j,z1=Z[j*W+i],z2=Z[j2*W+i2],t=(v-z1)/(z2-z1);return[x0+(i+0.5+(i2-i)*t)*rx,y0-(j+0.5+(j2-j)*t)*ry]};
+ const zs=[],parts=[];let done=0;const levels=[...lv.keys()].sort((a,b)=>a-b);
+ for(const l of levels){const S=lv.get(l),v=base+l*iv,adj=new Map(),used=new Uint8Array(S.length);
+  S.forEach((s,k)=>{for(const e of[A32[s],B32[s]]){const x=adj.get(e);if(x)x.push(k);else adj.set(e,[k])}});
+  for(let k0=0;k0<S.length;k0++){if(used[k0])continue;used[k0]=1;const s0=S[k0];let chain=[A32[s0],B32[s0]];
+   for(const dir of[1,0]){for(;;){const end=dir?chain[chain.length-1]:chain[0],nb=adj.get(end);let nx=-1;if(nb)for(const k of nb)if(!used[k]){nx=k;break}if(nx<0)break;used[nx]=1;const s=S[nx],o=A32[s]===end?B32[s]:A32[s];if(dir)chain.push(o);else chain.unshift(o);if(o===(dir?chain[0]:chain[chain.length-1]))break}}
+   let P=chain.map(e=>pt(e,v));const closed=chain.length>3&&chain[0]===chain[chain.length-1];
+   if(simpTol>0&&P.length>2)P=terDP(P,simpTol,closed);
+   for(let c=0;c<chaikin;c++)P=terChaikin(P,closed);
+   let len=0;for(let q=1;q<P.length;q++)len+=Math.hypot(P[q][0]-P[q-1][0],P[q][1]-P[q-1][1]);if(len<minLen||P.length<2)continue;
+   zs.push(v);parts.push(P)}
+  done++;if(prog)prog(0.5+0.5*done/levels.length)}
+ const off=new Int32Array(parts.length+1);for(let k=0;k<parts.length;k++)off[k+1]=off[k]+parts[k].length;const xy=new Float64Array(off[parts.length]*2);parts.forEach((P,k)=>{let o=off[k]*2;for(const p of P){xy[o++]=p[0];xy[o++]=p[1]}});
+ return{z:Float64Array.from(zs),off,xy}}
+function terDP(P,tol,closed){if(closed&&P.length>4){const m=P.length>>1;const a=terDP(P.slice(0,m+1),tol,false),b=terDP(P.slice(m),tol,false);return a.concat(b.slice(1))}
+ const keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;const st=[[0,P.length-1]],t2=tol*tol;
+ while(st.length){const[a,b]=st.pop();const[ax,ay]=P[a],[bx,by]=P[b],dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;let mi=-1,md=t2;
+  for(let i=a+1;i<b;i++){const[px,py]=P[i];let d;if(L2===0)d=(px-ax)**2+(py-ay)**2;else{let u=((px-ax)*dx+(py-ay)*dy)/L2;u=u<0?0:u>1?1:u;d=(ax+u*dx-px)**2+(ay+u*dy-py)**2}if(d>md){md=d;mi=i}}
+  if(mi>=0){keep[mi]=1;st.push([a,mi],[mi,b])}}
+ return P.filter((_,i)=>keep[i])}
+function terChaikin(P,closed){if(P.length<3)return P;const o=[];const n=P.length;if(!closed)o.push(P[0]);const m=closed?n-1:n-1;
+ for(let i=0;i<m;i++){const a=P[i],b=P[i+1];o.push([0.75*a[0]+0.25*b[0],0.75*a[1]+0.25*b[1]],[0.25*a[0]+0.75*b[0],0.25*a[1]+0.75*b[1]])}
+ if(closed)o.push(o[0]);else o.push(P[n-1]);return o}
+/* estatísticas de altitude e curva hipsométrica (área relativa acima de cada altura relativa) */
+function terStats(Z,mask,rx,ry){let n=0,s=0,s2=0,mn=Infinity,mx=-Infinity,nd=0;for(let i=0;i<Z.length;i++){if(mask&&!mask[i])continue;const v=Z[i];if(v!==v){nd++;continue}n++;s+=v;s2+=v*v;if(v<mn)mn=v;if(v>mx)mx=v}
+ if(!n)return null;const mean=s/n,sd=Math.sqrt(Math.max(0,s2/n-mean*mean)),NB=200,h=new Float64Array(NB),w=(mx-mn)||1;for(let i=0;i<Z.length;i++){if(mask&&!mask[i])continue;const v=Z[i];if(v!==v)continue;h[Math.min(NB-1,Math.floor((v-mn)/w*NB))]++}
+ let c=0,med=mn;for(let k=0;k<NB;k++){c+=h[k];if(c>=n/2){med=mn+(k+0.5)/NB*w;break}}
+ const curve=[];let above=n;for(let k=0;k<=NB;k++){curve.push([k/NB,above/n]);if(k<NB)above-=h[k]}
+ return{n,nd,area:n*rx*ry,min:mn,max:mx,mean,sd,median:med,amp:mx-mn,hi:mx>mn?(mean-mn)/(mx-mn):0,hist:Array.from(h),curve}}
+
+/* ============ análise de terreno: painel integrado (v2.0) ============ */
+const TER_FNS=[terHorn,terAspect,terAspectCodes,terShade,terCurv,terGeomorphon,terContours,terDP,terChaikin,terStats];
+function terRunW(fn,args,msg){return new Promise((res,rej)=>{let w;try{w=new Worker(URL.createObjectURL(new Blob([TER_FNS.map(f=>f.toString()).join('\n')+'\nonmessage=e=>{const{fn,args}=e.data;try{const r=self[fn](...args,p=>postMessage({p}));postMessage({done:true,r})}catch(err){postMessage({err:String(err&&err.message||err)})}}'],{type:'text/javascript'})))}catch(e){geoBusy(msg,0);setTimeout(()=>{try{res(self[fn](...args,()=>{}))}catch(err){rej(err)}finally{geoBusy(false)}},30);return}
+ clsW=w;clsCur={rej};geoBusy(msg,0);w.onmessage=e=>{const d=e.data;if(d.p!=null){geoBusy(msg,d.p);return}w.terminate();clsW=null;clsCur=null;geoBusy(false);d.err?rej(new Error(d.err)):res(d.r)};w.onerror=e=>{w.terminate();clsW=null;clsCur=null;geoBusy(false);rej(new Error(e.message||'falha no processamento'))};w.postMessage({fn,args})})}
+const TER_TABS=[['mde','MDE e estatísticas'],['hip','Hipsometria'],['dec','Declividade'],['ori','Orientação'],['som','Sombreado'],['cur','Curvas de nível'],['for','Formas do relevo'],['per','Perfis'],['bac','Bacias']];
+const TER_GEO=[['Plano','#dcdcdc'],['Pico','#380000'],['Crista','#c80000'],['Ombro','#ff5014'],['Esporão','#fad23c'],['Encosta','#ffff3c'],['Concavidade','#b4e614'],['Sopé','#3cfa96'],['Vale','#0000ff'],['Depressão','#000038']];
+const TER_CURV=[['Côncavo-convergente','#08519c'],['Retilíneo-convergente','#4292c6'],['Convexo-convergente','#9ecae1'],['Côncavo-planar','#31a354'],['Retilíneo-planar','#ffffbf'],['Convexo-planar','#c2e699'],['Côncavo-divergente','#fdae61'],['Retilíneo-divergente','#f46d43'],['Convexo-divergente','#a50026']];
+const TER_HYP={'Hipsométrica clássica':['#0b6623','#4f9d2c','#a8c545','#f2e394','#d9a45b','#a0612d','#7a4a2a','#f5f5f5'],'Atlas (verde–marrom–branco)':['#577e3a','#a4b86a','#e8e0a3','#c9a46c','#8d6a46','#ffffff'],'Hipsometria (CartoLab)':RRAMPS['Hipsometria'],'Terra (marrom–verde)':RRAMPS['Terra (marrom–verde)'],'Viridis':RRAMPS['Viridis'],'Cinzas':['#252525','#f7f7f7']};
+const TER_SLOPE={embrapa:['EMBRAPA (1979): classes de relevo','pct',SLOPE_EMBRAPA.map(([a,b,l,c])=>[a,b,l,c])],
+ debiasi:['De Biasi (1992): uso do solo e urbanização','pct',[[0,5,'Até 5%','#1a9641'],[5,12,'5–12% (limite da mecanização intensiva)','#a6d96a'],[12,30,'12–30% (limite do parcelamento urbano)','#ffffbf'],[30,47,'30–47% (corte raso proibido acima de 25°)','#fdae61'],[47,1e6,'Acima de 47%','#d7191c']]],
+ app:['Código Florestal (Lei 12.651/2012)','deg',[[0,25,'Até 25°','#a6d96a'],[25,45,'25° a 45°: uso restrito (art. 11)','#fdae61'],[45,90.1,'Acima de 45°: APP (art. 4º, V)','#d7191c']]]};
+const TR={tab:'mde',lid:null,min:false,res:{},poly:{},hip:{m:'step',pal:'Hipsométrica clássica',shade:true},dec:{u:'pct',sch:'embrapa'},ori:{flat:1,cont:false},som:{az:315,alt:45,z:1,multi:true,comb:true},cur:{base:0,master:5,smooth:1},form:{m:'geo',flat:1,sm:true,v0:-0.01,v1:0.01,h0:-0.038,h1:0.051,cont:false},per:{src:'draw',kind:'long',sp:200,half:500}};
+const terDEMs=()=>rasters().filter(l=>!(l.ras.meta&&l.ras.meta.kind)&&!l.ras.emb);
+function terDEM(){let L=layerById(TR.lid);if(!L||L.gtype!=='raster'){const rs=terDEMs(),g=rs.find(l=>l.ras.bands.length===1&&/dem|mde|srtm|alos|palsar|topodata|cop|anadem|alt|elev|hgt|^[ns]\d{2}[ew]\d{3}/i.test(norm(l.name)))||rs.find(l=>l.ras.bands.length===1)||rs[0];L=g||null;TR.lid=L&&L.id}return L}
+function terOpen(tab){if(!needRaster())return;setTab('map');for(const id of['clsPanel','hydPanel']){const q=$('#'+id);if(q)q.style.display='none'}let p=$('#terPanel');if(!p){p=document.createElement('div');p.id='terPanel';p.className='clspanel';$('#mapView').appendChild(p);p.addEventListener('click',terClick);p.addEventListener('change',terChange)}
+ if(typeof tab==='string')TR.tab=tab;p.style.display='block';terRender()}
+function terRender(){const p=$('#terPanel');if(!p||p.style.display==='none')return;const L=terDEM();
+ let h=`<div class="clh"><b>Análise do terreno (MDE)</b><span><button class="sm" data-t="min" title="Recolher ou abrir">${TR.min?'▢':'—'}</button> <button class="sm" data-t="close" title="Fechar">✕</button></span></div>`;if(TR.min){p.innerHTML=h;return}
+ h+=`<div class="row" style="padding:6px 10px 0"><label style="min-width:0">MDE</label><select data-t="dem" style="flex:1">${terDEMs().map(l=>`<option value="${l.id}" ${L&&l.id===L.id?'selected':''}>${esc(l.name)}</option>`).join('')}</select></div>
+ <div class="clsteps tertabs">${TER_TABS.map(([k,t])=>`<button class="${TR.tab===k?'cur':''} ${terDone(k)?'done':''}" data-t="tab" data-k="${k}">${t}</button>`).join('')}</div><div class="clb">`;
+ if(!L){p.innerHTML=h+'<p>Abra um MDE (GeoTIFF ou .hgt) em Arquivo › Abrir dados.</p></div>';return}
+ p.innerHTML=h+({mde:terTabMDE,hip:terTabHip,dec:terTabDec,ori:terTabOri,som:terTabSom,cur:terTabCur,for:terTabFor,per:terTabPer,bac:terTabBac}[TR.tab])(L)+'</div>'}
+const terRes=k=>{const id=TR.res[k];const L=id&&layerById(id);return L||null};
+const terDone=k=>k==='mde'?!!TR.stats:k==='cur'?!!terRes('curM'):k==='per'?!!TR.prof:k==='bac'?false:!!terRes(k);
+const terNum=(k,o,v,w=70,step='any')=>`<input type="number" data-t="num" data-o="${o}" data-f="${k}" value="${v}" step="${step}" style="width:${w}px">`;
+const terChk=(o,f,t)=>`<label style="min-width:0"><input type="checkbox" data-t="chk" data-o="${o}" data-f="${f}" ${TR[o][f]?'checked':''}> ${t}</label>`;
+const terSel=(o,f,opts)=>`<select data-t="sel" data-o="${o}" data-f="${f}">${opts.map(([v,t])=>`<option value="${v}" ${String(TR[o][f])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+const terZinfo=L=>{const st=rasStats(L,0);return st};
+/* ---------- quadro de classes, áreas e exportações de um raster de classes ---------- */
+function terClassBlock(L){if(!L)return'';const ar=rasAreas(L)||new Map(),tot=[...ar.values()].reduce((a,b)=>a+b,0)||1,P=layerById(TR.poly[L.id]);
+ return`<table class="clt"><thead><tr><th></th><th>Classe</th><th>Área (ha)</th><th>%</th></tr></thead><tbody>${L.style.classes.map((c,i)=>`<tr><td><span style="display:inline-block;width:14px;height:10px;background:${c.color};border:1px solid #8c959f"></span></td><td>${esc(c.label)}</td><td style="text-align:right">${fmt((ar.get(i)||0)/1e4,1)}</td><td style="text-align:right">${fmt((ar.get(i)||0)/tot*100,1)}</td></tr>`).join('')}</tbody></table>
+ <p class="cltx muted">Cores e nomes das classes podem ser editados no painel Estilo da camada “${esc(L.name)}”.</p>
+ <div class="clact" style="flex-wrap:wrap"><button class="sm" data-t="tif" data-l="${L.id}">GeoTIFF</button><button class="sm" data-t="poly" data-l="${L.id}">${P?'Refazer polígonos':'Converter em polígonos'}</button>${P?`<button class="sm" data-t="shp" data-l="${P.id}">Shapefile</button><button class="sm" data-t="gpkg" data-l="${P.id}">GeoPackage</button>`:''}<button class="sm" data-t="csv" data-l="${L.id}">Tabela (CSV)</button><button class="sm" data-t="lay" data-l="${L.id}">Quadro no layout</button></div>`}
+function terReplace(k,L){const old=terRes(k);if(old&&old!==L){const i=S.layers.indexOf(old);if(i>=0)S.layers.splice(i,1);const P=layerById(TR.poly[old.id]);if(P){S.layers.splice(S.layers.indexOf(P),1);delete TR.poly[old.id]}}TR.res[k]=L.id}
+function terAdd(k,name,band,bname,style,dem){const L=addRasterLayer(name,{...gridOf(dem),bands:[band]},[bname],dem.srcCrs,{});Object.assign(L.style,{srcRes:dem.style.srcRes,...style});if(style.mode==='class'&&style.method!=='unique'&&!style.classes)rasClassify(L);terReplace(k,L);S.active=L.id;styleChanged();renderLayers();renderStyle();return L}
+const terRanges=(br,cols,unit,dd)=>{const o=[];for(let i=0;i<br.length-1;i++)o.push({min:br[i],max:br[i+1],label:`${fmt(br[i],dd)} – ${fmt(br[i+1],dd)}${unit}`,color:cols[i]});return o};
+/* ---------- 1. MDE e estatísticas ---------- */
+function terTabMDE(L){const R=L.ras,polys=S.layers.filter(l=>l.gtype==='polygon'&&l.feats.length),st=TR.stats;
+ let h=`<p class="cltx"><b>${esc(L.name)}</b>: ${fmt(R.W)} × ${fmt(R.H)} células de ${fmt(R.rx,1)} × ${fmt(R.ry,1)} m, no SRC do projeto (${esc(crsName(S.crs))}). Funciona com ALOS PALSAR (12,5 m), SRTM e Copernicus (30 m, inclusive .hgt), TOPODATA, ANADEM e outros MDE em metros.</p>
+ <div class="row"><label>Área de análise</label><select data-t="mask" style="flex:1"><option value="">MDE inteiro</option>${polys.map(l=>`<option value="${l.id}" ${TR.maskLid===l.id?'selected':''}>Dentro de “${esc(l.name)}”</option>`).join('')}</select></div>
+ <div class="clact"><button class="pri" data-t="stats">Calcular estatísticas</button></div>`;
+ if(st){const f=(v,d=1)=>fmt(v,d);h+=`<table class="clt"><tbody>${[['Área',f(st.area/1e6,2)+' km²'],['Altitude mínima',f(st.min)+' m'],['Altitude máxima',f(st.max)+' m'],['Amplitude altimétrica',f(st.amp)+' m'],['Altitude média',f(st.mean)+' m'],['Mediana',f(st.median)+' m'],['Desvio padrão',f(st.sd)+' m'],['Integral hipsométrica',f(st.hi,3)+` (${st.hi>0.6?'relevo jovem, pouco dissecado':st.hi>0.35?'relevo maduro':'relevo senil, muito erodido'})`],['Células sem dado',fmt(st.nd)]].map(([a,b])=>`<tr><td>${a}</td><td style="text-align:right"><b>${b}</b></td></tr>`).join('')}</tbody></table>
+  <h5>Distribuição das altitudes</h5>${terHistSVG(st,360,120)}<h5>Curva hipsométrica</h5>${terHypsSVG(st,360,170)}
+  <p class="cltx muted">A curva hipsométrica (Strahler, 1952) mostra a fração da área acima de cada altitude relativa. A integral hipsométrica é a área sob a curva: ${f(st.hi,3)}.</p>
+  <div class="clact"><button class="sm" data-t="statcsv">Tabela (CSV)</button><button class="sm" data-t="statlay">Quadro e gráficos no layout</button></div>`}
+ h+=`<h5>Preparar o MDE</h5><div class="clact" style="flex-wrap:wrap"><button class="sm" data-t="voids">Preencher falhas (vazios)</button><span class="muted">ou reduzir a resolução:</span>${terSel('mde','agg',[[2,'pixel 2×'],[3,'3×'],[4,'4×']])}<button class="sm" data-t="agg">Reamostrar</button></div>
+ <p class="cltx muted">MDE grandes demoram mais em computadores modestos: recorte a área de interesse (Raster › Recortar imagem) ou reamostre para um pixel maior pela média.</p>`;return h}
+TR.mde={agg:2};
+function terHistSVG(st,W,H){const h=st.hist,NB=h.length,mx=Math.max(...h)||1,l=34,b=18,bw=(W-l-6)/NB;let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;font:9px sans-serif">`;
+ h.forEach((v,i)=>{const y=(H-b)*(1-v/mx);o+=`<rect x="${(l+i*bw).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw+0.3).toFixed(1)}" height="${(H-b-y).toFixed(1)}" fill="${rampAt(TER_HYP['Hipsométrica clássica'],i/(NB-1))}"/>`});
+ o+=`<line x1="${l}" x2="${W-6}" y1="${H-b}" y2="${H-b}" stroke="#57606a"/><text x="${l}" y="${H-5}" fill="#57606a">${fmt(st.min,0)} m</text><text x="${W-6}" y="${H-5}" text-anchor="end" fill="#57606a">${fmt(st.max,0)} m</text></svg>`;return o}
+function terHypsSVG(st,W,H){const l=34,b=26,t=6,r=8,X=v=>l+v*(W-l-r),Y=v=>t+(1-v)*(H-t-b);let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;font:9px sans-serif">`;
+ for(const v of[0,0.25,0.5,0.75,1])o+=`<line x1="${X(0)}" x2="${X(1)}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eaeef2"/><text x="${l-3}" y="${Y(v)+3}" text-anchor="end" fill="#57606a">${fmt(v,2)}</text><text x="${X(v)}" y="${H-b+11}" text-anchor="middle" fill="#57606a">${fmt(v,2)}</text>`;
+ // eixo x: área relativa acima (a/A); eixo y: altura relativa (h/H)
+ o+=`<path d="${st.curve.map(([hr,ar],i)=>(i?'L':'M')+X(ar).toFixed(1)+','+Y(hr).toFixed(1)).join('')}" fill="none" stroke="#a0612d" stroke-width="2"/><text x="${(l+W-r)/2}" y="${H-3}" text-anchor="middle" fill="#24292f">área relativa (a/A)</text><text x="9" y="${t+(H-t-b)/2}" transform="rotate(-90 9 ${t+(H-t-b)/2})" text-anchor="middle" fill="#24292f">altura relativa (h/H)</text></svg>`;return o}
+function terMask(L){if(!TR.maskLid)return null;const P=layerById(TR.maskLid);if(!P)return null;const G=gridOf(L),m=new Uint8Array(G.W*G.H);for(const f of P.feats)zonalScan(G,f,p=>m[p]=1);return m}
+async function terStatsRun(L){const R=L.ras;TR.stats=await terRunW('terStats',[R.bands[0],terMask(L),R.rx,R.ry],'Calculando as estatísticas…');TR.statsName=L.name+(TR.maskLid?' — '+layerById(TR.maskLid).name:'');terRender()}
+/* ---------- 2. hipsometria ---------- */
+function terTabHip(L){const st=terZinfo(L),o=TR.hip;if(o.step==null)o.step=niceStep(st.max-st.min,8);if(o.n==null)o.n=8;if(o.list==null)o.list='';
+ return`<p class="cltx">O <b>mapa hipsométrico</b> divide o terreno em faixas de altitude com cores convencionais (verde nas partes baixas, amarelo e marrom nas altas). Altitudes do MDE: ${fmt(st.min,0)} a ${fmt(st.max,0)} m.</p>
+ <div class="row"><label>Intervalos</label>${terSel('hip','m',[['step','Equidistância (m)'],['n','Número de classes iguais'],['quantile','Quantis (mesma área)'],['manual','Limites definidos por mim']])}</div>
+ ${o.m==='step'?`<div class="row"><label>Equidistância</label>${terNum('step','hip',o.step)} m <span class="muted">${Math.ceil((st.max-st.min)/o.step)+1} classes, aprox.</span></div>`:o.m==='manual'?`<div class="row"><label>Limites (m)</label><input type="text" data-t="txt" data-o="hip" data-f="list" value="${esc(o.list)}" placeholder="ex.: 400, 600, 800, 1000" style="flex:1"></div>`:`<div class="row"><label>Classes</label>${terNum('n','hip',o.n,60,1)}</div>`}
+ <div class="row"><label>Cores</label>${terSel('hip','pal',Object.keys(TER_HYP).map(k=>[k,k]))}</div>
+ <div class="row">${terChk('hip','shade','Sobre o relevo sombreado (efeito tridimensional)')}</div>
+ <div class="clact"><button class="pri" data-t="hip">Gerar mapa hipsométrico</button></div>${terClassBlock(terRes('hip'))}`}
+async function terHipRun(L){const st=rasStats(L,0),o=TR.hip;let br=[];
+ if(o.m==='step'){const s=+o.step||niceStep(st.max-st.min,8);if((st.max-st.min)/s>40)return toast('Equidistância pequena demais: dá mais de 40 classes.',5000);const s0=Math.floor(st.min/s);for(let k=s0;k*s<st.max;k++)br.push(+(k*s).toPrecision(12));br.push(+((s0+br.length)*s).toPrecision(12))}
+ else if(o.m==='manual'){const v=String(o.list).split(/[;\s]+|,(?=\s)|,(?!\d)/).map(x=>+x.replace(',','.')).filter(x=>isFinite(x)&&x>st.min&&x<st.max).sort((a,b)=>a-b);if(!v.length)return toast('Informe limites entre '+fmt(st.min,0)+' e '+fmt(st.max,0)+' m, separados por ponto e vírgula ou espaço.',6000);br=[Math.floor(st.min),...new Set(v),Math.ceil(st.max)]}
+ else{const n=Math.max(2,Math.min(30,o.n|0));if(o.m==='n'){for(let i=0;i<=n;i++)br.push(st.min+(st.max-st.min)*i/n)}else{const Z=L.ras.bands[0],a=[];const step=Math.max(1,Math.floor(Z.length/200000));for(let i=0;i<Z.length;i+=step)if(Z[i]===Z[i])a.push(Z[i]);a.sort((x,y)=>x-y);for(let i=0;i<=n;i++)br.push(a[Math.min(a.length-1,Math.floor(i/n*(a.length-1)))]);br[0]=st.min;br[n]=st.max;br=[...new Set(br)]}}
+ const dd=br.every(v=>Math.abs(v-Math.round(v))<1e-9)?0:1,pal=TER_HYP[o.pal]||TER_HYP['Hipsométrica clássica'],cl=terRanges(br,br.slice(1).map((_,i)=>rampAt(pal,br.length<=2?0.5:i/(br.length-2))),' m',dd);
+ const H2=terAdd('hip',`${L.name} — hipsometria`,L.ras.bands[0],'Altitude',{mode:'class',method:'manual',classes:cl,legendName:'Altitude (m)',op:1},L);
+ if(o.shade){let Sh=terRes('som');if(!Sh)Sh=await terShadeRun(L,true);if(Sh){H2.style.op=0.65;const i=S.layers.indexOf(H2);S.layers.splice(i,1);S.layers.splice(S.layers.indexOf(Sh),0,H2);Sh.visible=true}}
+ S.active=H2.id;styleChanged();renderLayers();renderStyle();terRender();toast(`Mapa hipsométrico com ${cl.length} classes. Ajuste cores e rótulos no painel Estilo; a legenda e as áreas vão para o layout.`,6000)}
+/* ---------- 3. declividade ---------- */
+function terTabDec(L){const o=TR.dec,sch=TER_SLOPE[o.sch];if(o.list==null)o.list='';
+ return`<p class="cltx">Declividade pelo método de Horn (o mesmo do QGIS, GDAL e ArcGIS), em ${o.u==='pct'?'porcentagem':'graus'}. 100% = 45°.</p>
+ <div class="row"><label>Unidade</label>${terSel('dec','u',[['pct','porcentagem (%)'],['deg','graus (°)']])}</div>
+ <div class="row"><label>Classes</label>${terSel('dec','sch',[...Object.entries(TER_SLOPE).map(([k,v])=>[k,v[0]]),['manual','Limites definidos por mim'],['cont','Sem classes (contínuo)']])}</div>
+ ${o.sch==='manual'?`<div class="row"><label>Limites (${o.u==='pct'?'%':'°'})</label><input type="text" data-t="txt" data-o="dec" data-f="list" value="${esc(o.list)}" placeholder="ex.: 3; 8; 20; 45" style="flex:1"></div>`:''}
+ ${sch?`<p class="cltx muted">${sch[2].map(c=>esc(c[2])).join(' · ')}</p>`:''}
+ <div class="clact"><button class="pri" data-t="dec">Gerar mapa de declividade</button></div>${terRes('dec')?(()=>{const D=terRes('dec'),s=rasStats(D,0);return`<p class="clok">✓ média ${fmt(s.mean,1)}${D.style.units}, máxima ${fmt(s.max,1)}${D.style.units}</p>`+(D.style.mode==='class'?terClassBlock(D):`<div class="clact"><button class="sm" data-t="rtif" data-l="${D.id}">GeoTIFF (valores)</button></div>`)})():''}`}
+async function terDecRun(L){const o=TR.dec,R=L.ras,u=o.u,sl=await terRunWSlope(R,u),un=u==='deg'?'°':'%';
+ const conv=(v,from)=>from===u||v>=1e5?v:from==='pct'?Math.atan(v/100)*180/Math.PI:Math.tan(Math.min(v,89.999)*Math.PI/180)*100;
+ let st={mode:'gray',ramp:'Declividade',stretch:'p2',units:un,legendName:`Declividade (${un})`};
+ if(o.sch!=='cont'){let cl;if(o.sch==='manual'){const v=String(o.list).split(/[;\s]+/).map(x=>+x.replace(',','.')).filter(x=>isFinite(x)&&x>0).sort((a,b)=>a-b);if(!v.length)return toast('Informe os limites das classes.',4000);const br=[0,...new Set(v),u==='deg'?90.1:1e6],cols=rampN('Amarelo–Vermelho',br.length-1);cl=br.slice(0,-1).map((a,i)=>({min:a,max:br[i+1],label:i===br.length-2?`Acima de ${fmt(a,1)}${un}`:`${fmt(a,1)} – ${fmt(br[i+1],1)}${un}`,color:i===0?'#1a9641':cols[i]}))}
+  else{const[t,from,cs]=TER_SLOPE[o.sch];cl=cs.map(([a,b,l,c])=>({min:conv(a,from),max:conv(b,from),label:l,color:c}))}
+  st={mode:'class',method:'manual',classes:cl,units:un,legendName:o.sch==='manual'?`Declividade (${un})`:TER_SLOPE[o.sch][0].replace(/:.*$/,'')}}
+ const D=terAdd('dec',`${L.name} — declividade (${un})`,sl,'Declividade',st,L);terRender()}
+async function terRunWSlope(R,u){return await rasBusy('Calculando a declividade…',async()=>hornSlope(R.bands[0],R.W,R.H,R.rx,R.ry,u,1))}
+/* ---------- 4. orientação das vertentes ---------- */
+function terTabOri(L){const o=TR.ori,A=terRes('ori');return`<p class="cltx">A <b>orientação</b> (aspecto) é a direção para onde a encosta está voltada (azimute da maior declividade, a partir do norte). No Hemisfério Sul, as faces voltadas para o norte recebem mais radiação solar, ficando mais quentes e secas; as voltadas para o sul são mais úmidas e sombreadas.</p>
+ <div class="row"><label>Plano abaixo de</label>${terNum('flat','ori',o.flat,60)}° de declividade</div><div class="row">${terChk('ori','cont','Criar também a camada contínua (0° a 360°)')}</div>
+ <div class="clact"><button class="pri" data-t="ori">Gerar mapa de orientação</button></div>${A?`<h5>Rosa das orientações (% da área)</h5>${terRoseSVG(A,260)}<div class="clact"><button class="sm" data-t="roselay">Rosa no layout</button></div>`+terClassBlock(A):''}`}
+async function terOriRun(L){const R=L.ras,o=TR.ori,A=await terRunW('terAspect',[R.bands[0],R.W,R.H,R.rx,R.ry,+o.flat||0],'Calculando a orientação das vertentes…'),C=terAspectCodes(A);
+ terAdd('ori',`${L.name} — orientação das vertentes`,C,'Orientação',{mode:'class',method:'unique',classes:TER_ASP.map(([l,c],i)=>({v:i+1,min:i+1,max:i+1,label:l,color:c})),legendName:'Orientação das vertentes'},L);
+ if(o.cont){const D=terAdd('oriC',`${L.name} — orientação (°)`,A,'Azimute',{mode:'gray',ramp:'Viridis',stretch:'manual',min:0,max:360,units:'°',legendName:'Orientação (°)'},L);D.visible=false;S.active=TR.res.ori}renderLayers();terRender()}
+function terRoseSVG(A,W){const ar=rasAreas(A)||new Map(),tot=[...ar.values()].reduce((a,b)=>a+b,0)||1,v=[1,2,3,4,5,6,7,8].map(i=>(ar.get(i)||0)/tot*100),mx=Math.max(...v)||1,c=W/2,R=W/2-24;let o=`<svg viewBox="0 0 ${W} ${W}" style="width:${W}px;max-width:100%;display:block;margin:auto;font:10px sans-serif">`;
+ for(const f of[0.25,0.5,0.75,1])o+=`<circle cx="${c}" cy="${c}" r="${R*f}" fill="none" stroke="#d0d7de"/>`;o+=`<text x="${c+3}" y="${c-R-2}" fill="#8c959f">${fmt(mx,0)}%</text>`;
+ v.forEach((p,k)=>{const a0=(k*45-22.5)*Math.PI/180,a1=(k*45+22.5)*Math.PI/180,r=R*p/mx,P=a=>[c+r*Math.sin(a),c-r*Math.cos(a)];const[x0,y0]=P(a0),[x1,y1]=P(a1);o+=`<path d="M${c},${c}L${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}Z" fill="${TER_ASP[k+1][1]}" stroke="#57606a" stroke-width="0.6"/>`;
+  const la=k*45*Math.PI/180;o+=`<text x="${c+(R+13)*Math.sin(la)}" y="${c-(R+13)*Math.cos(la)+3}" text-anchor="middle" fill="#24292f"><tspan font-weight="bold">${['N','NE','L','SE','S','SO','O','NO'][k]}</tspan></text>`});
+ return o+`<text x="2" y="${W-3}" fill="#57606a">plano: ${fmt((ar.get(0)||0)/tot*100,1)}%</text></svg>`}
+/* ---------- 5. relevo sombreado ---------- */
+function terTabSom(L){const o=TR.som;return`<p class="cltx">O <b>relevo sombreado</b> simula a iluminação do terreno por uma fonte de luz. O padrão cartográfico é luz vinda do noroeste (azimute 315°) a 45° de elevação. O <b>multidirecional</b> combina luzes de quatro direções e mostra melhor as feições em todas as orientações.</p>
+ <div class="row"><label>Método</label><select data-t="sel" data-o="som" data-f="multi"><option value="1" ${o.multi?'selected':''}>Multidirecional</option><option value="" ${o.multi?'':'selected'}>Uma direção (Horn)</option></select></div>
+ ${o.multi?'':`<div class="row"><label>Azimute da luz</label>${terNum('az','som',o.az,60)}° <span class="muted">0 = norte, 90 = leste</span></div>`}
+ <div class="row"><label>Elevação da luz</label>${terNum('alt','som',o.alt,60)}°</div>
+ <div class="row"><label>Exagero vertical</label>${terNum('z','som',o.z,60)} <span class="muted">use 2 a 5 em relevo suave</span></div>
+ <div class="row">${terChk('som','comb','Colocar a hipsometria por cima, semitransparente')}</div>
+ <div class="clact"><button class="pri" data-t="som">Gerar relevo sombreado</button>${terRes('som')?`<button class="sm" data-t="rtif" data-l="${TR.res.som}">GeoTIFF</button>`:''}</div>`}
+async function terShadeRun(L,quiet){const R=L.ras,o=TR.som,A=await terRunW('terShade',[R.bands[0],R.W,R.H,R.rx,R.ry,+o.z||1,+o.az||315,+o.alt||45,!!o.multi],'Calculando o relevo sombreado…');
+ const Sh=terAdd('som',`${L.name} — relevo sombreado`,A,'Sombreamento',{mode:'gray',ramp:'Cinza',stretch:'minmax',showInLegend:false,legendName:'Relevo sombreado'},L);
+ // o sombreado fica abaixo das demais camadas derivadas do MDE
+ const i=S.layers.indexOf(Sh);S.layers.splice(i,1);const dem=S.layers.indexOf(L);S.layers.splice(dem>=0?dem:S.layers.length,0,Sh);
+ if(!quiet&&o.comb){const Hp=terRes('hip');if(Hp){Hp.style.op=0.65;Hp.visible=true;const j=S.layers.indexOf(Hp);S.layers.splice(j,1);S.layers.splice(S.layers.indexOf(Sh),0,Hp)}}
+ styleChanged();renderLayers();if(!quiet)terRender();return Sh}
+/* ---------- 6. curvas de nível ---------- */
+function terTabCur(L){const st=terZinfo(L),o=TR.cur;if(o.iv==null)o.iv=niceStep(st.max-st.min,25);if(o.minLen==null)o.minLen=Math.round(L.ras.rx*6);const n=Math.floor(st.max/o.iv)-Math.ceil(st.min/o.iv)+1,M=terRes('curM'),I=terRes('curI');
+ return`<p class="cltx">Curvas de nível por interpolação linear entre os centros das células (quadrados marchantes), com generalização e suavização. As <b>curvas mestras</b> (a cada ${o.master} curvas) saem numa camada própria, mais grossa e rotulada com a cota, como nas cartas topográficas.</p>
+ <div class="row"><label>Equidistância</label>${terNum('iv','cur',o.iv)} m <span class="muted">${fmt(n)} cotas entre ${fmt(st.min,0)} e ${fmt(st.max,0)} m</span></div>
+ <div class="row"><label>Cota de referência</label>${terNum('base','cur',o.base)} m <label style="min-width:0">Mestra a cada</label>${terNum('master','cur',o.master,50,1)}</div>
+ <div class="row"><label>Suavização</label>${terSel('cur','smooth',[[0,'Nenhuma'],[1,'Leve'],[2,'Forte']])}<label style="min-width:0">Remover menores que</label>${terNum('minLen','cur',o.minLen,60)} m</div>
+ <p class="cltx muted">Regra prática: equidistância de 1/2000 da escala (1:50.000 → 25 m; 1:25.000 → 10 m). Curvas mais densas que a resolução do MDE (${fmt(L.ras.rx,0)} m) não trazem informação nova.</p>
+ <div class="clact"><button class="pri" data-t="cur">Gerar curvas de nível</button></div>
+ ${M||I?`<p class="clok">✓ ${fmt((M?M.feats.length:0)+(I?I.feats.length:0))} linhas: ${M?`${fmt(M.feats.length)} mestras`:''}${I?` e ${fmt(I.feats.length)} intermediárias`:''}.</p><div class="clact" style="flex-wrap:wrap">${[M,I].filter(Boolean).map(X=>`<button class="sm" data-t="shp" data-l="${X.id}">${X===M?'Mestras':'Intermediárias'}: Shapefile</button><button class="sm" data-t="gpkg" data-l="${X.id}">GeoPackage</button>`).join('')}</div>`:''}`}
+async function terCurRun(L){const R=L.ras,o=TR.cur,iv=+o.iv;if(!(iv>0))return toast('Informe a equidistância.',4000);const st=rasStats(L,0);if((st.max-st.min)/iv>2000)return toast('Equidistância pequena demais para a amplitude do MDE.',5000);
+ const r=await terRunW('terContours',[R.bands[0],R.W,R.H,R.x0,R.y0,R.rx,R.ry,+o.base||0,iv,R.rx*0.3,+o.smooth||0,+o.minLen||0],'Traçando as curvas de nível…');
+ const mst=Math.max(1,o.master|0),fM=[],fI=[];for(let k=0;k<r.z.length;k++){const a=r.off[k],b=r.off[k+1],pts=[];for(let q=a;q<b;q++)pts.push([r.xy[q*2],r.xy[q*2+1]]);const z=r.z[k],lev=Math.round((z-(+o.base||0))/iv),isM=lev%mst===0;(isM?fM:fI).push({g:[pts],p:{COTA:Math.round(z*1000)/1000,TIPO:isM?'Mestra':'Intermediária'}})}
+ if(!fM.length&&!fI.length)return toast('Nenhuma curva gerada: confira a equidistância e a cota de referência.',5000);
+ for(const k of['curM','curI']){const X=terRes(k);if(X)S.layers.splice(S.layers.indexOf(X),1);delete TR.res[k]}
+ const mk=async(nm,feats,k,sty)=>{if(!feats.length)return;await addLayer({name:nm,gtype:'line',feats,fields:[{name:'COTA',t:'N'},{name:'TIPO',t:'C'}],crs:S.crs,note:'curvas de nível do MDE'});const X=S.layers.find(l=>l.feats===feats);TR.res[k]=X.id;Object.assign(X.style,sty)};
+ await mk(`Curvas de nível — intermediárias (${fmt(iv)} m)`,fI,'curI',{fill:'#b07d48',lw:0.15,legendName:`Curvas de nível (equidistância ${fmt(iv)} m)`,showInLegend:!fM.length});
+ await mk(`Curvas de nível — mestras (${fmt(iv*mst)} m)`,fM,'curM',{fill:'#8c510a',lw:0.35,legendName:`Curvas mestras (${fmt(iv*mst)} m)`,lbl:{field:'COTA',fs:6,color:'#6b3d07',halo:true,avoid:true}});
+ styleChanged();renderLayers();renderStyle();terRender();toast(`${fmt(fM.length+fI.length)} curvas de nível geradas. As mestras são rotuladas com a cota; mude estilo e rótulos no painel Estilo.`,6000)}
+/* ---------- 7. formas do relevo ---------- */
+function terTabFor(L){const o=TR.form;if(o.rad==null)o.rad=Math.round(Math.min(60,Math.max(3,500/L.ras.rx))*L.ras.rx);const cells=Math.max(1,Math.round(o.rad/L.ras.rx));
+ return`<div class="row"><label style="min-width:0"><input type="radio" name="tfm" data-t="sel" data-o="form" data-f="m" value="geo" ${o.m==='geo'?'checked':''}> <b>Geomorfons</b> (10 formas)</label><label style="min-width:0"><input type="radio" name="tfm" data-t="sel" data-o="form" data-f="m" value="curv" ${o.m==='curv'?'checked':''}> <b>Curvaturas</b> (9 formas do terreno)</label></div>
+ ${o.m==='geo'?`<p class="cltx">Os <b>geomorfons</b> (Jasiewicz e Stepinski, 2013; GRASS r.geomorphon) comparam cada célula com o horizonte em 8 direções e a classificam como plano, pico, crista, ombro, esporão, encosta, concavidade, sopé, vale ou depressão. O raio de busca define a escala das formas: maior raio, formas maiores.</p>
+ <div class="row"><label>Raio de busca</label>${terNum('rad','form',o.rad)} m <span class="muted">${cells} células</span></div><div class="row"><label>Limiar de planura</label>${terNum('flat','form',o.flat,60)}°</div>
+ ${cells>40?'<p class="cltx" style="color:#9a6700">Raio grande: o cálculo demora mais em computadores modestos.</p>':''}`
+ :`<p class="cltx">Combina a <b>curvatura vertical</b> (perfil da vertente: côncavo, retilíneo, convexo) com a <b>curvatura horizontal</b> (fluxo: convergente, planar, divergente), como as formas do terreno do TOPODATA (Valeriano, 2008). As curvaturas são calculadas em °/m; os limiares abaixo são valores iniciais, ajustáveis à área de estudo.</p>
+ <div class="row"><label>Vertical: retilíneo entre</label>${terNum('v0','form',o.v0)} e ${terNum('v1','form',o.v1)} °/m</div>
+ <div class="row"><label>Horizontal: planar entre</label>${terNum('h0','form',o.h0)} e ${terNum('h1','form',o.h1)} °/m</div>
+ <div class="row">${terChk('form','sm','Suavizar o MDE (3 × 3) antes, para reduzir o ruído')}</div><div class="row">${terChk('form','cont','Criar também as camadas de curvatura (valores contínuos)')}</div>`}
+ <div class="clact"><button class="pri" data-t="for">Identificar formas do relevo</button></div>${terClassBlock(terRes('for'))}`}
+async function terForRun(L){const R=L.ras,o=TR.form;
+ if(o.m==='geo'){const cells=Math.max(1,Math.round((+o.rad||500)/R.rx));const g=await terRunW('terGeomorphon',[R.bands[0],R.W,R.H,R.rx,R.ry,cells,+o.flat||1],`Geomorfons (raio de ${cells} células)…`),B=new Float32Array(g.length);for(let i=0;i<g.length;i++)B[i]=g[i]||NaN;
+  terAdd('for',`${L.name} — geomorfons (${fmt(cells*R.rx)} m)`,B,'Forma',{mode:'class',method:'unique',classes:TER_GEO.map(([l,c],i)=>({v:i+1,min:i+1,max:i+1,label:l,color:c})),legendName:'Formas do relevo (geomorfons)'},L)}
+ else{const r=await terRunW('terCurv',[R.bands[0],R.W,R.H,R.rx,R.ry,!!o.sm],'Calculando as curvaturas…'),B=new Float32Array(r.cv.length).fill(NaN);
+  for(let i=0;i<B.length;i++){const v=r.cv[i],h=r.ch[i];if(v!==v||h!==h)continue;const vi=v<o.v0?0:v>o.v1?2:1,hi=h<o.h0?0:h>o.h1?2:1;B[i]=hi*3+vi+1}
+  terAdd('for',`${L.name} — formas do terreno (curvaturas)`,B,'Forma',{mode:'class',method:'unique',classes:TER_CURV.map(([l,c],i)=>({v:i+1,min:i+1,max:i+1,label:l,color:c})),legendName:'Formas do terreno'},L);
+  if(o.cont){const a=terAdd('curvV',`${L.name} — curvatura vertical (°/m)`,r.cv,'Curvatura vertical',{mode:'gray',ramp:'Marrom–Azul (divergente)',stretch:'p2',units:'°/m',legendName:'Curvatura vertical (°/m)'},L);a.visible=false;const b=terAdd('curvH',`${L.name} — curvatura horizontal (°/m)`,r.ch,'Curvatura horizontal',{mode:'gray',ramp:'Marrom–Azul (divergente)',stretch:'p2',units:'°/m',legendName:'Curvatura horizontal (°/m)'},L);b.visible=false;S.active=TR.res.for;renderLayers()}}
+ terRender()}
+/* ---------- 8. perfis topográficos ---------- */
+function terTabPer(L){const o=TR.per,lines=S.layers.filter(l=>l.gtype==='line'&&l.feats.length&&!/^Curvas de nível/.test(l.name)),P=TR.prof;
+ let h=`<p class="cltx">O <b>perfil topográfico</b> mostra a altitude ao longo de uma linha. O <b>longitudinal</b> segue a linha (um rio, uma estrada, um divisor); os <b>transversais</b> cortam a linha em ângulo reto, a intervalos regulares, como as seções de um vale.</p>
+ <div class="row"><label>Linha</label><select data-t="sel" data-o="per" data-f="src" style="flex:1"><option value="draw" ${o.src==='draw'?'selected':''}>Desenhar no mapa</option>${lines.map(l=>`<option value="${l.id}" ${o.src===l.id?'selected':''}>Camada “${esc(l.name)}”${S.sel&&S.sel.l===l.id?' (feição selecionada)':` (${l.feats.length>12?'12 primeiras':'todas as'} feições)`}</option>`).join('')}</select></div>
+ <div class="row"><label style="min-width:0"><input type="radio" name="tpk" data-t="sel" data-o="per" data-f="kind" value="long" ${o.kind==='long'?'checked':''}> Longitudinal</label><label style="min-width:0"><input type="radio" name="tpk" data-t="sel" data-o="per" data-f="kind" value="trans" ${o.kind==='trans'?'checked':''}> Transversais</label></div>
+ ${o.kind==='trans'?`<div class="row"><label>A cada</label>${terNum('sp','per',o.sp)} m <label style="min-width:0">comprimento para cada lado</label>${terNum('half','per',o.half)} m</div>`:''}
+ <div class="clact"><button class="pri" data-t="per">${o.src==='draw'?'Desenhar e gerar perfil':'Gerar perfil'}</button></div>`;
+ if(P){h+=`<h5>${esc(P.title)}</h5>${terProfSVG(P,400,230)}<table class="clt"><thead><tr><th>Perfil</th><th>Compr. (m)</th><th>Mín.</th><th>Máx.</th><th>Desnível</th><th>Decl. média</th></tr></thead><tbody>${P.profs.slice(0,14).map(p=>`<tr><td style="color:${p.color};font-weight:600">${esc(p.name)}</td><td style="text-align:right">${fmt(p.st.len,0)}</td><td style="text-align:right">${fmt(p.st.min,0)}</td><td style="text-align:right">${fmt(p.st.max,0)}</td><td style="text-align:right">${fmt(p.st.max-p.st.min,0)}</td><td style="text-align:right">${fmt(p.st.slope,1)}%</td></tr>`).join('')}</tbody></table>
+  <div class="clact"><button class="sm" data-t="pbig">Ampliar</button><button class="sm" data-t="pcsv">Tabela (CSV)</button><button class="sm" data-t="play">Perfil no layout</button></div>`}
+ return h}
+function terSample(R,Z,x,y){const fx=(x-R.x0)/R.rx-0.5,fy=(R.y0-y)/R.ry-0.5,c=Math.floor(fx),r=Math.floor(fy),u=fx-c,v=fy-r,W=R.W,H=R.H;if(c<-1||r<-1||c>=W||r>=H)return NaN;
+ const g=(cc,rr)=>{cc=Math.max(0,Math.min(W-1,cc));rr=Math.max(0,Math.min(H-1,rr));return Z[rr*W+cc]};const a=g(c,r),b=g(c+1,r),cc=g(c,r+1),d=g(c+1,r+1);
+ if(a!==a||b!==b||cc!==cc||d!==d){const n=g(Math.round(fx),Math.round(fy));return n}return a*(1-u)*(1-v)+b*u*(1-v)+cc*(1-u)*v+d*u*v}
+function terProfile(R,Z,pts,step){const d=[],z=[],xy=[];let acc=0;for(let k=0;k<pts.length-1;k++){const[x0,y0]=pts[k],[x1,y1]=pts[k+1],L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(L/step));for(let i=k?1:0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;d.push(acc+L*t);z.push(terSample(R,Z,x,y));xy.push([x,y])}acc+=L}
+ let mn=Infinity,mx=-Infinity,up=0,dn=0,l3=0,sl=0,ns=0;for(let i=0;i<z.length;i++){const v=z[i];if(v!==v)continue;if(v<mn)mn=v;if(v>mx)mx=v;if(i&&z[i-1]===z[i-1]){const dz=v-z[i-1],dd=d[i]-d[i-1];if(dz>0)up+=dz;else dn-=dz;l3+=Math.hypot(dz,dd)-dd;if(dd>0){sl+=Math.abs(dz)/dd;ns++}}}
+ return{d,z,xy,st:{len:acc,len3:acc+l3,min:mn,max:mx,up,dn,z0:z.find(v=>v===v),z1:[...z].reverse().find(v=>v===v),slope:ns?sl/ns*100:0}}}
+function terProfSVG(P,W,H,big){const l=big?52:40,r=10,t=10,b=big?40:32,all=P.profs,xs=all.flatMap(p=>[p.off,p.off+p.st.len]),x0=Math.min(...xs),x1=Math.max(...xs);let lo=Infinity,hi=-Infinity;for(const p of all){lo=Math.min(lo,p.st.min);hi=Math.max(hi,p.st.max)}if(!isFinite(lo)){lo=0;hi=1}
+ const span=Math.max(1,hi-lo),stp=niceStep(span,5);lo=Math.floor(lo/stp)*stp;hi=Math.ceil(hi/stp)*stp;if(hi===lo)hi=lo+stp;const km=x1-x0>5000,X=v=>l+(v-x0)/((x1-x0)||1)*(W-l-r),Y=v=>t+(1-(v-lo)/(hi-lo))*(H-t-b),fs=big?11:9;
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;display:block;font:${fs}px sans-serif;background:#fff">`;
+ for(let v=lo;v<=hi+1e-9;v+=stp)o+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eaeef2"/><text x="${l-4}" y="${Y(v)+3}" text-anchor="end" fill="#57606a">${fmt(v,0)}</text>`;
+ const xst=niceStep((x1-x0)||1,6);for(let v=Math.ceil(x0/xst)*xst;v<=x1+1e-9;v+=xst)o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${H-b}" stroke="#f3f4f6"/><text x="${X(v)}" y="${H-b+12}" text-anchor="middle" fill="#57606a">${km?fmt(v/1000,xst<1000?1:0):fmt(v,0)}</text>`;
+ if(all.length===1){const p=all[0];let d='';p.z.forEach((v,i)=>{if(v===v)d+=(d?'L':'M')+X(p.off+p.d[i]).toFixed(1)+','+Y(v).toFixed(1)});if(d)o+=`<path d="${d}L${X(p.off+p.d.at(-1)).toFixed(1)},${H-b}L${X(p.off).toFixed(1)},${H-b}Z" fill="#e8d8c3"/>`}
+ for(const p of all){let d='',pen=false;p.z.forEach((v,i)=>{if(v!==v){pen=false;return}d+=(pen?'L':'M')+X(p.off+p.d[i]).toFixed(1)+','+Y(v).toFixed(1);pen=true});o+=`<path d="${d}" fill="none" stroke="${all.length===1?'#7a4a2a':p.color}" stroke-width="${big?1.8:1.4}"/>`}
+ if(P.centered)o+=`<line x1="${X(0)}" x2="${X(0)}" y1="${t}" y2="${H-b}" stroke="#1f6feb" stroke-dasharray="3 3"/>`;
+ const ve=((x1-x0)/(W-l-r))/((hi-lo)/(H-t-b));o+=`<text x="${(l+W-r)/2}" y="${H-4}" text-anchor="middle" fill="#24292f">${P.centered?'distância da linha de referência':'distância'} (${km?'km':'m'}) · exagero vertical ≈ ${fmt(ve,ve<10?1:0)}×</text><text x="10" y="${t+(H-t-b)/2}" transform="rotate(-90 10 ${t+(H-t-b)/2})" text-anchor="middle" fill="#24292f">altitude (m)</text>`;
+ if(all.length>1&&big)o+=all.slice(0,14).map((p,i)=>`<text x="${W-r-4}" y="${t+12+i*(fs+3)}" text-anchor="end" fill="${p.color}" font-weight="bold">${esc(p.name)}</text>`).join('');return o+'</svg>'}
+async function terDrawLine(){let L=layerById(TR.lineLid);if(!L){L={id:nid('L'),name:'Linhas de perfil',gtype:'line',feats:[],fields:[{name:'NOME',t:'C'}],visible:true,srcCrs:crsName(S.crs),style:defaultStyle('line',0)};Object.assign(L.style,{fill:'#d62728',lw:0.45,legendName:'Linhas de perfil'});H.push({k:'layer',op:'add',L,idx:0},()=>S.layers.unshift(L));TR.lineLid=L.id;renderLayers()}
+ const pts=[],f={g:[pts],p:{NOME:'Perfil '+(L.feats.length+1)}};let added=false;
+ for(;;){const p=await pickPoint(`Perfil: clique o ${pts.length+1}º ponto da linha${pts.length>=2?' — Esc termina':''}.`);if(!p)break;pts.push(p);if(pts.length===2){L.feats.push(f);added=true}if(added){f.bb=bboxOf(f.g);S.dataVer++;redraw()}}
+ if(pts.length<2){if(added)L.feats.pop();toast('Perfil cancelado: a linha precisa de ao menos 2 pontos.',4000);return null}S.dirty=true;renderTable();return{L,feats:[f]}}
+function terTransects(f,sp,half){const P=f.g[0];let tot=0;const cum=[0];for(let k=1;k<P.length;k++){tot+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);cum.push(tot)}const out=[];if(tot<=0)return out;
+ const n=Math.max(1,Math.floor(tot/sp)),off=(tot-(n-1)*sp)/2;for(let i=0;i<n;i++){const s=off+i*sp;let k=1;while(k<P.length-1&&cum[k]<s)k++;const L=cum[k]-cum[k-1]||1,t=(s-cum[k-1])/L,[ax,ay]=P[k-1],[bx,by]=P[k],x=ax+(bx-ax)*t,y=ay+(by-ay)*t,tx=(bx-ax)/L,ty=(by-ay)/L,nx=ty,ny=-tx;
+  out.push({g:[[[x-nx*half,y-ny*half],[x+nx*half,y+ny*half]]],p:{NOME:'T'+(i+1),DIST_M:Math.round(s)}})}return out}
+async function terPerRun(L){const o=TR.per,R=L.ras,Z=R.bands[0];let feats;
+ if(o.src==='draw'){const r=await terDrawLine();if(!r)return;feats=r.feats}else{const Ll=layerById(o.src);if(!Ll)return;feats=S.sel&&S.sel.l===Ll.id?[Ll.feats[S.sel.i]]:Ll.feats.slice(0,12)}
+ let centered=false,title='Perfil longitudinal';
+ if(o.kind==='trans'){const base=feats[0],tr=terTransects(base,+o.sp||200,+o.half||500);if(!tr.length)return toast('Linha curta demais para os perfis transversais.',4000);
+  const old=layerById(TR.transLid);if(old)S.layers.splice(S.layers.indexOf(old),1);await addLayer({name:'Perfis transversais',gtype:'line',feats:tr,fields:[{name:'NOME',t:'C'},{name:'DIST_M',t:'N'}],crs:S.crs,note:'perpendiculares à linha de referência'});
+  const T=S.layers.find(l=>l.feats===tr);TR.transLid=T.id;Object.assign(T.style,{fill:'#1f6feb',lw:0.3,lbl:{field:'NOME',fs:6,color:'#1f3a8a',halo:true}});styleChanged();feats=tr;centered=true;title=`Perfis transversais (a cada ${fmt(+o.sp)} m)`}
+ const step=Math.min(R.rx,R.ry),profs=feats.map((f,i)=>{const pts=f.g.reduce((a,p)=>a.concat(p),[]),pr=terProfile(R,Z,pts,step);return{...pr,name:String(f.p.NOME??f.p.NOME_RIO??('Perfil '+(i+1))),color:DISTINCT[i%DISTINCT.length],off:centered?-(+o.half||500):0,xy:pr.xy}});
+ if(profs.length===1&&o.kind==='long')title=`Perfil longitudinal — ${profs[0].name}`;TR.prof={profs,centered,title,dem:L.name};terRender();toast(`${profs.length} perfil(is) gerado(s).`,3000)}
+async function terProfBig(){const P=TR.prof;await modal(esc(P.title),terProfSVG(P,900,380,true)+`<p class="muted">${P.profs.length===1?(()=>{const s=P.profs[0].st;return`Comprimento ${fmt(s.len,0)} m (no terreno ${fmt(s.len3,0)} m) · cota inicial ${fmt(s.z0,1)} m, final ${fmt(s.z1,1)} m · subidas ${fmt(s.up,0)} m, descidas ${fmt(s.dn,0)} m · declividade média ${fmt(s.slope,1)}%.`})():'Distâncias medidas a partir da linha de referência (0), da esquerda para a direita no sentido em que a linha foi traçada.'}</p>`,[{t:'Fechar',v:null}],m=>{m.querySelector('.modal').style.minWidth='940px'})}
+function terProfCSV(){const P=TR.prof,n=v=>v===v?String(Math.round(v*100)/100).replace('.',','):'';let c='﻿perfil;distancia_m;x;y;cota_m\r\n';for(const p of P.profs)p.d.forEach((d,i)=>{c+=[p.name,n(p.off+d),n(p.xy[i][0]),n(p.xy[i][1]),n(p.z[i])].join(';')+'\r\n'});download('perfis_topograficos.csv',new Blob([c],{type:'text/csv'}))}
+async function terProfLayout(){const P=TR.prof,[PW,PH]=pageSize(),url=await svgToPng(terProfSVG(P,900,380,true),1800,760);if(!url)return toast('Não foi possível gerar a imagem do perfil.');setTab('layout');S.lay.els.push(newEl('image',PW*0.08,PH*0.62,PW*0.5,PW*0.5*380/900,{src:url,caption:P.title}));S.selEl=S.lay.els.at(-1).id;invalidateLayout();renderLayout();renderProps();toast('Perfil adicionado ao layout: posicione-o na prancha.',4000)}
+/* ---------- 9. bacias ---------- */
+function terTabBac(L){return`<p class="cltx">A delimitação de bacias usa o módulo de <b>Hidrologia</b> do CartoLab, já integrado a este MDE:</p><ul class="cltx" style="margin:0 0 6px 18px;padding:0"><li>preenchimento de depressões (Priority-Flood) e direção de fluxo D8;</li><li>acumulação de fluxo e extração da rede de drenagem com ordem de Strahler;</li><li>delimitação automática da bacia a partir do exutório (clique ou ponto), com divisores de água em polígono;</li><li>sub-bacias por confluência ou por pontos;</li><li>morfometria: área, perímetro, Kc, Kf, densidade de drenagem, perfil do rio principal, curva hipsométrica e tempo de concentração.</li></ul>
+ <div class="clact"><button class="pri" data-t="hyd">Abrir a delimitação de bacias com este MDE</button></div>`}
+/* ---------- exportações e layout dos rasters de classes ---------- */
+function terCodes(L){const R=L.ras,A=R.bands[L.style.band||0],ci=rasClassIndex(L.style),c=new Int32Array(A.length);let lv=NaN,li=-1;for(let i=0;i<A.length;i++){const v=A[i];if(v!==v)continue;if(v!==lv){lv=v;li=ci(v)}c[i]=li+1}return c}
+function terTif(L){const R=L.ras,c=terCodes(L),u=Uint8Array.from(c),pal=[[0,0,0],...L.style.classes.map(k=>hex2rgb(k.color))],ab=tiffWrite([u],R.W,R.H,[R.x0,R.rx,0,R.y0,0,-R.ry],crsEPSG(S.crs),{u8:true,palette:pal,nodata:0}),enc=new TextEncoder(),base=safeName(L.name);
+ const files=[{name:base+'.tif',data:new Uint8Array(ab)},{name:base+'_legenda.csv',data:enc.encode(terAreaCSV(L))}];if(!crsEPSG(S.crs))files.push({name:base+'.prj',data:enc.encode(prjWkt(S.crs))});download(base+'.zip',zipStore(files));toast('GeoTIFF de classes exportado (com paleta de cores e legenda em CSV).',5000)}
+function terAreaCSV(L){const ar=rasAreas(L)||new Map(),tot=[...ar.values()].reduce((a,b)=>a+b,0)||1,n=v=>String(Math.round(v*100)/100).replace('.',',');return'﻿codigo;classe;cor;area_ha;percentual\r\n'+L.style.classes.map((c,i)=>`${i+1};${c.label.replace(/;/g,',')};${c.color};${n((ar.get(i)||0)/1e4)};${n((ar.get(i)||0)/tot*100)}`).join('\r\n')+'\r\n'}
+async function terPolys(L){const R=L.ras,codes=terCodes(L);const r=await clsRun('clsPolygonize',[codes,R.W,R.H,R.x0,R.y0,R.rx,R.ry],'Convertendo em polígonos…').catch(e=>{toast(e.message);return null});if(!r)return;
+ const px=R.rx*R.ry,cl=L.style.classes,feats=r.comps.map(c=>({g:c.rings.map(f=>{const a=[];for(let k=0;k<f.length;k+=2)a.push([f[k],f[k+1]]);return a}),p:{CLASSE:cl[c.code-1]?cl[c.code-1].label:'Classe '+c.code,CODIGO:c.code,AREA_HA:Math.round(c.n*px/1e4*1e4)/1e4}}));
+ if(feats.length>200000&&!await modal('Muitos polígonos',`<p>São ${fmt(feats.length)} polígonos, o que deixa o programa lento. Reduza o número de classes, reamostre o MDE ou use Raster › Classificação › Eliminar manchas pequenas.</p>`,[{t:'Cancelar',v:false},{t:'Continuar assim',primary:true,v:true}]))return;
+ const old=layerById(TR.poly[L.id]);if(old)S.layers.splice(S.layers.indexOf(old),1);const nm=L.name+' (polígonos)';await addLayer({name:nm,gtype:'polygon',feats,fields:[{name:'CLASSE',t:'C'},{name:'CODIGO',t:'N'},{name:'AREA_HA',t:'N'}],crs:S.crs,note:'convertido do raster de classes'});
+ const P=S.layers.find(l=>l.feats===feats);TR.poly[L.id]=P.id;Object.assign(P.style,{mode:'cat',field:'CLASSE',classes:cl.map(c=>({v:c.label,label:c.label,color:c.color,pattern:'solid'})),outline:true,sw:0.05,legendName:L.style.legendName});P.visible=false;S.active=L.id;styleChanged();renderLayers();renderStyle();terRender();toast(`${fmt(feats.length)} polígonos criados (camada oculta “${nm}”). Exporte em Shapefile ou GeoPackage.`,6000)}
+function terLayTable(L){const ar=rasAreas(L)||new Map(),tot=[...ar.values()].reduce((a,b)=>a+b,0)||1,[PW,PH]=pageSize();setTab('layout');const rows=L.style.classes.map((c,i)=>[c.label,`${fmt((ar.get(i)||0)/1e4,1)} ha (${fmt((ar.get(i)||0)/tot*100,1)}%)`]);
+ S.lay.els.push(newEl('kv',PW*0.06,PH*0.6,80,8+rows.length*4.2,{title:(L.style.legendName||L.name).toUpperCase(),kcol:0.55,text:rows.map(r=>r.join(' | ')).join('\n')}));S.selEl=S.lay.els.at(-1).id;invalidateLayout();renderLayout();renderProps();toast('Quadro de áreas adicionado ao layout.',4000)}
+async function terStatsLayout(){const st=TR.stats,[PW,PH]=pageSize(),f=(v,d=1)=>fmt(v,d);setTab('layout');const rows=[['Área',f(st.area/1e6,2)+' km²'],['Altitude mínima',f(st.min)+' m'],['Altitude máxima',f(st.max)+' m'],['Amplitude',f(st.amp)+' m'],['Altitude média',f(st.mean)+' m'],['Desvio padrão',f(st.sd)+' m'],['Integral hipsométrica',f(st.hi,3)]];
+ S.lay.els.push(newEl('kv',PW*0.06,PH*0.58,66,8+rows.length*4.2,{title:'ESTATÍSTICAS ALTIMÉTRICAS',kcol:0.58,text:rows.map(r=>r.join(' | ')).join('\n')}));const url=await svgToPng(terHypsSVG(st,420,260).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" '),840,520);if(url)S.lay.els.push(newEl('image',PW*0.06+70,PH*0.58,56,35,{src:url,caption:'Curva hipsométrica'}));
+ S.selEl=S.lay.els.at(-1).id;invalidateLayout();renderLayout();renderProps();toast('Estatísticas e curva hipsométrica adicionadas ao layout.',4000)}
+async function terRoseLayout(){const A=terRes('ori');if(!A)return;const[PW,PH]=pageSize(),url=await svgToPng(terRoseSVG(A,300).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" '),600,600);if(!url)return;setTab('layout');S.lay.els.push(newEl('image',PW*0.7,PH*0.6,40,40,{src:url,caption:'Orientação das vertentes (% da área)'}));S.selEl=S.lay.els.at(-1).id;invalidateLayout();renderLayout();renderProps();toast('Rosa das orientações adicionada ao layout.',4000)}
+async function terPrep(L,kind){const R=L.ras;
+ if(kind==='voids'){const Z=Float32Array.from(R.bands[0]);const r=await rasBusy('Preenchendo falhas…',async()=>hydFillVoids(Z,R.W,R.H));if(!r.filled)return toast('O MDE não tem falhas internas.',4000);const N=addRasterLayer(L.name+' (sem falhas)',{...gridOf(L),bands:[r.Z]},['Altitude'],L.srcCrs,{});Object.assign(N.style,{...L.style,classes:[]});TR.lid=N.id;toast(`${fmt(r.filled)} células preenchidas em ${fmt(r.holes)} falha(s). O novo MDE foi selecionado.`,5000)}
+ else{const k=Math.max(2,TR.mde.agg|0),W2=Math.floor(R.W/k),H2=Math.floor(R.H/k),Z=R.bands[0],o=new Float32Array(W2*H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){let s=0,n=0;for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++){const v=Z[(y*k+dy)*R.W+x*k+dx];if(v===v){s+=v;n++}}o[y*W2+x]=n?s/n:NaN}
+  const N=addRasterLayer(`${L.name} (pixel ${fmt(R.rx*k,1)} m)`,{W:W2,H:H2,x0:R.x0,y0:R.y0,rx:R.rx*k,ry:R.ry*k,bands:[o]},['Altitude'],L.srcCrs,{});Object.assign(N.style,{...L.style,classes:[]});TR.lid=N.id;toast(`MDE reamostrado para ${fmt(R.rx*k,1)} m (${fmt(W2)} × ${fmt(H2)} células), pela média.`,5000)}
+ TR.stats=null;styleChanged();renderLayers();terRender()}
+/* ---------- eventos ---------- */
+async function terClick(e){const b=e.target.closest('[data-t]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;const c=b.dataset.t,L=terDEM();
+ if(c==='close'){$('#terPanel').style.display='none';return}if(c==='min'){TR.min=!TR.min;return terRender()}if(c==='tab'){TR.tab=b.dataset.k;return terRender()}if(!L)return;
+ const LL=b.dataset.l&&layerById(b.dataset.l);
+ try{switch(c){case'stats':return await terStatsRun(L);case'statcsv':{const s=TR.stats,n=v=>String(Math.round(v*1000)/1000).replace('.',',');return download('estatisticas_altimetricas.csv',new Blob(['﻿variavel;valor\r\n'+[['area_km2',s.area/1e6],['min_m',s.min],['max_m',s.max],['amplitude_m',s.amp],['media_m',s.mean],['mediana_m',s.median],['desvio_padrao_m',s.sd],['integral_hipsometrica',s.hi]].map(([a,v])=>a+';'+n(v)).join('\r\n')+'\r\n\r\naltura_relativa;area_relativa_acima\r\n'+s.curve.filter((_,i)=>i%10===0).map(([h,a])=>n(h)+';'+n(a)).join('\r\n')],{type:'text/csv'}))}
+  case'statlay':return await terStatsLayout();case'voids':return await terPrep(L,'voids');case'agg':return await terPrep(L,'agg');
+  case'hip':return await terHipRun(L);case'dec':return await terDecRun(L);case'ori':return await terOriRun(L);case'roselay':return await terRoseLayout();case'som':{await terShadeRun(L,false);return toast('Relevo sombreado criado.',3000)}
+  case'cur':return await terCurRun(L);case'for':return await terForRun(L);case'per':return await terPerRun(L);case'pbig':return await terProfBig();case'pcsv':return terProfCSV();case'play':return await terProfLayout();
+  case'hyd':{$('#terPanel').style.display='none';HY.sel=new Set([L.id]);HY.Z=null;HY.step=1;return hydOpen()}
+  case'tif':return terTif(LL);case'poly':return await terPolys(LL);case'csv':return download(safeName(LL.name)+'_areas.csv',new Blob([terAreaCSV(LL)],{type:'text/csv'}));case'lay':return terLayTable(LL);
+  case'shp':{S.active=LL.id;renderLayers();return exportShpDialog()}case'gpkg':return exportGpkgDialog(LL);case'rtif':return rasExportDialog(LL)}}
+ catch(err){toast('Processamento interrompido: '+(err&&err.message||err),6000)}}
+function terChange(e){const t=e.target,c=t.dataset.t;if(!c)return;
+ if(c==='dem'){TR.lid=t.value;TR.stats=null;for(const o of[TR.hip,TR.cur])delete o.step,delete o.iv;delete TR.form.rad;delete TR.cur.minLen;return terRender()}
+ if(c==='mask'){TR.maskLid=t.value||null;TR.stats=null;return terRender()}
+ const o=TR[t.dataset.o],f=t.dataset.f;if(!o)return;
+ if(c==='num')o[f]=+t.value;else if(c==='chk')o[f]=t.checked;else if(c==='txt')o[f]=t.value;else if(c==='sel')o[f]=t.type==='radio'?t.value:(f==='multi'?!!t.value:t.value);
+ if(c==='sel'||(c==='num'&&['iv','rad','step','master'].includes(f)))terRender()}
+
 $('#bExpGpkg').onclick=()=>exportGpkgDialog();
-$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,hyd:hydOpen,ts:tsDialog,tsprof:tsProfile,emb:embDialog,embget:embGetDialog,mosaic:rasMosaicDialog,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:rasSlopeDialog,zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
+$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,hyd:hydOpen,ter:()=>terOpen(),contour:()=>terOpen('cur'),profile:()=>terOpen('per'),ts:tsDialog,tsprof:tsProfile,emb:embDialog,embget:embGetDialog,mosaic:rasMosaicDialog,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:()=>terOpen('dec'),zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
 fillCrsSelect();resizeCanvas();renderLayers();renderStyle();renderBM();H.reset();offerRecovery();
 </script>
 </body>
