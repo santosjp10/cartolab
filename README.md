@@ -85,6 +85,10 @@ As imagens de fundo e os serviços web vêm de provedores externos, exigem inter
 - OpenStreetMap: © colaboradores do OpenStreetMap
 - Malha municipal e tabela de módulos fiscais: IBGE e INCRA
 
+## Autoria
+
+Desenvolvido pelo Prof. DSc. Jacinto Pereira Santos, docente do curso de Agronomia da Universidade Federal do Tocantins (UFT), Câmpus Universitário de Gurupi, com o apoio da inteligência artificial Claude, da Anthropic.
+
 ## Licença
 
-Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
+Distribuído sob a licença MIT, © 2026 Jacinto Pereira Santos. Veja o arquivo [LICENSE](LICENSE).
