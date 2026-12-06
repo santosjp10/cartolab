@@ -558,9 +558,9 @@ function dataExtent(onlyVisible=true){let a=Infinity,b=Infinity,c=-Infinity,d=-I
 
 /* ============ imagem de fundo (tiles XYZ em Web Mercator, reprojetados para o UTM do projeto) ============ */
 const BM={esri:{n:'Esri — Imagem de satélite',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',max:19,attr:'Imagem: Esri, Maxar, Earthstar Geographics e comunidade de usuários GIS',cors:true},
- googlesat:{n:'Google — Satélite (atenção: não exporta)',url:'https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',max:20,attr:'Imagem © Google',cors:false},
- googlehyb:{n:'Google — Satélite + ruas (atenção: não exporta)',url:'https://mt{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}',max:20,attr:'Imagem e rótulos © Google',cors:false},
- googlemap:{n:'Google — Mapa de ruas (atenção: não exporta)',url:'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',max:20,attr:'Mapa © Google',cors:false},
+ googlesat:{n:'Google — Satélite (atenção: não exporta)',url:'https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',max:20,attr:'Imagem © Google',cors:false},
+ googlehyb:{n:'Google — Satélite + ruas (atenção: não exporta)',url:'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',max:20,attr:'Imagem e rótulos © Google',cors:false},
+ googlemap:{n:'Google — Mapa de ruas (atenção: não exporta)',url:'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',max:20,attr:'Mapa © Google',cors:false},
  eox:{n:'Sentinel-2 cloudless 2024 (EOX, 10 m)',url:'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',max:14,attr:'Sentinel-2 cloudless 2024 — EOX IT Services GmbH (contém dados Copernicus Sentinel modificados) · CC BY-NC-SA 4.0',cors:true},
  esritopo:{n:'Esri — Mapa topográfico',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',max:19,attr:'Mapa: Esri e colaboradores',cors:true},
  osm:{n:'OpenStreetMap',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',max:19,attr:'© colaboradores do OpenStreetMap',cors:true},
