@@ -1039,7 +1039,7 @@ $('#bHelp').onclick=()=>modal('Como usar o CartoLab',`<ol>
 <li><b>Unir tabela por campo</b> (Vetor › Analisar): CSV e planilhas .xlsx, inclusive tabelas do SIDRA/IBGE (cabeçalho detectado, “-”, “...” e “X” tratados, números com vírgula), com chave por texto, número ou código IBGE de 6 ou 7 dígitos.</li>
 <li><b>Menu Vetor</b>: ferramenta <b>Selecionar</b> (tecla S) por clique, retângulo, polígono, círculo ou linha, com critério (intersecta, totalmente dentro, centroide dentro) e resultado (nova seleção, adicionar, remover, dentro da seleção; Shift e Ctrl como atalhos); seleção por atributos com vários critérios (E/OU); seleção por localização (intersecta, está dentro, contém, toca, sobrepõe, centroide dentro, a até X metros, disjunto); <b>Salvar feições selecionadas como</b> GeoPackage, Shapefile, GeoJSON ou KML, com nome, pasta (no Chrome e no Edge), atributos escolhidos e SRC original ou reprojetado, sem alterar a camada de origem; associar atributos por localização (primeira, maior sobreposição, mais próxima ou resumo), contagem de pontos em polígonos, estatísticas de campo e valores únicos, atributos de geometria; verificação e correção de geometrias, multipartes e partes simples, polígonos e linhas, simplificar, densificar, extrair vértices e eliminar lascas; união, diferença simétrica, envoltória convexa, extensão e divisão de camadas por atributo; grades retangulares, hexagonais, de linhas e de pontos, pontos regulares e aleatórios (na extensão, ao longo de linhas, dentro de polígonos, com distância mínima e semente), seleção aleatória simples e estratificada; polígonos de Voronoi/Thiessen com pesos de área, triangulação de Delaunay, vizinho mais próximo (Clark–Evans), matriz de distância, coordenadas médias e distância-padrão, soma de comprimentos e densidade de linhas por polígono e interseções de linhas.</li>
 <li><b>Análise do terreno (MDE)</b> (Raster › Análise do terreno): painel único para ALOS PALSAR, SRTM, TOPODATA, Copernicus e outros MDE, com estatísticas altimétricas (mínima, máxima, média, desvio, curva e integral hipsométrica, também dentro de um polígono), mapa hipsométrico com intervalos e cores personalizados, declividade em % ou graus (classes da EMBRAPA, De Biasi ou do Código Florestal), orientação das vertentes com rosa das orientações, relevo sombreado simples ou multidirecional, curvas de nível com curvas mestras rotuladas, formas do relevo (geomorfons ou curvaturas vertical e horizontal), perfis topográficos longitudinais e transversais e acesso à delimitação de bacias. Os mapas de classes podem ser convertidos em polígonos e exportados em GeoTIFF, Shapefile e GeoPackage, com quadros de áreas, perfis e gráficos para o layout.</li>
-<li><b>Componentes do CAR</b>: o WFS do SICAR traz só o perímetro dos imóveis. Para APP, Reserva Legal, vegetação nativa, área consolidada e demais temas declarados, baixe o shapefile do imóvel na consulta pública do CAR (consultapublica.car.gov.br, busca pelo município ou pelo código, com captcha) e abra o ZIP no CartoLab sem descompactar, inclusive quando ele traz um ZIP por tema. As camadas são reconhecidas pelo nome, recebem nome legível, cores padronizadas e ordem de desenho, e o CartoLab informa as áreas de imóvel, Reserva Legal (com o percentual), APP e vegetação nativa. Para conferir com a lei, use Cadastro rural › Código Florestal.</li>
+<li><b>Componentes do CAR</b>: o WFS do SICAR traz só o perímetro dos imóveis. Para APP, Reserva Legal, vegetação nativa, área consolidada e demais temas declarados, baixe o shapefile do imóvel na consulta pública do CAR (consultapublica.car.gov.br, busca pelo município ou pelo código, com captcha) e abra o ZIP no CartoLab sem descompactar, inclusive quando ele traz um ZIP por tema. O arquivo traz uma camada por grupo (área do imóvel, APP, Reserva Legal, cobertura do solo, pontos marcados), com os temas no campo <i>tema</i>: o CartoLab classifica cada camada por tema, com cores e hachuras padronizadas (APP a recompor em vermelho) e nomes curtos na legenda, oculta os totais que se sobrepõem às partes e mostra um resumo com recibo, município, situação, módulos fiscais e as áreas declaradas de Reserva Legal, APP, APP a recompor, vegetação nativa e área consolidada. Para conferir com a lei, use Cadastro rural › Código Florestal.</li>
 <li><b>Imagens grandes na classificação</b>: o limite de tamanho acompanha a memória do computador (com 8 GB, cerca de 70 milhões de pixels com 4 bandas na classificação por pixel; a segmentação usa mais memória e tem limite menor). Acima dele, o CartoLab oferece classificar com resolução reduzida (média de blocos de pixels, por exemplo de 10 m para 20 m), recortar a área de estudo ou tentar na resolução original. A imagem de entrada não é alterada.</li>
 <li><b>Classificação por objetos (GEOBIA)</b>: no modo supervisionado, a unidade “Objeto” segmenta a imagem e classifica cada região pela média e desvio padrão das bandas e pela forma.</li>
 <li><b>Série temporal</b> (Raster › Série temporal): empilha imagens de várias datas (uma banda por data), calcula um índice em cada data (NDVI, EVI, SAVI, NDWI, NDMI) e as métricas temporais (mínimo, máximo, média, desvio, amplitude, dia do máximo, diferença). O Perfil temporal mostra a curva de pontos clicados no mapa.</li>
@@ -1113,7 +1113,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='3.0.4';
+const APP_VERSION='3.0.5';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -6133,6 +6133,56 @@ async function i18nDialog(){const r=await modal('Idioma · Language · Idioma',`
   [{t:'Português',v:'pt',primary:I18N.lang==='pt'},{t:'Español',v:'es',primary:I18N.lang==='es'},{t:'English',v:'en',primary:I18N.lang==='en'}]);if(r)i18nSet(r)}
 
 $('#mLang').onclick=()=>i18nDialog();{let l='pt';try{l=localStorage.getItem('cartolab_lang')||(new URLSearchParams(location.search).get('lang'))||'pt'}catch(e){}const q=new URLSearchParams(location.search).get('lang');if(q)l=q;if(l!=='pt')setTimeout(()=>i18nSet(l,true),50)}
+/* --- shapefile do imóvel baixado na consulta pública do SICAR: campos recibo e tema; temas sobrepostos na mesma camada --- */
+const CAR_ARQ=[[/MARCADORES/i,'Pontos marcados (nascentes e outros)',1],[/Area_?do_?Imovel/i,'Área do imóvel',0],[/Preservacao_?Permanente|^APP/i,'APP — Área de Preservação Permanente',3],[/Reserva_?Legal/i,'Reserva Legal',4],[/Uso_?Restrito/i,'Área de uso restrito',5],[/Servidao/i,'Servidão administrativa',6],[/Hidrografia/i,'Hidrografia',2],[/Pousio/i,'Área de pousio',7],[/Cobertura_?do_?Solo/i,'Cobertura do solo',8]];
+const carIsSicar=L=>{const f=new Set(L.fields.map(x=>x.name.toLowerCase()));return f.has('tema')&&f.has('recibo')};
+/* cor, hachura e visibilidade de cada tema; totais e áreas líquidas (que se sobrepõem às partes) começam ocultos */
+function carCor(t){const n=norm(t).toLowerCase();
+ if(/ total$|^app total|liquida/.test(n))return{color:'#9e9e9e',pattern:'none',hidden:true,o:0};
+ if(/^area do imovel/.test(n))return{color:'#ffffff',pattern:'none',o:1};
+ if(/a recompor/.test(n))return{color:'#d32f2f',pattern:'diag2',o:9};
+ if(/antropizada/.test(n))return{color:'#ff7043',pattern:'diag2',o:8};
+ if(/61-a|consolidad.*app|app.*consolidad/.test(n))return{color:'#c0ca33',pattern:'diag',o:7};
+ if(/nascente|olho/.test(n)&&!/preservacao/.test(n))return{color:'#1565c0',pattern:'solid',o:6};
+ if(/^(curso d.agua|reservatorio|lago|lagoa|massa d.agua|rio)/.test(n))return{color:'#4fc3f7',pattern:'solid',o:2};
+ if(/preservacao permanente|^app/.test(n))return{color:/nascente/.test(n)?'#00897b':/reservatorio|lago/.test(n)?'#26a69a':'#2e7d32',pattern:'diag',o:5};
+ if(/reserva legal/.test(n))return{color:/averbad|aprovad/.test(n)?'#004d40':'#1b5e20',pattern:'cross',o:4};
+ if(/vegetacao nativa/.test(n))return{color:'#81c784',pattern:'solid',o:3};
+ if(/consolidada/.test(n))return{color:'#f4d03f',pattern:'solid',o:2};
+ if(/nao classificada/.test(n))return{color:'#e0e0e0',pattern:'solid',o:2};
+ if(/uso restrito/.test(n))return{color:'#8d6e63',pattern:'diag',o:4};
+ if(/servidao/.test(n))return{color:'#9e9e9e',pattern:'horiz',o:4};
+ if(/pousio/.test(n))return{color:'#d7ccc8',pattern:'solid',o:3};
+ if(/vereda|manguezal|restinga|banhado/.test(n))return{color:'#26a69a',pattern:'solid',o:3};
+ return{color:null,pattern:'solid',o:4}}
+function carCurto(t){let s=String(t).trim();const R=[[/^Área do Imovel$/i,'Área do imóvel'],[/Área de Preservação Permanente/gi,'APP'],[/APP segundo art\.? ?61-A.*$/i,'APP em área consolidada (art. 61-A)'],[/ em área antropizada não declarada como área consolidada/i,' em área antropizada não consolidada'],
+  [/ decorrente de (barramento|represamento)[^,]*$/i,''],[/Reservatório artificial$/i,'Reservatório artificial'],[/ ou Olhos D.água Perenes/i,' e olhos d’água'],[/Nascente ou olho d.água perene/i,'Nascente ou olho d’água'],[/Curso d.água natural de até (\d+) metros/i,'Curso d’água até $1 m'],[/Rios até (\d+) metros/i,'rios até $1 m'],[/Rios de (\d+) (a|até) (\d+) metros/i,'rios de $1 a $3 m'],[/APP a Recompor de /i,'APP a recompor – '],[/^APP de /,'APP de '],[/ Total$/i,' (total)']];
+ for(const[a,b]of R)s=s.replace(a,b);return s.length>48?s.slice(0,46)+'…':s}
+function carSicar(Ls){const PAL=['#8e24aa','#5e35b1','#f57c00','#6d4c41','#00838f','#c2185b'];let k=0;const out=[];
+ for(const L of Ls){const fn=L.fields.find(x=>x.name.toLowerCase()==='tema').name,arq=CAR_ARQ.find(a=>a[0].test(L.name));
+  L.carTema=arq?arq[1]:L.name;L.carOrd=arq?arq[2]:9;L.name=`CAR — ${L.carTema}`;
+  const temas=[...new Set(L.feats.map(f=>String(f.p[fn]??'')))],cs=temas.map(t=>({t,...carCor(t)}));
+  L.feats.sort((a,b)=>carCor(String(a.p[fn]??'')).o-carCor(String(b.p[fn]??'')).o);
+  Object.assign(L.style,{mode:temas.length>1||L.carTema!=='Área do imóvel'?'cat':'single',field:fn,outline:true,op:1,legendName:L.carTema,
+   classes:cs.sort((a,b)=>a.o-b.o).map(c=>({v:c.t,label:carCurto(c.t),color:c.color||PAL[k++%PAL.length],pattern:c.pattern,...(c.hidden?{hidden:true}:{})}))});
+  if(L.gtype==='polygon'){Object.assign(L.style,{stroke:L.carTema==='Área do imóvel'?'#111111':'#424242',sw:L.carTema==='Área do imóvel'?0.6:0.15});if(L.style.mode==='single')Object.assign(L.style,{pattern:'none'})}
+  if(L.gtype==='point')Object.assign(L.style,{stroke:'#ffffff',sw:0.3,psize:2.6,fill:'#1565c0'});
+  out.push(L)}
+ const ids=new Set(out.map(L=>L.id)),rest=S.layers.filter(L=>!ids.has(L.id));out.sort((a,b)=>a.carOrd-b.carOrd);S.layers.splice(0,S.layers.length,...out,...rest);
+ const area=out.find(L=>L.carTema==='Área do imóvel');if(area)S.active=area.id;S.styleVer++;S.dataVer++;renderLayers();renderStyle&&renderStyle();redraw();invalidateLayout();
+ carResumo(out);return out.length}
+/* resumo com as áreas declaradas no CAR (campo area, em hectares) */
+function carResumo(Ls){const rows=[];let info={};const val=(re,fl)=>{let s=0,n=0;for(const L of Ls){const tf=L.fields.find(x=>x.name.toLowerCase()==='tema'),af=L.fields.find(x=>x.name.toLowerCase()==='area');if(!tf||!af)continue;for(const f of L.feats){const t=norm(String(f.p[tf.name]??'')).toLowerCase();if(re.test(t)&&(!fl||fl(t))){s+=+f.p[af.name]||0;n++}}}return n?s:null};
+ for(const L of Ls)for(const f of L.feats){const p=f.p;for(const k of Object.keys(p)){const kl=k.toLowerCase();if(['recibo','municipio','estado','status','modfiscais','inscricao','tipo'].includes(kl)&&p[k]!=null&&p[k]!==''&&info[kl]==null)info[kl]=p[k]}}
+ const A=val(/^area do imovel/),RL=val(/^area de reserva legal total|^reserva legal total/)??val(/reserva legal/,t=>!/total/.test(t)),APP=val(/^app total/),VN=val(/vegetacao nativa/),AC=val(/^area consolidada/),REC=val(/a recompor/),ANT=val(/antropizada/);
+ const pct=v=>A&&v!=null&&v!==A?` (${mgN(v/A*100,1)} %)`:'',L1=(a,v,extra)=>v==null?'':`<tr><td>${a}</td><td style="text-align:right;white-space:nowrap"><b>${mgN(v,2)} ha</b>${pct(v)}</td>${extra?`<td class="muted">${extra}</td>`:'<td></td>'}</tr>`;
+ const st={AT:'ativo',PE:'pendente',SU:'suspenso',CA:'cancelado'}[String(info.status||'').toUpperCase()]||info.status||'';
+ const body=`<p class="muted">Valores <b>declarados no CAR</b> (campo “area” do arquivo), não medidos pelo CartoLab.</p>
+  <table class="tbl" style="width:100%;font-size:13px">${info.recibo?`<tr><td>Recibo</td><td colspan="2"><code>${esc(info.recibo)}</code></td></tr>`:''}${info.municipio?`<tr><td>Município</td><td colspan="2">${esc(info.municipio)}${info.estado?' – '+esc(info.estado):''}</td></tr>`:''}${st?`<tr><td>Situação</td><td colspan="2">${esc(st)}</td></tr>`:''}
+  ${L1('Área do imóvel',A,info.modfiscais!=null?`${mgN(+info.modfiscais,2)} módulos fiscais`:'')}${L1('Reserva Legal',RL)}${L1('APP (total)',APP)}${L1('APP a recompor',REC,'em vermelho no mapa')}${L1('APP em área antropizada não consolidada',ANT)}${L1('Remanescente de vegetação nativa',VN)}${L1('Área consolidada',AC)}</table>
+  <p class="muted" style="margin-top:8px">As camadas foram organizadas por tema (cores na legenda). Os totais e a área líquida, que se sobrepõem às partes, ficam ocultos: clique no quadrado da classe, no painel de estilo, para mostrar. Para conferir as exigências da lei (largura das faixas de APP, percentual de Reserva Legal), use Cadastro rural › Código Florestal.</p>`;
+ setTimeout(()=>modal('Imóvel do CAR',body,[{t:'OK',primary:true,v:1}]),50)}
+
 /* ============ componentes do CAR baixados da consulta pública do SICAR (v3.0.4) ============
    O shapefile do imóvel vem num ZIP (às vezes com ZIPs internos, um por tema). Ao abrir, as camadas
    reconhecidas pelo nome recebem nome legível, cores padronizadas e ordem de desenho. */
@@ -6150,7 +6200,7 @@ const CAR_TEMAS=[
  [/POUSIO/,'Área de pousio',{fill:'#d7ccc8',stroke:'#8d6e63',sw:0.2},10],
  [/CONSOLIDADA/,'Área rural consolidada',{fill:'#f4d03f',stroke:'#b7950b',sw:0.2},11]];
 function carTema(name){const b=String(name).replace(/\.[A-Za-z0-9]+$/,'');if(b!==b.toUpperCase())return null;const n=norm(name).toUpperCase().replace(/\.[A-Z0-9]+$/,'').replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'');for(const t of CAR_TEMAS)if(t[0].test(n))return t;return null}
-function carAplicar(novas){const hits=[];for(const L of novas){if(L.gtype==='raster')continue;const t=carTema(L.name);if(!t)continue;
+function carAplicar(novas){const sic=novas.filter(L=>L.gtype!=='raster'&&carIsSicar(L));if(sic.length)return carSicar(sic);const hits=[];for(const L of novas){if(L.gtype==='raster')continue;const t=carTema(L.name);if(!t)continue;
   L._carOrig=L.name;L._carSty=JSON.stringify(L.style);L.carTema=t[1];L.name=`CAR — ${t[1]}`;Object.assign(L.style,{mode:'single',op:1,pattern:'solid',outline:true,legendName:t[1]},t[2]);if(L.gtype==='point'&&t[2].fill)L.style.fill=t[2].fill;hits.push([L,t[3]])}
  if(hits.length<2||!hits.some(h=>h[1]===0)){for(const[L]of hits){L.name=L._carOrig;L.style=JSON.parse(L._carSty);delete L.carTema;delete L._carOrig;delete L._carSty}return 0}for(const[L]of hits){delete L._carOrig;delete L._carSty}
  /* ordem de desenho: perímetro por cima, consolidada por baixo, logo acima das demais camadas */
