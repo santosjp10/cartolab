@@ -149,12 +149,19 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
  #printArea svg{display:block}
  html,body{background:#fff}
 }
+
+#bSide{display:none}
+@media (max-width:760px){main,main.lay{grid-template-columns:0 1fr 0!important}
+ aside#left{position:fixed;left:0;top:0;bottom:0;width:86vw;max-width:340px;z-index:70;transform:translateX(-102%);transition:transform .2s;box-shadow:2px 0 14px #0003}
+ body.sideOpen aside#left{transform:none}#right{display:none!important}#steps{display:none!important}
+ #bSide{display:inline-flex}.modal{min-width:0!important;max-width:96vw!important}header{flex-wrap:wrap}
+ html,body{overflow-x:hidden}main{min-width:0}#center{grid-column:2;min-width:0}#mapView{overflow:hidden}#maptools{right:8px;overflow-x:auto;scrollbar-width:none}#maptools button{flex:none;padding:6px 8px}}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
- <span class="brand"><span class="brandIco" aria-hidden="true"><svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#F4EFE3"/><rect x="16" y="16" width="44" height="44" fill="#B9CF96"/><rect x="60" y="16" width="44" height="44" fill="#D8CFA8"/><rect x="16" y="60" width="44" height="44" fill="#D8CFA8"/><rect x="60" y="60" width="44" height="44" fill="#A9C48A"/><polygon points="30,40 74,24 98,58 82,96 36,90" fill="none" stroke="#1B2B24" stroke-width="7" stroke-linejoin="round"/><circle cx="30" cy="40" r="9" fill="#D9822B" stroke="#1B2B24" stroke-width="3"/></svg></span>CartoLab</span>
+ <button id="bSide" class="mbtn" aria-label="Painel de camadas" title="Camadas e estilo" style="font-size:16px;padding:2px 8px">☰</button><span class="brand"><span class="brandIco" aria-hidden="true"><svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#F4EFE3"/><rect x="16" y="16" width="44" height="44" fill="#B9CF96"/><rect x="60" y="16" width="44" height="44" fill="#D8CFA8"/><rect x="16" y="60" width="44" height="44" fill="#D8CFA8"/><rect x="60" y="60" width="44" height="44" fill="#A9C48A"/><polygon points="30,40 74,24 98,58 82,96 36,90" fill="none" stroke="#1B2B24" stroke-width="7" stroke-linejoin="round"/><circle cx="30" cy="40" r="9" fill="#D9822B" stroke="#1B2B24" stroke-width="3"/></svg></span>CartoLab</span>
  <div class="menu"><button class="mbtn">Arquivo</button><div class="mdrop">
   <button id="mNew">Novo projeto</button><button id="mNewLayer">Nova camada para desenhar…</button><hr>
   <button id="bOpen" title="Shapefile (selecione .shp .shx .dbf .prj .cpg juntos, ou um .zip), GeoJSON, KML/KMZ, GPX, CSV, DXF">Abrir dados… <kbd>Ctrl+O</kbd></button>
@@ -162,7 +169,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
   <button id="bOpenProj">Abrir projeto…</button><button id="bMergeProj">Adicionar camadas de outro projeto…</button>
   <button id="bSaveProj">Salvar projeto <kbd>Ctrl+S</kbd></button><hr>
   <button id="bExpShp">Exportar camada em Shapefile (.zip)…</button><button id="bExpGpkg">Exportar camada em GeoPackage (.gpkg)…</button>
-  <button id="bGeo">Exportar camada em GeoJSON</button>
+  <button id="bGeo">Exportar camada em GeoJSON</button><button id="bKml">Exportar para o Google Earth (KML/KMZ)…</button><button id="bGpx">Exportar para GPS (GPX)…</button>
   <button id="bExpCsv">Exportar tabela em CSV</button><hr>
   <button id="bLoadMun">Carregar malha municipal (quadros de localização)…</button>
  </div></div>
@@ -191,7 +198,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
  </div></div></div>
  <div class="menu" id="mRaster"><button class="mbtn">Raster</button><div class="mdrop">
   <button data-ras="cls"><b>Classificação de imagem (supervisionada e não supervisionada)…</b></button><button data-ras="ter"><b>Análise do terreno (MDE)…</b></button><button data-ras="hyd"><b>Hidrologia: bacias hidrográficas…</b></button><hr>
-  <button data-ras="interp"><b>Interpolação (IDW, krigagem, TIN)…</b></button><hr><button data-ras="ahp"><b>Análise multicritério (AHP)…</b></button><button data-ras="georef"><b>Georreferenciar imagem…</b></button><button data-ras="calc">Calculadora raster…</button><button data-ras="reclass">Reclassificar…</button><button data-ras="rasterize">Rasterizar (vetor → raster)…</button><button data-ras="vectorize">Vetorizar (raster → polígonos)…</button><hr><button data-ras="clip">Recortar imagem…</button><button data-ras="mosaic">Mosaico de imagens (folhas)…</button>
+  <button data-ras="interp"><b>Interpolação (IDW, krigagem, TIN)…</b></button><hr><button data-ras="ahp"><b>Análise multicritério (AHP)…</b></button><button data-ras="georef"><b>Georreferenciar imagem…</b></button><button data-ras="v3d"><b>Visualização 3D do relevo…</b></button><button data-ras="calc">Calculadora raster…</button><button data-ras="reclass">Reclassificar…</button><button data-ras="rasterize">Rasterizar (vetor → raster)…</button><button data-ras="vectorize">Vetorizar (raster → polígonos)…</button><hr><button data-ras="clip">Recortar imagem…</button><button data-ras="mosaic">Mosaico de imagens (folhas)…</button>
   <button data-ras="compose">Composição colorida (RGB)…</button><button data-ras="index">Índices: NDVI, NDWI, SAVI, EVI…</button><button data-ras="slice">Fatiar em classes…</button><hr>
   <button data-ras="ts">Série temporal (várias datas)…</button><button data-ras="tsprof">Perfil temporal de um ponto…</button><hr>
   <button data-ras="emb">Embeddings AlphaEarth: similaridade e mudança…</button><button data-ras="embget">Obter embeddings AlphaEarth (Earth Engine)…</button><hr>
@@ -204,7 +211,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
   <button id="bPrint">Imprimir pelo navegador…</button>
  </div></div>
  <div class="menu"><button class="mbtn">Ajuda</button><div class="mdrop">
-  <button id="bHelp">Como usar</button><button id="mSteps">Mostrar primeiros passos</button><button id="mKeys">Atalhos do teclado</button><button id="mAbout">Sobre o CartoLab</button><hr>
+  <button id="bHelp">Como usar</button><button id="mSteps">Mostrar primeiros passos</button><button id="mKeys">Atalhos do teclado</button><button id="mHist">Histórico de processamento…</button><button id="mAbout">Sobre o CartoLab</button><hr> <button id="mInst">Configuração institucional…</button><button id="mLang">Idioma…</button>
   <button id="bInstall" title="Criar atalho que abre o CartoLab em janela própria">Instalar no computador…</button><button id="bFull">Tela cheia <kbd>F11</kbd></button>
  </div></div>
  <span class="sep"></span>
@@ -230,7 +237,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
    <div id="mapView">
     <div id="maptools">
      <button id="bPan" class="on" title="Navegar e selecionar (Ctrl+clique soma à seleção)">Navegar</button><button id="bSel" title="Selecionar feições: clique, retângulo, polígono, círculo ou linha (S)">Selecionar</button><button id="bIdent" title="Identificar feição e coordenadas (I)">Identificar</button><button id="bMeas" title="Medir distância e azimute (M)">Medir distância</button><button id="bMeasA" title="Medir área e perímetro">Medir área</button>
-     <button id="bDraw" title="Desenhar nova feição na camada ativa (D). Encaixa em vértices e arestas; Shift desliga o encaixe">Desenhar</button><button id="bEdit" title="Editar vértices da feição selecionada">Editar geometria</button><button id="bNote" title="Clique no mapa para deixar um comentário (correção, observação de campo)">Anotar</button>
+     <button id="bDraw" title="Desenhar nova feição na camada ativa (D). Encaixa em vértices e arestas; Shift desliga o encaixe">Desenhar</button><button id="bEdit" title="Editar vértices da feição selecionada">Editar geometria</button><button id="bNote" title="Clique no mapa para deixar um comentário (correção, observação de campo)">Anotar</button><button id="bCampo" title="Coletar pontos e trilhas com o GPS do celular, com formulário e fotos">Coleta de campo (GPS)…</button>
      <button id="bUndo" title="Desfazer (Ctrl+Z)">Desfazer</button><button id="bRedo" title="Refazer (Ctrl+Y)">Refazer</button>
     </div>
     <canvas id="cv"></canvas>
@@ -447,7 +454,7 @@ async function warnMissingDbf(){if(!missingDbf.length)return;const list=missingD
 async function handleFiles(list){await handleFiles0(list);await warnMissingDbf()}
 async function handleFiles0(list){let ents=[...list].map(fileEntry);const exp=[];for(const e of ents){if(/\.zip$/i.test(e.name)){try{const z=await unzip(await e.ab());z.forEach(x=>exp.push({name:x.name,buf:x.buf,async ab(){return this.buf},async text(){return new TextDecoder().decode(this.buf)}}))}catch(err){toast('Erro no ZIP: '+err.message,5000)}}else exp.push(e)}
  const groups={};for(const e of exp){const m=e.name.match(/^(.*)\.([^.]+)$/);if(!m)continue;const b=m[1],x=m[2].toLowerCase();(groups[b.toLowerCase()]=groups[b.toLowerCase()]||{base:b})[x]=e}
- for(const g of Object.values(groups)){try{
+ for(const g of Object.values(groups)){try{histOpen(g);
   if(g.cartolab){loadProject(await projRead(g.cartolab));continue}
   if(g.tif||g.tiff){await openRaster(g);continue}
   if(g.hgt){await openHGT(g);continue}
@@ -747,6 +754,8 @@ function pranchaLayout(keep,same){const[W,H]=pageSize(),M=margins(),k=fontK(),x0
  const map=mk('map','Mapa principal','map');
  const div0=mk('div0','Divisória do painel','line',{orient:land?'v':'h',color:'#000000',lw:0.35});div0.orient=land?'v':'h';
  const hdr=mk('hdr','Cabeçalho (instituição)','text',{text:'NOME DA INSTITUIÇÃO\nCampus · Curso de Agronomia\nDisciplina · período',fs:r1(6.5*k),firstBold:true,color:'#444444'});
+ if(!keep.hdr&&typeof INST!=='undefined'&&INST&&INST.instituicao)hdr.text=hdr.text.replace(/^[^\n]*/,INST.instituicao.toUpperCase());
+ const logo=(typeof INST!=='undefined'&&INST&&INST.logo)?mk('logo','Logotipo (instituição)','image',{src:INST.logo,border:false,instLogo:true}):null;if(logo&&!keep.logo)logo.src=INST.logo;
  const tit=mk('title','Título','title',{text:'TÍTULO DO MAPA',fs:r1(14*k),align:'left',valign:'top'});
  const sub=mk('sub','Subtítulo (local)','text',{text:'Área de estudo – Município (UF)',fs:r1(9*k),color:'#222222'});
  const theme=mk('theme','Tema do mapa','text',{text:'Tema do mapa (ex.: ocupação do solo e arborização)',fs:r1(8*k),italic:true,color:'#555555'});
@@ -766,7 +775,7 @@ function pranchaLayout(keep,same){const[W,H]=pageSize(),M=margins(),k=fontK(),x0
  const tH=(e,x,y,w)=>{place(e,x,y,w,10);const h=measure(e);e.h=r2(h);return h};
  const capH=()=>{const v=locs.filter(e=>!e.hidden&&e.caption);return v.length?Math.max(...v.map(e=>e.cfs||7))*PT+2:0};
  const SEC={
-  hdr:{els:[hdr],fn:(x,y,w)=>tH(hdr,x,y,w)},
+  hdr:{els:logo?[hdr,logo]:[hdr],fn:(x,y,w)=>{if(!logo||logo.hidden)return tH(hdr,x,y,w);const lh=11*k,lw=Math.min(lh*1.5,w*0.3),gp=2*k;place(logo,x,y,lw,lh);const th=tH(hdr,x+lw+gp,y,w-lw-gp);return Math.max(lh,th)}},
   tit:{els:[tit,sub,theme],fn:(x,y,w)=>{let yy=y,n=0;for(const e of[tit,sub,theme])if(!e.hidden){if(n++)yy+=0.6*k;yy+=tH(e,x,yy,w)}return yy-y}},
   loc:{els:[locH,...locs],flex:true,rows:()=>Math.ceil(locs.filter(e=>!e.hidden).length/2),cw:w=>(w-3*k)/2,fn:(x,y,w,ch)=>{let yy=y;if(!locH.hidden)yy+=tH(locH,x,yy,w)+0.4*k;const vl=locs.filter(e=>!e.hidden),g=3*k,cw=(w-g)/2,cp=capH(),rows=Math.ceil(vl.length/2);vl.forEach((e,i)=>{const r=Math.floor(i/2),c=i%2;place(e,x+c*(cw+g),yy+r*(cp+ch+g)+cp,cw,ch)});return yy-y+(rows?rows*(cp+ch)+(rows-1)*g:0)}},
   leg:{els:[leg],fn:(x,y,w)=>{place(leg,x,y,w,10);const h=Math.max(measure(leg),10*k);leg.h=r2(h);return h}},
@@ -786,7 +795,7 @@ function applyLayout(old){old=old||[];const tpl=S.lay.tpl||'prancha',sheet=S.lay
  if(tpl==='simples'){const texts={};const rt=old.find(e=>e.role==='title');if(rt)texts.title=[rt.text];for(const e of old)if(!e.role&&(e.type==='title'||e.type==='text'))(texts[e.type]=texts[e.type]||[]).push(e.text);simpleLayout();for(const e of S.lay.els)if(texts[e.type]&&texts[e.type].length)e.text=texts[e.type].shift()}
  else{const keep={};for(const e of old)if(e.role)keep[e.role]=e;if(!hadRoles){const t=old.find(e=>e.type==='title');if(t&&!/^t[ií]tulo do mapa$/i.test(t.text.trim()))keep.title={text:t.text}}pranchaLayout(keep,same)}
  S.lay.els.push(...extras);S.selEl=null;for(const e of S.lay.els)if(e.role)e._slot=e.h}
-function defaultLayout(){applyLayout([])}
+function defaultLayout(){applyLayout([]);instLayout()}
 function autoRelayout(){if(S.lay.auto!==false&&(S.lay.tpl||'prancha')==='prancha'&&S.lay.els.some(e=>e.role))applyLayout(S.lay.els)}
 function removeEl(id){const i=S.lay.els.findIndex(q=>q.id===id);if(i<0)return;const el=S.lay.els[i];S.dirty=true;if(S.selEl===id)S.selEl=null;if(el.role){el.hidden=true;autoRelayout();toast('Elemento ocultado. Para mostrar de novo, marque-o em Folha › Elementos do layout.',4500)}else S.lay.els.splice(i,1)}
 function dms1(v,pos,neg){const s=v<0?neg:pos;v=Math.abs(v);let d=Math.floor(v),m=Math.floor((v-d)*60),ss=Math.round(((v-d)*60-m)*600)/10;if(ss>=60){ss=0;m++}if(m>=60){m=0;d++}return`${d}°${String(m).padStart(2,'0')}'${ss.toFixed(1).replace('.',',').padStart(4,'0')}" ${s}`}
@@ -975,9 +984,9 @@ function exportGeoJSON(){const L=activeLayer();if(!L)return toast('Selecione uma
  download(norm(L.name).replace(/[^a-z0-9]+/g,'_')+'.geojson',new Blob([JSON.stringify({type:'FeatureCollection',name:L.name,features:feats})],{type:'application/geo+json'}));toast('GeoJSON exportado em coordenadas geográficas SIRGAS 2000.')}
 
 /* ============ projeto ============ */
-function loadProject(o){S.activity=o.activity||null;S.submission=o.submission||null;setTimeout(()=>actRender(),0);for(const x of o.layers||[])if(x.gtype==='raster'&&x.ras&&x.ras.bands)x.ras.bands=x.ras.bands.map(unpackBand);o.layers=(o.layers||[]).filter(x=>x.gtype!=='raster'||(x.ras&&x.ras.bands));S.bm=Object.assign({id:'none',op:1,layout:true,url:'',attr:'',max:20},o.bm||{});if(/^google/.test(S.bm.id)){S.bm.id='esri';setTimeout(()=>toast('A imagem do Google foi substituída pela Esri: o uso direto dos mosaicos do Google contraria os termos de uso.',7000),800)}S.munGeo=o.munGeo||null;S.munVer=(S.munVer||0)+1;bmL.clear();renderBM();S.crs=o.crs;S.layers=o.layers.map(L=>{L.feats.forEach(f=>{f.bb=bboxOf(f.g);if(L.gtype==='polygon')orientFeat(f)});L.style=Object.assign(defaultStyle(L.gtype,0),L.style);return L});S.lay=o.lay;if(!S.lay.tpl)S.lay.tpl=(S.lay.els||[]).some(e=>e.role)?'prancha':'simples';S.active=S.layers[0]?.id||null;S.sel=null;S.selEl=null;S.dataVer++;S.styleVer++;mapCache.clear();fillCrsSelect();Object.assign(V,o.view||{});renderLayers();renderStyle();renderTable();if(!o.view)zoomAll();redraw();invalidateLayout();renderProps();S.steps=o.steps||{};renderSteps();S.dirty=false;H.reset();toast('Projeto aberto.');setTimeout(warnBadLayers,900)}
+function loadProject(o){S.activity=o.activity||null;S.hist=Array.isArray(o.hist)?o.hist:[];S.photos=o.photos&&typeof o.photos==='object'?o.photos:{};S.submission=o.submission||null;setTimeout(()=>actRender(),0);for(const x of o.layers||[])if(x.gtype==='raster'&&x.ras&&x.ras.bands)x.ras.bands=x.ras.bands.map(unpackBand);o.layers=(o.layers||[]).filter(x=>x.gtype!=='raster'||(x.ras&&x.ras.bands));S.bm=Object.assign({id:'none',op:1,layout:true,url:'',attr:'',max:20},o.bm||{});if(/^google/.test(S.bm.id)){S.bm.id='esri';setTimeout(()=>toast('A imagem do Google foi substituída pela Esri: o uso direto dos mosaicos do Google contraria os termos de uso.',7000),800)}S.munGeo=o.munGeo||null;S.munVer=(S.munVer||0)+1;bmL.clear();renderBM();S.crs=o.crs;S.layers=o.layers.map(L=>{L.feats.forEach(f=>{f.bb=bboxOf(f.g);if(L.gtype==='polygon')orientFeat(f)});L.style=Object.assign(defaultStyle(L.gtype,0),L.style);return L});S.lay=o.lay;if(!S.lay.tpl)S.lay.tpl=(S.lay.els||[]).some(e=>e.role)?'prancha':'simples';S.active=S.layers[0]?.id||null;S.sel=null;S.selEl=null;S.dataVer++;S.styleVer++;mapCache.clear();fillCrsSelect();Object.assign(V,o.view||{});renderLayers();renderStyle();renderTable();if(!o.view)zoomAll();redraw();invalidateLayout();renderProps();S.steps=o.steps||{};renderSteps();S.dirty=false;H.reset();toast('Projeto aberto.');setTimeout(warnBadLayers,900)}
 function fillCrsSelect(){const u=utmOf(S.crs);let h='';for(let z=18;z<=25;z++)h+=`<option value="${z}S" ${u&&u.zone===z&&u.south?'selected':''}>SIRGAS 2000 / UTM ${z}S${' (EPSG '+(31960+z)+')'}</option>`;for(let z=18;z<=22;z++)h+=`<option value="${z}N" ${u&&u.zone===z&&!u.south?'selected':''}>SIRGAS 2000 / UTM ${z}N</option>`;h+=`<option value="aea" ${S.crs.kind==='aea'?'selected':''}>SIRGAS 2000 / Albers (Brasil, IBGE)</option><option value="poly" ${S.crs.kind==='poly'?'selected':''}>SIRGAS 2000 / Policônica (EPSG 5880)</option>`;$('#selCrs').innerHTML=h}
-$('#selCrs').addEventListener('change',e=>{markStep('src');const v=e.target.value,nc=v==='aea'?albersBR():v==='poly'?polyBR():utm(+v.slice(0,-1),v.endsWith('S'));const tf=transformer(S.crs,nc);if(tf){for(const L of S.layers)for(const f of L.feats){f.g=f.g.map(r=>r.map(p=>tf(p[0],p[1])));f.bb=bboxOf(f.g);delete f._lp;delete f._a;delete f._s}for(const m of mapEls()){[m.cx,m.cy]=tf(m.cx,m.cy)}[V.cx,V.cy]=tf(V.cx,V.cy)}S.crs=nc;S.dataVer++;redraw();invalidateLayout();toast('Projeto reprojetado para '+crsName(nc))});
+$('#selCrs').addEventListener('change',e=>{markStep('src');const v=e.target.value,nc=v==='aea'?albersBR():v==='poly'?polyBR():utm(+v.slice(0,-1),v.endsWith('S'));const tf=transformer(S.crs,nc);if(tf){for(const L of S.layers)for(const f of L.feats){f.g=f.g.map(r=>r.map(p=>tf(p[0],p[1])));f.bb=bboxOf(f.g);delete f._lp;delete f._a;delete f._s}for(const m of mapEls()){[m.cx,m.cy]=tf(m.cx,m.cy)}[V.cx,V.cy]=tf(V.cx,V.cy)}S.crs=nc;S.dataVer++;redraw();invalidateLayout();hist('crs',{name:crsName(nc),epsg:crsEPSG(nc)});toast('Projeto reprojetado para '+crsName(nc))});
 
 /* ============ ajuda, abas e atalhos ============ */
 function setTab(t){S.tab=t;$('#tabMap').classList.toggle('on',t==='map');$('#tabLay').classList.toggle('on',t==='layout');$('#mapView').style.display=t==='map'?'block':'none';$('#layoutView').style.display=t==='layout'?'block':'none';$('#main').classList.toggle('lay',t==='layout');if(t==='layout'){markStep('lay',true);if(!S.lay.els.length){H.flush();defaultLayout();H.cur=H.snap()}setTimeout(fitLayoutZoom,0);renderProps()}else setTimeout(resizeCanvas,0)}
@@ -1006,6 +1015,13 @@ $('#bHelp').onclick=()=>modal('Como usar o CartoLab',`<ol>
 <li><b>Recortar imagem</b> (Raster › Recortar): pela área de uma camada de polígonos, por um retângulo desenhado ou pela vista atual. Imagens grandes podem ser abertas já recortadas, em resolução total.</li>
 <li><b>Georreferenciar imagem</b> (Raster): abre um mapa escaneado, croqui ou foto aérea sem coordenadas; clique em pontos bem identificáveis da imagem e informe as coordenadas (digitando, em graus ou pegando no mapa). Transformações de Helmert, afim e polinomiais de 2º e 3º grau, com resíduo por ponto e erro médio quadrático; a imagem é reamostrada para o SRC do projeto. Os pontos podem ser salvos e lidos no formato .points do QGIS.</li>
 <li><b>Análise multicritério (AHP)</b> (Raster): critérios em raster padronizados de 0 a 1 (quanto maior ou menor, melhor, ou notas por classe), pesos pela matriz de comparação par a par de Saaty com razão de consistência, restrições por camadas de polígonos (APP, Reserva Legal) e mapa de aptidão de 0 a 100, classificado em baixa, média, alta e muito alta.</li>
+<li><b>Visualização 3D</b> (Raster › Visualização 3D do relevo): o MDE em perspectiva, coberto pelas camadas visíveis do mapa (e, se quiser, pelo mapa de fundo) ou pelo próprio estilo do MDE, com exagero vertical, direção do sol e detalhe ajustáveis. Gire arrastando, desloque com Shift ou o botão direito e aproxime com a roda ou com dois dedos; a vista pode ser salva em PNG ou inserida no layout.</li>
+<li><b>Coleta de campo</b> (Ferramentas › Coleta de campo, pensada para o celular): crie uma camada com os campos do formulário (por exemplo PONTO, CULTURA, DANO_PCT, OBS) e registre pontos na posição do GPS ou no centro do mapa, com foto opcional. Data e hora, precisão e altitude do GPS entram sozinhas, e o nome do ponto avança (P01, P02…). <i>Gravar trilha</i> registra o caminho percorrido como linha. <i>Mapa offline</i> guarda no aparelho o mapa de fundo da área antes de ir a campo. <i>Enviar coleta</i> gera o projeto .cartolab (com as fotos) ou um ZIP com GeoPackage e fotos; no computador, use Arquivo › Adicionar camadas de outro projeto para juntar a coleta de vários alunos. O GPS exige a página aberta por https (ou o aplicativo instalado).</li>
+<li><b>Histórico e script</b> (Ajuda › Histórico de processamento): o projeto registra os passos com equivalente em código (abrir dados, SRC, buffer, recorte, interseção, dissolver, índices, calculadora raster, Kernel, AHP, exportações) e gera um script em Python (geopandas, rasterio) ou em R (sf, terra) que reproduz a análise. Serve para documentar a metodologia e como ponte para a programação.</li>
+<li><b>GPS, Google Earth e planilhas</b> (Arquivo): exporte camadas para KML/KMZ (pastas por camada, cores da simbologia, atributos na janela de informações) e GPX (pontos viram waypoints; linhas e limites viram trilhas). A exportação de tabela em CSV pode incluir latitude e longitude em graus, minutos e segundos.</li>
+<li><b>Configuração institucional</b> (Ajuda): nome, sigla e logotipo da instituição no cabeçalho do layout, autoria padrão, SRC padrão, mapas de fundo, serviços WMS/WFS e catálogos STAC da instituição. Salve neste navegador ou baixe o arquivo <code>cartolab.config.json</code> e coloque-o ao lado do index.html no servidor, para valer em todos os computadores.</li>
+<li><b>Idioma</b> (Ajuda › Idioma): menus, painéis, coleta de campo, visualização 3D e botões principais em espanhol ou inglês. A tradução é parcial: os textos explicativos das janelas, as mensagens e esta ajuda continuam em português. Também é possível abrir com <code>?lang=es</code> ou <code>?lang=en</code> no endereço.</li>
+<li><b>No celular</b>: em telas estreitas, o painel de camadas e estilo fica recolhido; abra pelo botão ☰ no canto superior esquerdo.</li>
 <li><b>Densidade de Kernel</b> (Vetor › Analisar): mapa de calor de pontos, com raio, pixel, peso e cinco formas de núcleo; saída em densidade por km² ou em soma dos núcleos, como a saída Raw do QGIS.</li>
 <li><b>Atlas</b> (Exportar): repete o layout para cada feição de uma camada de cobertura (talhões, municípios, bacias), centralizando o mapa e trocando os campos entre chaves nos textos, como {NOME} ou {pagina}; gera um PDF com uma página por feição ou imagens PNG.</li>
 <li><b>Mapa web interativo</b> (Exportar › Mapa web interativo): gera um único arquivo .html com as camadas, a simbologia, a legenda, a busca e a consulta de atributos, que abre em qualquer navegador e no celular, sem instalar nada. Você escolhe as camadas, os campos que podem circular e o mapa de fundo inicial.</li>
@@ -1095,7 +1111,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='2.9.0';
+const APP_VERSION='3.0.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -1227,10 +1243,10 @@ async function exportShpDialog(){const L=activeLayer();if(!L)return toast('Selec
  download(nm+'.zip',zipStore([{name:nm+'.shp',data:shp},{name:nm+'.shx',data:shx},{name:nm+'.dbf',data:buf},{name:nm+'.prj',data:enc.encode(prjWkt(crs))},{name:nm+'.cpg',data:enc.encode('UTF-8')}]));
  const ren=specs.filter(s=>s.nm!==s.src);toast(`Shapefile exportado: ${feats.length} feições.${ren.length?' Campos renomeados: '+ren.map(s=>s.src+'→'+s.nm).join(', '):''}`,6000)}
 async function exportCSV(){const L=activeLayer();if(!L)return toast('Selecione uma camada.');if(L.gtype==='raster')return toast('Camadas raster não têm tabela. Use Raster › Estatística zonal ou Exportar raster.',5000);const sel=selectedIdx(L);
- const r=await modal(`Exportar tabela de “${esc(L.name)}”`,`<div class="row"><label>Separador</label><select id="mSep"><option value=";">ponto e vírgula, decimal com vírgula (Excel em português)</option><option value=",">vírgula, decimal com ponto (internacional)</option></select></div>${L.gtype==='point'?'<div class="row"><label style="min-width:0"><input type="checkbox" id="mXY" checked> Incluir coordenadas (E, N, latitude, longitude)</label></div>':''}${L.gtype==='polygon'?'<div class="row"><label style="min-width:0"><input type="checkbox" id="mA" checked> Incluir área (ha) e perímetro (m)</label></div>':''}${sel?`<div class="row"><label style="min-width:0"><input type="checkbox" id="mS" checked> Somente as ${sel.length} selecionadas</label></div>`:''}`,[{t:'Cancelar',v:null},{t:'Exportar',primary:true,v:m=>({sep:m.querySelector('#mSep').value,xy:!!m.querySelector('#mXY')?.checked,a:!!m.querySelector('#mA')?.checked,s:!!m.querySelector('#mS')?.checked})}]);
+ const r=await modal(`Exportar tabela de “${esc(L.name)}”`,`<div class="row"><label>Separador</label><select id="mSep"><option value=";">ponto e vírgula, decimal com vírgula (Excel em português)</option><option value=",">vírgula, decimal com ponto (internacional)</option></select></div>${L.gtype==='point'?'<div class="row"><label style="min-width:0"><input type="checkbox" id="mXY" checked> Incluir coordenadas (E, N, latitude, longitude)</label></div><div class="row"><label style="min-width:0"><input type="checkbox" id="mDMS"> latitude e longitude também em graus, minutos e segundos</label></div>':''}${L.gtype==='polygon'?'<div class="row"><label style="min-width:0"><input type="checkbox" id="mA" checked> Incluir área (ha) e perímetro (m)</label></div>':''}${sel?`<div class="row"><label style="min-width:0"><input type="checkbox" id="mS" checked> Somente as ${sel.length} selecionadas</label></div>`:''}`,[{t:'Cancelar',v:null},{t:'Exportar',primary:true,v:m=>({sep:m.querySelector('#mSep').value,xy:!!m.querySelector('#mXY')?.checked,dms:!!m.querySelector('#mDMS')?.checked,a:!!m.querySelector('#mA')?.checked,s:!!m.querySelector('#mS')?.checked})}]);
  if(!r)return;const dec=r.sep===';'?',':'.',cell=v=>{if(v==null)return'';if(typeof v==='number')return String(v).replace('.',dec);const s=String(v);return/[";\n,]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};const feats=r.s?sel.map(i=>L.feats[i]):L.feats;
- const head=L.fields.map(f=>f.name);if(r.xy)head.push('E','N','LATITUDE','LONGITUDE');if(r.a)head.push('AREA_HA','PERIMETRO_M');const lines=[head.map(cell).join(r.sep)];
- for(const f of feats){const row=L.fields.map(fl=>f.p[fl.name]);if(r.xy){const q=f.g[0][0],[lo,la]=tmI(q[0],q[1],S.crs);row.push(r2(q[0]),r2(q[1]),+la.toFixed(7),+lo.toFixed(7))}if(r.a)row.push(+(featArea(f)/1e4).toFixed(4),+featPerim(f).toFixed(2));lines.push(row.map(cell).join(r.sep))}
+ const head=L.fields.map(f=>f.name);if(r.xy)head.push('E','N','LATITUDE','LONGITUDE');if(r.xy&&r.dms)head.push('LAT_GMS','LON_GMS');if(r.a)head.push('AREA_HA','PERIMETRO_M');const lines=[head.map(cell).join(r.sep)];
+ for(const f of feats){const row=L.fields.map(fl=>f.p[fl.name]);if(r.xy){const q=f.g[0][0],[lo,la]=tmI(q[0],q[1],S.crs);row.push(r2(q[0]),r2(q[1]),+la.toFixed(7),+lo.toFixed(7));if(r.dms)row.push(dmsTxt(la,true),dmsTxt(lo,false))}if(r.a)row.push(+(featArea(f)/1e4).toFixed(4),+featPerim(f).toFixed(2));lines.push(row.map(cell).join(r.sep))}
  download(safeName(L.name)+'.csv',new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));toast(`Tabela exportada: ${feats.length} linhas.`)}
 function featPerim(f){let s=0;for(const r of f.g)for(let i=1;i<r.length;i++)s+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return s}
 $('#bExpShp').onclick=exportShpDialog;$('#bExpCsv').onclick=exportCSV;
@@ -1279,7 +1295,7 @@ function drawSelSet(){const L=layerById(S.selSet.l);if(!L||!L.visible||!S.selSet
 function identify(sx,sy){const[x,y]=s2w(sx,sy),h=hitTest(sx,sy),pop=$('#idPop');S.sel=h;S.selSet=h?{l:h.l,set:new Set([h.i])}:{l:null,set:new Set()};updSelInfo();redraw();
  const[lo,la]=tmI(x,y,S.crs);const cp=(lbl,v)=>`<tr><td>${lbl}</td><td>${esc(v)} <button class="sm" title="Copiar" data-copy="${esc(v)}">⧉</button></td></tr>`;
  let h2=`<table>${cp('E, N (UTM)',`${x.toFixed(2)}, ${y.toFixed(2)}`)}${cp('Lat, Long',`${la.toFixed(7)}, ${lo.toFixed(7)}`)}${cp('GMS',`${dms1(la,'N','S')}, ${dms1(lo,'E','W')}`)}</table>`,title='Coordenadas do ponto';
- if(h){const L=layerById(h.l),f=L.feats[h.i];title=`${esc(L.name)} · feição ${h.i+1}`;let rows=L.fields.map(fl=>{const v=f.p[fl.name];return`<tr><td>${esc(fl.name)}</td><td>${v==null?'':esc(typeof v==='number'?fmt(v,Number.isInteger(v)?0:Math.min(6,(String(v).split('.')[1]||'').length)):v)}</td></tr>`}).join('');
+ if(h){const L=layerById(h.l),f=L.feats[h.i];title=`${esc(L.name)} · feição ${h.i+1}`;let rows=L.fields.map(fl=>{const v=f.p[fl.name];return`<tr><td>${esc(fl.name)}</td><td>${v==null?'':esc(typeof v==='number'?fmt(v,Number.isInteger(v)?0:Math.min(6,(String(v).split('.')[1]||'').length)):v)}</td></tr>`}).join('');if(f.p.FOTO&&S.photos&&S.photos[f.p.FOTO])rows+=`<tr><td colspan="2"><img src="${S.photos[f.p.FOTO]}" alt="Foto ${esc(f.p.FOTO)}" style="max-width:260px;max-height:200px;border-radius:4px;display:block"></td></tr>`;
   if(L.gtype==='polygon')rows+=`<tr><td>Área plana</td><td>${fmtArea(featArea(f))}</td></tr><tr><td>Área geodésica</td><td>${fmtArea(geodArea(f))}</td></tr><tr><td>Perímetro</td><td>${fmtLen(featPerim(f))}</td></tr>`;if(L.gtype==='line')rows+=`<tr><td>Comprimento</td><td>${fmtLen(featPerim(f))}</td></tr><tr><td>Comprimento geodésico</td><td>${fmtLen(f.g.reduce((a,r)=>a+geodLen(r),0))}</td></tr>`;
   h2=`<table>${rows}</table><h5 style="border-top:1px solid #e5e8ec">Coordenadas do clique</h5>`+h2}
  h2+=rasIdentify(x,y);pop.innerHTML=`<h5><span>${title}</span><span>${h?'<button class="sm" id="idEdit">Editar atributos</button> ':''}<button class="sm" data-copy="">✕</button></span></h5>`+h2;if(h){const b=pop.querySelector('#idEdit');b.onclick=()=>{pop.style.display='none';editAttrs(layerById(h.l),h.i,false)}}pop.style.display='block';const W=cv.clientWidth,Hh=cv.clientHeight;pop.style.left=Math.min(sx+12,W-pop.offsetWidth-8)+'px';pop.style.top=Math.max(8,Math.min(sy+12,Hh-pop.offsetHeight-8))+'px'}
@@ -2070,7 +2086,7 @@ async function rasIndexDialog(){if(!needRaster())return;
  if(v.k==='LIVRE'){const names=['A','B','C','D'];let c;try{c=xCompile(v.expr,{fields:names.map(n=>({name:n,t:'N'}))})}catch(err){return toast('Erro na fórmula: '+err.message,6000)}const ctxo={f:{p:{}}};fn=(...a)=>{names.forEach((nm,i)=>ctxo.f.p[nm]=a[i]);const r=c(ctxo);return typeof r==='number'?r:NaN}}
  const out=await rasBusy(`Calculando ${v.k==='LIVRE'?'a fórmula':v.k}…`,async prog=>{const arr=v.bands.map(x=>x?rasSampler(x.L,x.b,G):null),zna=v.bands.map(x=>!!(x&&(x.L.style.zeroNA||k!==1))),res=new Float32Array(n),args=new Array(arr.length);let last=performance.now();
   for(let i=0;i<n;i++){let bad=false;for(let q=0;q<arr.length;q++){const a=arr[q];if(!a){args[q]=null;continue}const val=a[i];if(val!==val||(val===0&&zna[q])){bad=true;break}args[q]=val*k+o}res[i]=bad?NaN:fn(...args);if(!isFinite(res[i]))res[i]=NaN;if((i&65535)===0&&performance.now()-last>120){last=performance.now();prog(i/n);await new Promise(r=>setTimeout(r,0))}}return res});
- const L=addRasterLayer(v.name,{...G,bands:[out]},[v.name],ins[0].L.srcCrs,{});L.style.mode='gray';L.style.ramp=IDX[v.k].ramp;L.style.stretch='p2';L.style.srcRes=ins[0].L.style.srcRes;S.styleVer++;renderStyle();redraw();invalidateLayout();
+ const L=addRasterLayer(v.name,{...G,bands:[out]},[v.name],ins[0].L.srcCrs,{});hist('index',{k:v.k,out:v.name,f:v.k==='LIVRE'?($('#ixE')||{}).value:'',bands:v.bands.map(x=>x?{L:x.L.name,b:x.b}:null)});L.style.mode='gray';L.style.ramp=IDX[v.k].ramp;L.style.stretch='p2';L.style.srcRes=ins[0].L.style.srcRes;S.styleVer++;renderStyle();redraw();invalidateLayout();
  const st=rasStats(L,0);toast(`${v.name}: mínimo ${fmt(st.min,3)}, máximo ${fmt(st.max,3)}, média ${fmt(st.mean,3)}.`,6000)}
 /* declividade e relevo sombreado: método de Horn (1981), o mesmo do GDAL (gdaldem) */
 function hornSlope(A,W,H,rx,ry,unit,z){const out=new Float32Array(W*H).fill(NaN);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,a=A[i-W-1],b=A[i-W],c=A[i-W+1],d=A[i-1],f=A[i+1],g=A[i+W-1],h=A[i+W],k=A[i+W+1];if(a!==a||b!==b||c!==c||d!==d||f!==f||g!==g||h!==h||k!==k||A[i]!==A[i])continue;
@@ -4194,7 +4210,7 @@ async function rcCalcDialog(){const B=rcBands();if(!B.length)return toast('Abra 
  if(!v)return;let c;try{c=rcCompile(v.e,B.length)}catch(e){return toast('Expressão inválida: '+e.message,6000)}const G=gridOf(v.g),N=G.W*G.H,out=new Float32Array(N);
  const A=await rasBusy('Calculando…',async()=>{const a=[];for(let k=0;k<B.length;k++)a.push(c.used.includes(k)?rasSampler(B[k].L,B[k].b,G):null);return a});
  try{c.fn(A,N,out,rcSe,rcNul,rcDeg,rcRad)}catch(e){return toast('Erro ao calcular: '+e.message,6000)}
- const L=addRasterLayer(v.n,{...G,bands:[out]},[v.n],v.g.srcCrs,{});L.ras.meta={calc:v.e};rcStyleResult(L);L.style.legendName=v.n;S.active=L.id;styleChanged();renderLayers();renderStyle();const st=rasStats(L,0);toast(`“${v.n}” calculado: ${fmt(st.min,3)} a ${fmt(st.max,3)}${st.nd?`; ${fmt(st.nd)} células sem dado`:''}.`,6000)}
+ const L=addRasterLayer(v.n,{...G,bands:[out]},[v.n],v.g.srcCrs,{});hist('rcalc',{e:v.e,out:v.n,bands:B.map(x=>({L:x.L.name,b:x.b}))});L.ras.meta={calc:v.e};rcStyleResult(L);L.style.legendName=v.n;S.active=L.id;styleChanged();renderLayers();renderStyle();const st=rasStats(L,0);toast(`“${v.n}” calculado: ${fmt(st.min,3)} a ${fmt(st.max,3)}${st.nd?`; ${fmt(st.nd)} células sem dado`:''}.`,6000)}
 /* ---------- reclassificação ---------- */
 async function rcReclassDialog(){const rs=rasters();if(!rs.length)return toast('Abra uma camada raster.',4000);const L0=activeLayer()&&activeLayer().gtype==='raster'?activeLayer():rs[0];let rows=[],mode='int';
  const fromStyle=L=>{const s=L.style;if(s.mode==='class'&&s.classes&&s.classes.length){mode=s.method==='unique'?'uni':'int';rows=s.classes.map((c,i)=>mode==='uni'?{a:c.v,n:i+1,l:c.label}:{a:c.min,b:c.max,n:i+1,l:c.label});return true}return false};
@@ -5020,7 +5036,7 @@ const wmOpt={};
 async function projRead(f){const b=new Uint8Array(f.arrayBuffer?await f.arrayBuffer():f.buf instanceof ArrayBuffer?f.buf:f.buf.buffer?f.buf:await new Response(f).arrayBuffer());let txt;
  if(b[0]===0x1f&&b[1]===0x8b){const ds=new DecompressionStream('gzip');txt=await new Response(new Blob([b]).stream().pipeThrough(ds)).text()}else txt=new TextDecoder().decode(b);
  const o=JSON.parse(txt);if(o.app!=='cartolab')throw new Error('não é um projeto do CartoLab');return o}
-function projPack(extra){const rnd=g=>g.map(r=>r.map(p=>[r2(p[0]),r2(p[1])]));const data=projectData(rnd);for(const o of data.layers)if(o.gtype==='raster'&&o.ras)o.ras=Object.assign({},o.ras,{bands:o.ras.bands.map(packBand)});if(S.activity)data.activity=S.activity;if(S.submission)data.submission=S.submission;return Object.assign(data,extra||{})}
+function projPack(extra){const rnd=g=>g.map(r=>r.map(p=>[r2(p[0]),r2(p[1])]));const data=projectData(rnd);for(const o of data.layers)if(o.gtype==='raster'&&o.ras)o.ras=Object.assign({},o.ras,{bands:o.ras.bands.map(packBand)});if(S.activity)data.activity=S.activity;if(S.hist&&S.hist.length)data.hist=S.hist;if(S.photos&&Object.keys(S.photos).length)data.photos=S.photos;if(S.submission)data.submission=S.submission;return Object.assign(data,extra||{})}
 async function projBlob(data){const s=new Blob([JSON.stringify(data)],{type:'application/json'});try{return await new Response(s.stream().pipeThrough(new CompressionStream('gzip'))).blob()}catch(e){return s}}
 async function saveProject(){try{const b=await projBlob(projPack());download(fileBase()+'.cartolab',b);S.dirty=false;toast(`Projeto salvo (${(b.size/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})} MB). Guarde este arquivo para continuar depois.`)}catch(e){toast('Não foi possível salvar: '+e.message,6000)}}
 /* ---------- adicionar camadas de outro projeto ---------- */
@@ -5269,7 +5285,7 @@ async function kdeDialog(){const ps=S.layers.filter(l=>l.gtype==='point'&&l.feat
  let ext;if(o.ext==='pts'){let b=[Infinity,Infinity,-Infinity,-Infinity];for(const[x,y]of pts)b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)];ext=[b[0]-o.r,b[1]-o.r,b[2]+o.r,b[3]+o.r]}else if(o.ext==='view')ext=viewBB();else ext=dataExtentOf(layerById(o.ext));
  try{const g=await rasBusy('Calculando a densidade…',async()=>kdeRun(pts,{...o,ext})),nm=`Densidade de Kernel — ${L.name}`,u=o.norm?(o.wf?`${o.wf} por km²`:'pontos por km²'):'soma dos núcleos';
   for(let i=0;i<g.bands[0].length;i++)if(g.bands[0][i]===0)g.bands[0][i]=NaN;
-  const R=addRasterLayer(nm,g,[o.norm?'Densidade':'Kernel'],crsName(S.crs),{});Object.assign(R.style,{mode:'gray',band:0,ramp:'Térmica',stretch:'minmax',legendName:`Densidade (${u})`});R.style.op=0.85;S.styleVer++;renderStyle();redraw();
+  const R=addRasterLayer(nm,g,[o.norm?'Densidade':'Kernel'],crsName(S.crs),{});hist('kde',{L:L.name,out:nm,r:o.r,px:o.px,kernel:o.kernel,wf:o.wf||'',norm:!!o.norm});Object.assign(R.style,{mode:'gray',band:0,ramp:'Térmica',stretch:'minmax',legendName:`Densidade (${u})`});R.style.op=0.85;S.styleVer++;renderStyle();redraw();
   toast(`Mapa de calor criado: raio de ${mgN(o.r,0)} m, núcleo ${KDE_K[o.kernel][0].toLowerCase()}, ${fmt(pts.length)} pontos.`,5000)}catch(e){toast('Não foi possível calcular: '+e.message,6000)}}
 
 /* ============ análise multicritério: AHP (Saaty) e combinação linear ponderada (v2.9) ============ */
@@ -5313,7 +5329,7 @@ async function ahpRun(st){const L0=layerById(st.crit[0].L),R0=L0.ras,G={W:R0.W,H
  return rasBusy('Combinando os critérios…',async()=>{for(let k=0;k<st.crit.length;k++){const c=st.crit[k],S0=ahpStd(rasSampler(layerById(c.L),c.b,G),c);for(let i=0;i<n;i++)out[i]+=w[k]*S0[i]}
   for(let i=0;i<n;i++)out[i]=out[i]===out[i]?Math.round(out[i]*1000)/10:NaN;
   let excl=0;for(const id of st.rest){const L=layerById(id);if(!L)continue;const m=ahpBurn(L,G);for(let i=0;i<n;i++)if(m[i]&&out[i]===out[i]){out[i]=NaN;excl++}}
-  const L=addRasterLayer('Aptidão (AHP)',{...G,bands:[out]},['Aptidão (0–100)'],L0.srcCrs,{});
+  const L=addRasterLayer('Aptidão (AHP)',{...G,bands:[out]},['Aptidão (0–100)'],L0.srcCrs,{});try{const wr=ahpWeights(st.M);hist('ahp',{out:'Aptidão (AHP)',CR:wr.CR,crit:st.crit.map((c,k)=>({L:layerById(c.L).name,b:c.b,nome:c.name||layerById(c.L).name,peso:w[k],modo:c.mode,min:c.min,max:c.max}))})}catch(e){}
   if(st.cls){Object.assign(L.style,{mode:'class',band:0,method:'manual',legendName:'Aptidão',classes:[{min:0,max:25,label:'Baixa (0–25)',color:'#d7191c'},{min:25,max:50,label:'Média (25–50)',color:'#fdae61'},{min:50,max:75,label:'Alta (50–75)',color:'#a6d96a'},{min:75,max:100,label:'Muito alta (75–100)',color:'#1a9641'}]})}
   else Object.assign(L.style,{mode:'gray',band:0,ramp:'Viridis',stretch:'manual',min:0,max:100,legendName:'Aptidão (0–100)'});
   L.ahp={crit:st.crit.map((c,i)=>({nome:c.name,peso:w[i],modo:c.mode})),CR:st.manual?null:ahpWeights(st.M).CR};S.styleVer++;renderStyle();redraw();
@@ -5411,10 +5427,672 @@ async function grWarp(o){const M=grResiduals();if(!M)throw new Error(`a transfor
  const L=addRasterLayer(`${I.name} (georreferenciada)`,{W,H,x0:b[0],y0:b[3],rx:px,ry:px,bands:out},I.names,crsName(S.crs),{});if(nb>=3){L.style.mode='rgb';L.style.rgb=[0,1,2];if(I.eightBit){L.style.stretch='manual';L.style.mins=[0,0,0];L.style.maxs=[255,255,255]}}
  L.georef={t:GR.t,rmse:M.rmse,n:M.n,pts:GR.pts.map(p=>({x:p.x,y:p.y,E:p.E,N:p.N,on:p.on}))};S.styleVer++;renderStyle();redraw();return L}
 
+/* ============ GPS e Google Earth: GPX e KML/KMZ completos (v3.0) ============ */
+const fmtGeo=(x,y)=>{const[lo,la]=tmI(x,y,S.crs);return[+lo.toFixed(7),+la.toFixed(7)]};
+const xmlEsc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* cor KML: aabbggrr */
+const kmlColor=(hex,op=1)=>{const[r,g,b]=hex2rgb(hex||'#888888'),h=v=>Math.round(v).toString(16).padStart(2,'0');return h(op*255)+h(b)+h(g)+h(r)};
+function kmlBuild(Ls,o){const styles=new Map();let body='';
+ const sid=(L,s)=>{const k=JSON.stringify([L.gtype,s.fill,s.stroke,s.sw,s.lw,s.pat,s.op]);if(!styles.has(k)){const id='s'+(styles.size+1);let st='';
+   if(L.gtype==='point')st=`<IconStyle><color>${kmlColor(s.fill)}</color><scale>${Math.max(0.6,(s.psize||2.2)/2.6).toFixed(2)}</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle>`;
+   else if(L.gtype==='line')st=`<LineStyle><color>${kmlColor(s.fill)}</color><width>${Math.max(1,(s.lw||0.35)*4).toFixed(1)}</width></LineStyle>`;
+   else st=`<LineStyle><color>${kmlColor(s.stroke||'#000000')}</color><width>${s.sw>0?Math.max(1,s.sw*4).toFixed(1):0}</width></LineStyle><PolyStyle><color>${kmlColor(s.fill,s.pat==='none'?0:(s.op??1)*0.6)}</color><fill>${s.pat==='none'?0:1}</fill><outline>${s.sw>0?1:0}</outline></PolyStyle>`;
+   styles.set(k,{id,st})}return styles.get(k).id};
+ for(const L of Ls){const lb=L.style.lbl&&L.style.lbl.field,nameF=lb||(L.fields.find(f=>/^(nome|name|denom|cod|id)/i.test(f.name))||{}).name;let pm='';
+  for(const f of(o.sel&&o.sel.get(L.id)||L.feats)){const s=symbol(L,f);if(!s)continue;const nm=nameF?f.p[nameF]:'';
+   const ed=L.fields.map(fl=>`<Data name="${xmlEsc(fl.name)}"><value>${xmlEsc(f.p[fl.name])}</value></Data>`).join('');
+   const desc=`<table border="1" cellpadding="2" style="border-collapse:collapse">${L.fields.map(fl=>`<tr><th align="left">${xmlEsc(fl.name)}</th><td>${xmlEsc(f.p[fl.name])}</td></tr>`).join('')}</table>`;
+   let g;if(L.gtype==='point')g=f.g.length===1?`<Point><coordinates>${fmtGeo(...f.g[0][0]).join(',')}</coordinates></Point>`:`<MultiGeometry>${f.g.map(p=>`<Point><coordinates>${fmtGeo(...p[0]).join(',')}</coordinates></Point>`).join('')}</MultiGeometry>`;
+   else if(L.gtype==='line'){const ls=f.g.map(r=>`<LineString><tessellate>1</tessellate><coordinates>${r.map(p=>fmtGeo(...p).join(',')).join(' ')}</coordinates></LineString>`);g=ls.length===1?ls[0]:`<MultiGeometry>${ls.join('')}</MultiGeometry>`}
+   else{const P=groupRings(f.g).map(poly=>`<Polygon><tessellate>1</tessellate>${poly.map((r,i)=>{let c=r.map(p=>fmtGeo(...p));if(c[0][0]!==c.at(-1)[0]||c[0][1]!==c.at(-1)[1])c.push(c[0]);return`<${i?'innerBoundaryIs':'outerBoundaryIs'}><LinearRing><coordinates>${c.map(q=>q.join(',')).join(' ')}</coordinates></LinearRing></${i?'innerBoundaryIs':'outerBoundaryIs'}>`}).join('')}</Polygon>`);g=P.length===1?P[0]:`<MultiGeometry>${P.join('')}</MultiGeometry>`}
+   pm+=`<Placemark>${nm!=null&&nm!==''?`<name>${xmlEsc(nm)}</name>`:''}<description><![CDATA[${desc}]]></description><styleUrl>#${sid(L,s)}</styleUrl><ExtendedData>${ed}</ExtendedData>${g}</Placemark>\n`}
+  body+=`<Folder><name>${xmlEsc(L.style.legendName||L.name)}</name>${pm}</Folder>\n`}
+ return`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xmlEsc(o.title||'CartoLab')}</name><description>Exportado pelo CartoLab ${APP_VERSION}. Coordenadas geográficas (WGS 84 / SIRGAS 2000).</description>\n${[...styles.values()].map(x=>`<Style id="${x.id}">${x.st}</Style>`).join('\n')}\n${body}</Document></kml>\n`}
+function gpxBuild(Ls,o){let w='',t='';const tm=(f)=>{const k=Object.keys(f.p).find(k=>/^(data_hora|time|datahora|data)$/i.test(k));return k&&f.p[k]?`<time>${xmlEsc(f.p[k])}</time>`:''};const el=f=>{const k=Object.keys(f.p).find(k=>/^(altitude|ele|elev|cota|z)$/i.test(k));return k&&isFinite(+f.p[k])&&f.p[k]!==''&&f.p[k]!==null?`<ele>${+f.p[k]}</ele>`:''};
+ for(const L of Ls){const nameF=(L.style.lbl&&L.style.lbl.field)||(L.fields.find(f=>/^(nome|name|cod|id)/i.test(f.name))||{}).name,descF=L.fields.find(f=>/^(desc|descricao|obs|texto)/i.test(f.name));
+  (o.sel&&o.sel.get(L.id)||L.feats).forEach((f,i)=>{const nm=nameF?f.p[nameF]:`${L.name} ${i+1}`,ds=descF?`<desc>${xmlEsc(f.p[descF.name])}</desc>`:'';
+   if(L.gtype==='point'){for(const p of f.g){const[lo,la]=fmtGeo(...p[0]);w+=`<wpt lat="${la}" lon="${lo}">${el(f)}${tm(f)}<name>${xmlEsc(nm)}</name>${ds}</wpt>\n`}}
+   else{const segs=L.gtype==='polygon'?f.g.map(r=>r[0][0]===r.at(-1)[0]&&r[0][1]===r.at(-1)[1]?r:[...r,r[0]]):f.g;t+=`<trk><name>${xmlEsc(nm)}</name>${ds}<type>${L.gtype==='polygon'?'limite':'linha'}</type>${segs.map(r=>`<trkseg>${r.map(p=>{const[lo,la]=fmtGeo(...p);return`<trkpt lat="${la}" lon="${lo}"></trkpt>`}).join('')}</trkseg>`).join('')}</trk>\n`}})}
+ return`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="CartoLab ${APP_VERSION}" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xmlEsc(o.title||'CartoLab')}</name><time>${new Date().toISOString()}</time></metadata>\n${w}${t}</gpx>\n`}
+async function gpsExportDialog(kind){const vs=S.layers.filter(l=>l.gtype!=='raster'&&l.feats.length);if(!vs.length)return toast('Não há camadas vetoriais.',4000);let o={};const A=activeLayer();
+ const r=await modal(kind==='gpx'?'Exportar para GPS (GPX)':'Exportar para o Google Earth (KML/KMZ)',`<p>${kind==='gpx'?'Pontos viram waypoints (com nome, altitude e data, se houver esses campos); linhas e limites de polígonos viram trilhas. Para levar ao GPS de navegação ou a aplicativos de campo.':'Cada camada vira uma pasta, com as cores da simbologia, os nomes (pelo rótulo) e todos os atributos na janela de informações. Abre no Google Earth, Google My Maps e QGIS.'}</p>
+  <div style="max-height:220px;overflow:auto">${vs.map(l=>`<label style="display:block;min-width:0"><input type="checkbox" class="gxL" value="${l.id}" ${l===A||(!A&&l.visible)?'checked':''}> ${esc(l.name)} <span class="muted">${{point:'pontos',line:'linhas',polygon:'polígonos'}[l.gtype]} · ${fmt(l.feats.length)}</span></label>`).join('')}</div>
+  <label style="min-width:0;display:block"><input type="checkbox" id="gxS"> só as feições selecionadas</label>${kind==='kml'?'<div class="row"><label>Formato</label><select id="gxF"><option value="kmz">KMZ (compactado)</option><option value="kml">KML (texto)</option></select></div>':''}`,
+  [{t:'Cancelar',v:null},{t:'Exportar',primary:true,v:'ok'}],m=>{const u=()=>{o={ids:[...m.querySelectorAll('.gxL:checked')].map(c=>c.value),sel:m.querySelector('#gxS').checked,f:m.querySelector('#gxF')?.value||'gpx'}};m.addEventListener('change',u);u()});
+ if(!r||!o.ids.length)return;const Ls=S.layers.filter(l=>o.ids.includes(l.id));let sel=null;if(o.sel){sel=new Map();for(const L of Ls){const s=selectedIdx(L);if(s&&s.length)sel.set(L.id,s.map(i=>L.feats[i]))}}
+ const nm=safeName(Ls.length===1?Ls[0].name:fileBase()),title=Ls.length===1?Ls[0].name:fileBase();
+ if(kind==='gpx')download(nm+'.gpx',new Blob([gpxBuild(Ls,{sel,title})],{type:'application/gpx+xml'}));
+ else{const k=kmlBuild(Ls,{sel,title});if(o.f==='kml')download(nm+'.kml',new Blob([k],{type:'application/vnd.google-earth.kml+xml'}));else download(nm+'.kmz',zipStore([{name:'doc.kml',data:new TextEncoder().encode(k)}]))}
+ toast('Arquivo exportado em coordenadas geográficas.',3000)}
+/* graus, minutos e segundos para o CSV */
+const dmsTxt=(v,lat)=>{const h=lat?(v<0?'S':'N'):(v<0?'O':'L');v=Math.abs(v);let d=Math.floor(v),m=Math.floor((v-d)*60),s=((v-d)*60-m)*60;s=Math.round(s*1000)/1000;if(s>=60){s-=60;m++}if(m>=60){m-=60;d++}return`${d}°${String(m).padStart(2,'0')}'${s.toFixed(3).padStart(6,'0').replace('.',',')}"${h}`};
+
+$('#bKml').onclick=()=>gpsExportDialog('kml');$('#bGpx').onclick=()=>gpsExportDialog('gpx');/* ============ configuração institucional (v3.0) ============
+   Um arquivo cartolab.config.json ao lado do index.html (no servidor da instituição) ou a configuração salva neste navegador
+   personalizam o aplicativo: nome e logotipo da instituição no layout, SRC padrão, mapas de fundo e serviços da instituição. */
+let INST=null;
+const INST_EX={instituicao:'Universidade Exemplo — Curso de Agronomia',sigla:'UEX',autoria:'Laboratório de Geoprocessamento',src_padrao:'23S',logo:'',mapas_de_fundo:[{nome:'Ortofoto do campus',url:'https://servidor.exemplo.br/tiles/{z}/{x}/{y}.png',atribuicao:'UEX',max:20}],servicos:[{nome:'GeoServer da UEX',url:'https://geo.exemplo.br/geoserver/ows'}],catalogos_stac:[]};
+function instApply(c){INST=c&&typeof c==='object'?c:null;if(!INST)return;
+ for(const[i,b]of(INST.mapas_de_fundo||[]).entries())if(b&&b.url)BM['inst'+i]={n:(b.nome||'Mapa da instituição')+' ★',url:b.url,max:+b.max||19,attr:b.atribuicao||INST.sigla||'',cors:true};
+ for(const s of[...(INST.servicos||[])].reverse())if(s&&s.url&&!OGC_PRESETS.some(p=>p[0]===s.url))OGC_PRESETS.unshift([s.url,(s.nome||s.url)+' ★']);
+ for(const[i,s]of(INST.catalogos_stac||[]).entries())if(s&&s.url)STAC_CATS['inst'+i]={n:(s.nome||'Catálogo da instituição')+' ★',url:s.url.replace(/\/+$/,''),pref:[],token:!!s.token};
+ const b=document.querySelector('header .brand');if(b&&INST.sigla&&!b.querySelector('.instTag'))b.insertAdjacentHTML('beforeend',`<span class="instTag" style="font-weight:500;font-size:11px;opacity:.75;margin-left:4px">${esc(INST.sigla)}</span>`);
+ renderBM&&renderBM()}
+function instLayout(){if(!INST)return;const els=S.lay.els||[];
+ const hd=els.find(e=>e.type==='text'&&/^NOME DA INSTITUI/i.test(e.text||''));if(hd&&INST.instituicao)hd.text=hd.text.replace(/^[^\n]*/,INST.instituicao.toUpperCase());
+ if(INST.autoria)for(const e of els)if(e.text){e.text=e.text.replace(/Elabora[cç][aã]o:\s*Nome do aluno/,`Elaboração: ${INST.autoria}`).replace(/(Elabora[cç][aã]o \| )\[[^\]]*\]/,`$1${INST.autoria}`)}
+ if(INST.logo&&!els.some(e=>e.type==='image'&&e.instLogo)&&!els.some(e=>e.role==='hdr')){const t=hd||els.find(e=>e.type==='title'&&!e.hidden);if(t&&t.w>40){const h=Math.max(8,Math.min(t.h,16)),w=h*1.4;els.push(Object.assign(newEl('image',t.x,t.y,w,h),{src:INST.logo,instLogo:true,border:false}));t.x+=w+2;t.w-=w+2}}}
+async function instLoad(){let c=null;if(/^https?:/.test(location.protocol)){try{const r=await fetch('cartolab.config.json',{cache:'no-cache'});if(r.ok){c=await r.json();c._fonte='servidor'}}catch(e){}}
+ if(!c){try{c=JSON.parse(localStorage.getItem('cartolab_inst')||'null');if(c)c._fonte='navegador'}catch(e){}}
+ if(c){instApply(c);if(c.src_padrao&&!S.layers.length&&$('#selCrs')&&[...$('#selCrs').options].some(o=>o.value===c.src_padrao)&&$('#selCrs').value!==c.src_padrao){$('#selCrs').value=c.src_padrao;$('#selCrs').dispatchEvent(new Event('change'))}}}
+async function instDialog(){const c=INST||{},lines=a=>(a||[]).map(x=>`${x.nome||''} | ${x.url||''}`).join('\n');let o={logo:c.logo||''};
+ const body=`<p class="muted">Personaliza o CartoLab para a instituição. Para todos os computadores, baixe o arquivo <b>cartolab.config.json</b> e coloque-o na mesma pasta do index.html no servidor da instituição (é lido ao abrir). Para este computador, basta salvar aqui.${c._fonte?` Configuração atual: ${c._fonte==='servidor'?'do servidor':'deste navegador'}.`:''}</p>
+  <div class="row"><label>Instituição</label><input id="isI" type="text" style="flex:1" value="${esc(c.instituicao||'')}"></div><div class="row"><label>Sigla</label><input id="isS" type="text" style="width:120px" value="${esc(c.sigla||'')}"><label style="min-width:0;margin-left:10px">Autoria padrão</label><input id="isA" type="text" style="flex:1" value="${esc(c.autoria||'')}" placeholder="Laboratório, grupo de pesquisa…"></div>
+  <div class="row"><label>Logotipo</label><input id="isL" type="file" accept="image/png,image/jpeg,image/svg+xml"><img id="isLi" alt="" style="max-height:40px;margin-left:8px;${o.logo?'':'display:none'}" src="${esc(o.logo)}"><button class="sm" id="isLx" style="${o.logo?'':'display:none'}">remover</button></div>
+  <div class="row"><label>SRC padrão</label><select id="isC">${$('#selCrs').innerHTML}</select></div>
+  <label style="min-width:0">Mapas de fundo da instituição (um por linha: <code>nome | URL {z}/{x}/{y}</code>)</label><textarea id="isB" rows="2" style="width:100%">${esc(lines(c.mapas_de_fundo))}</textarea>
+  <label style="min-width:0">Serviços WMS/WFS (um por linha: <code>nome | URL</code>)</label><textarea id="isW" rows="2" style="width:100%">${esc(lines(c.servicos))}</textarea>
+  <label style="min-width:0">Catálogos STAC (um por linha: <code>nome | URL</code>)</label><textarea id="isT" rows="1" style="width:100%">${esc(lines(c.catalogos_stac))}</textarea>`;
+ const r=await modal('Configuração institucional',body,[{t:'Remover deste navegador',v:'del'},{t:'Importar arquivo…',v:'imp'},{t:'Baixar cartolab.config.json',v:'dl'},{t:'Salvar neste navegador',primary:true,v:'save'}],m=>{const q=s=>m.querySelector(s);q('#isC').value=c.src_padrao||$('#selCrs').value;
+  q('#isL').onchange=async()=>{const f=q('#isL').files[0];if(!f)return;if(f.size>400e3)return toast('Use um logotipo de até 400 KB.',4000);o.logo=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(f)});q('#isLi').src=o.logo;q('#isLi').style.display='';q('#isLx').style.display=''};
+  q('#isLx').onclick=()=>{o.logo='';q('#isLi').style.display='none';q('#isLx').style.display='none'};
+  const pl=t=>t.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[1]).map(([nome,url])=>({nome,url}));
+  const u=()=>Object.assign(o,{instituicao:q('#isI').value.trim(),sigla:q('#isS').value.trim(),autoria:q('#isA').value.trim(),src_padrao:q('#isC').value,mapas_de_fundo:pl(q('#isB').value),servicos:pl(q('#isW').value),catalogos_stac:pl(q('#isT').value)});m.addEventListener('input',u);m.addEventListener('change',u);u()});
+ if(r==='del'){localStorage.removeItem('cartolab_inst');return toast('Configuração removida deste navegador. Recarregue a página.',5000)}
+ if(r==='imp'){const inp=document.createElement('input');inp.type='file';inp.accept='.json';inp.onchange=async()=>{try{const c2=JSON.parse(await inp.files[0].text());localStorage.setItem('cartolab_inst',JSON.stringify(c2));instApply(c2);toast('Configuração importada e salva neste navegador.',4000)}catch(e){toast('Arquivo inválido: '+e.message,5000)}};inp.click();return}
+ if(!r)return;const out={...o};delete out._fonte;if(r==='dl'){download('cartolab.config.json',new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));return}
+ localStorage.setItem('cartolab_inst',JSON.stringify(out));instApply(out);toast('Configuração institucional salva neste navegador.',4000)}
+
+$('#mInst').onclick=()=>instDialog();setTimeout(()=>instLoad(),300);/* ============ histórico de processamento e script em Python ou R (v3.0) ============ */
+S.hist=S.hist||[];
+function hist(op,o){try{S.hist.push({op,t:new Date().toISOString(),...JSON.parse(JSON.stringify(o||{}))});if(S.hist.length>500)S.hist.shift()}catch(e){}}
+function histOpen(g){const ext=['shp','gpkg','tif','tiff','geojson','json','kml','kmz','gpx','csv','txt','dxf','hgt'].find(k=>g[k]);if(!ext)return;hist('open',{file:`${g.base}.${ext}`,name:g.base,raster:['tif','tiff','hgt'].includes(ext),ext})}
+const histId=n=>{let s=norm(n).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');if(!s||/^\d/.test(s))s='c_'+s;return s.slice(0,40)};
+const HIST_OPN={open:'Abrir arquivo',crs:'SRC do projeto',geo:'Geoprocessamento',index:'Índice espectral',rcalc:'Calculadora raster',export:'Exportação',kde:'Densidade de Kernel',ahp:'Análise multicritério (AHP)'};
+const HIST_GEO={buffer:'Buffer',clip:'Recortar',diff:'Apagar (diferença)',inter:'Interseção',dissolve:'Dissolver',merge:'Mesclar',centroid:'Centroides'};
+function histDesc(h){if(h.op==='open')return`Abrir ${h.file}`;if(h.op==='crs')return`SRC do projeto: ${h.name}`;if(h.op==='geo')return`${HIST_GEO[h.k]||h.k}: ${h.A||''}${h.B?' × '+h.B:''}${h.d?` (${h.d} m)`:''}${h.field?` por ${h.field}`:''} → ${h.out||''}`;
+ if(h.op==='index')return`${h.k} → ${h.out}`;if(h.op==='rcalc')return`Calculadora raster: ${h.e} → ${h.out}`;if(h.op==='export')return`Exportar ${h.file}`;if(h.op==='kde')return`Densidade de Kernel de ${h.L} (raio ${h.r} m) → ${h.out}`;if(h.op==='ahp')return`AHP com ${h.crit.length} critérios → ${h.out}`;return h.op}
+/* expressão da calculadora raster do CartoLab → numpy */
+function histNp(e,map){return e.replace(/(\d),(\d)/g,'$1.$2').replace(/\bse\s*\(/gi,'np.where(').replace(/;/g,',').replace(/\bE\b/g,'&').replace(/\bOU\b/g,'|').replace(/\bN[AÃ]O\b/g,'~').replace(/\bR(\d+)\b/g,(m,k)=>map[+k-1]||m).replace(/\braiz\s*\(/gi,'np.sqrt(').replace(/\babs\s*\(/gi,'np.abs(').replace(/\blog\s*\(/gi,'np.log(').replace(/\bexp\s*\(/gi,'np.exp(').replace(/\^/g,'**')}
+function histR_expr(e,map){return e.replace(/(\d),(\d)/g,'$1.$2').replace(/\bse\s*\(/gi,'ifel(').replace(/;/g,',').replace(/\bE\b/g,'&').replace(/\bOU\b/g,'|').replace(/\bR(\d+)\b/g,(m,k)=>map[+k-1]||m).replace(/\braiz\s*\(/gi,'sqrt(')}
+function histScript(lang){const H=S.hist,ep=crsEPSG(S.crs),v={},py=lang==='py',L=[],c=py?'#':'#',vn=n=>v[n]||(v[n]=histId(n)),rasters=new Set();
+ const head=py?`# Script gerado pelo CartoLab ${APP_VERSION} em ${new Date().toLocaleString('pt-BR')}\n# Reproduz, em Python, os passos registrados no histórico do projeto.\n# Requer: pip install geopandas rasterio numpy\nimport geopandas as gpd\nimport pandas as pd\nimport numpy as np\nimport rasterio\n\nEPSG = ${ep||'None'}  # ${crsName(S.crs)}\n`
+  :`# Script gerado pelo CartoLab ${APP_VERSION} em ${new Date().toLocaleString('pt-BR')}\n# Reproduz, em R, os passos registrados no histórico do projeto.\n# Requer: install.packages(c("sf", "terra"))\nlibrary(sf)\nlibrary(terra)\n\nEPSG <- ${ep||'NA'}  # ${crsName(S.crs)}\n`;
+ L.push(head);let k=0;
+ for(const h of H){k++;L.push(`\n${c} ${k}. ${histDesc(h)}`);
+  if(h.op==='open'){const n=vn(h.name);if(h.raster){rasters.add(n);L.push(py?`with rasterio.open("${h.file}") as src:\n    ${n} = src.read().astype("float32")\n    ${n}_perfil = src.profile\n    ${n}[${n} == src.nodata] = np.nan if src.nodata is not None else 0\n# O CartoLab projeta o raster para o SRC do projeto; se o arquivo estiver em outro SRC, use rasterio.warp.reproject.`:`${n} <- rast("${h.file}")\nif (!is.na(EPSG) && !same.crs(${n}, paste0("EPSG:", EPSG))) ${n} <- project(${n}, paste0("EPSG:", EPSG))`)}
+   else L.push(py?`${n} = gpd.read_file("${h.file}")\nif EPSG: ${n} = ${n}.to_crs(epsg=EPSG)`:`${n} <- st_read("${h.file}", quiet = TRUE)\nif (!is.na(EPSG)) ${n} <- st_transform(${n}, EPSG)`)}
+  else if(h.op==='crs')L.push(py?`EPSG = ${h.epsg||'None'}`:`EPSG <- ${h.epsg||'NA'}`);
+  else if(h.op==='geo'){const A=vn(h.A||'a'),B=h.B?vn(h.B):null,o=vn(h.out||(h.k+'_saida'));const rs=h.seg?`, ${Math.max(1,Math.round(h.seg/4))}`:'',rq=h.seg?`, nQuadSegs = ${Math.max(1,Math.round(h.seg/4))}`:'';
+   const P={buffer:py?(h.dis?`${o} = gpd.GeoDataFrame(geometry=${A}.buffer(${h.d}${rs}), crs=${A}.crs).dissolve()`:`${o} = ${A}.copy()\n${o}["geometry"] = ${A}.buffer(${h.d}${rs})\n${o}["BUF_M"] = ${h.d}`):(h.dis?`${o} <- st_sf(geometry = st_union(st_buffer(${A}, ${h.d}${rq})))`:`${o} <- st_buffer(${A}, ${h.d}${rq})\n${o}$BUF_M <- ${h.d}`),
+    clip:py?`${o} = gpd.clip(${A}, ${B})`:`${o} <- st_intersection(${A}, st_union(${B}))`,diff:py?`${o} = gpd.overlay(${A}, ${B}, how="difference")`:`${o} <- st_difference(${A}, st_union(${B}))`,
+    inter:py?`${o} = gpd.overlay(${A}, ${B}, how="intersection")\n${o}["AREA_HA"] = ${o}.area / 1e4`:`${o} <- st_intersection(${A}, ${B})\n${o}$AREA_HA <- as.numeric(st_area(${o})) / 1e4`,
+    dissolve:py?`${o} = ${A}.dissolve(by=${h.field?`"${h.field}"`:'None'}, as_index=False)`:(h.field?`${o} <- aggregate(${A}["${h.field}"], by = list(${h.field} = ${A}$${h.field}), FUN = function(x) x[1])`:`${o} <- st_sf(geometry = st_union(${A}))`),
+    merge:py?`${o} = pd.concat([${A}${B?', '+B:''}], ignore_index=True)`:`${o} <- rbind(${A}${B?', '+B:''})`,centroid:py?`${o} = ${A}.copy()\n${o}["geometry"] = ${A}.centroid`:`${o} <- st_centroid(${A})`};
+   L.push(P[h.k]||`${c} operação “${h.k}” sem equivalente direto no script: refaça no CartoLab.`)}
+  else if(h.op==='index'||h.op==='rcalc'){const o=vn(h.out);rasters.add(o);const bands=(h.bands||[]).map((x,i)=>x?(py?`${vn(x.L)}[${x.b}]`:`${vn(x.L)}[[${x.b+1}]]`):null);
+   if(h.op==='index'){const f={NDVI:'(B0 - B1) / (B0 + B1)',NDWI:'(B0 - B1) / (B0 + B1)',NDMI:'(B0 - B1) / (B0 + B1)',SAVI:'1.5 * (B0 - B1) / (B0 + B1 + 0.5)',EVI:'2.5 * (B0 - B1) / (B0 + 6 * B1 - 7.5 * B2 + 1)'}[h.k];
+    if(f)L.push(`${o} ${py?'=':'<-'} ${f.replace(/B(\d)/g,(m,i)=>bands[+i]||m)}`);else L.push(`${c} fórmula livre: ${h.f||''}`)}
+   else{L.push(`${c} expressão no CartoLab: ${h.e}`);L.push(py?`${o} = ${histNp(h.e,bands)}`:`${o} <- ${histR_expr(h.e,bands)}`)}}
+  else if(h.op==='kde'){const n=vn(h.L),o=vn(h.out);rasters.add(o);
+   L.push(py?`# núcleo ${h.kernel}, raio ${h.r} m, pixel ${h.px} m${h.wf?`, peso ${h.wf}`:''}\nr, px = ${h.r}, ${h.px}\nxs, ys = ${n}.geometry.x.values, ${n}.geometry.y.values\nw = ${h.wf?`${n}["${h.wf}"].values.astype(float)`:'np.ones(len(xs))'}\nx0, y1 = xs.min() - r, ys.max() + r\nW, H = int(np.ceil((xs.max() + r - x0) / px)), int(np.ceil((y1 - (ys.min() - r)) / px))\ngx, gy = np.meshgrid(x0 + (np.arange(W) + .5) * px, y1 - (np.arange(H) + .5) * px)\n${o} = np.zeros((H, W))\nfor x, y, p in zip(xs, ys, w):\n    u = np.hypot(gx - x, gy - y) / r\n    ${o} += p * np.where(u <= 1, ${{quartic:'(1 - u**2)**2',triangular:'1 - u',uniform:'1.0',epan:'1 - u**2',triweight:'(1 - u**2)**3'}[h.kernel]}, 0)\n${h.norm?`${o} *= ${({quartic:3,triangular:3,uniform:1,epan:2,triweight:4})[h.kernel]} / (np.pi * r**2) * 1e6  # por km²`:''}`
+    :`# núcleo quártico, raio ${h.r} m (pacote spatstat ou o código abaixo)\nxy <- st_coordinates(${n}); r <- ${h.r}; px <- ${h.px}\n${o} <- rast(xmin = min(xy[,1]) - r, xmax = max(xy[,1]) + r, ymin = min(xy[,2]) - r, ymax = max(xy[,2]) + r, res = px, crs = st_crs(${n})$wkt, vals = 0)\ncc <- xyFromCell(${o}, 1:ncell(${o})); v <- numeric(nrow(cc))\nfor (i in seq_len(nrow(xy))) { u <- sqrt((cc[,1] - xy[i,1])^2 + (cc[,2] - xy[i,2])^2) / r; v <- v + ifelse(u <= 1, (1 - u^2)^2, 0) }\nvalues(${o}) <- v`)}
+  else if(h.op==='ahp'){const o=vn(h.out);rasters.add(o);L.push(`${c} pesos pelo AHP${h.CR!=null?` (razão de consistência ${(+h.CR).toFixed(3)})`:''}: ${h.crit.map(x=>`${x.nome} ${(x.peso*100).toFixed(1)} %`).join('; ')}`);
+   const terms=h.crit.map(x=>{const a=py?`${vn(x.L)}[${x.b}]`:`${vn(x.L)}[[${x.b+1}]]`,s=py?`np.clip((${a} - ${x.min}) / (${x.max} - ${x.min}), 0, 1)`:`clamp((${a} - ${x.min}) / (${x.max} - ${x.min}), 0, 1)`;return`${x.peso.toFixed(4)} * ${x.modo==='dec'?`(1 - ${s})`:x.modo==='classes'?`${c} notas por classe: reclassifique ${a}`:s}`});
+   L.push(`${o} ${py?'=':'<-'} 100 * (${terms.join(' +\n    ')})`)}
+  else if(h.op==='export'){const n=vn(h.layer||'camada'),f=h.file,e=(f.match(/\.([a-z]+)$/i)||[])[1]||'';
+   if(rasters.has(n)&&/tif/i.test(e))L.push(py?`with rasterio.open("${f}", "w", **{**${n}_perfil, "count": 1, "dtype": "float32"}) as dst:\n    dst.write(np.asarray(${n}, dtype="float32"), 1)  # ajuste o perfil se a grade mudou`:`writeRaster(${n}, "${f}", overwrite = TRUE)`);
+   else if(/csv/i.test(e))L.push(py?`${n}.drop(columns="geometry").to_csv("${f}", sep=";", decimal=",", index=False)`:`write.csv2(st_drop_geometry(${n}), "${f}", row.names = FALSE)`);
+   else if(/zip|shp|gpkg|geojson|kml|gpx|dxf/i.test(e)){const drv={zip:'ESRI Shapefile',shp:'ESRI Shapefile',gpkg:'GPKG',geojson:'GeoJSON',kml:'KML',gpx:'GPX',dxf:'DXF'}[e.toLowerCase()],fn=e==='zip'?f.replace(/\.zip$/i,'.shp'):f;L.push(py?`${n}${/geojson|kml|gpx/i.test(e)?'.to_crs(epsg=4326)':''}.to_file("${fn}", driver="${drv}")`:`st_write(${n}${/geojson|kml|gpx/i.test(e)?' |> st_transform(4326)':''}, "${fn}", driver = "${drv}", delete_dsn = TRUE)`)}
+   else L.push(`${c} saída gráfica (${e.toUpperCase()}): gerada no CartoLab.`)}}
+ return L.join('\n')+'\n'}
+async function histDialog(){const H=S.hist;
+ const r=await modal('Histórico de processamento',`<p class="muted">Os passos com equivalente em código ficam registrados no projeto. O script reproduz a análise em Python (geopandas, rasterio) ou em R (sf, terra): serve para documentar a metodologia, repetir com outros dados e aprender a programar a partir do que foi feito na interface. Revise o script antes de usar: ajuste os caminhos dos arquivos.</p>
+  <div style="max-height:320px;overflow:auto">${H.length?`<ol style="margin:0;padding-left:22px">${H.map((h,i)=>`<li style="padding:2px 0">${esc(histDesc(h))} <span class="muted" style="font-size:11px">${new Date(h.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span> <button class="sm hiX" data-i="${i}" aria-label="Remover este passo">×</button></li>`).join('')}</ol>`:'<p class="muted">Nada registrado ainda. Abra dados e use as ferramentas de geoprocessamento, índices, calculadora raster, Kernel, AHP e exportação.</p>'}</div>`,
+  [{t:'Limpar',v:'clr'},{t:'Script em R',v:'R'},{t:'Script em Python',primary:true,v:'py'}],m=>m.querySelectorAll('.hiX').forEach(b=>b.onclick=()=>{H.splice(+b.dataset.i,1);b.closest('li').remove()}));
+ if(r==='clr'){S.hist.length=0;return toast('Histórico limpo.',2500)}if(r==='py'||r==='R'){if(!H.length)return toast('O histórico está vazio.',3000);download(safeName(fileBase()+'_processamento')+(r==='py'?'.py':'.R'),new Blob([histScript(r==='py'?'py':'R')],{type:'text/plain'}))}}
+
+{const _ge=geoExec;geoExec=async function(op,r){const ids=new Set(S.layers.map(L=>L.id));const res=await _ge(op,r);const nw=S.layers.filter(L=>!ids.has(L.id));if(nw.length&&r)hist('geo',{k:op,A:r.A&&r.A.name,B:r.B&&r.B.name,d:r.d,seg:r.seg||0,dis:!!r.dis,field:r.field||'',out:nw[0].name});return res}}
+{const _dl=download;download=function(name,blob){if(/\.(zip|shp|gpkg|geojson|kml|kmz|gpx|csv|dxf|tif|tiff)$/i.test(name)){const L=activeLayer();hist('export',{file:name,layer:L?L.name:''})}return _dl(name,blob)}}
+$('#mHist').onclick=()=>histDialog();
+/* ============ visualização 3D do MDE (v3.0) — WebGL próprio, sem bibliotecas ============ */
+function v3dDrape(R,o,done){const ew=R.W*R.rx,eh=R.H*R.ry,M=2048,f=Math.min(1,M/Math.max(R.W,R.H)*Math.max(1,Math.min(4,M/Math.max(R.W,R.H)))),Wt=Math.max(2,Math.round(Math.min(M,R.W*Math.max(1,f)))),Ht=Math.max(2,Math.round(Wt*eh/ew));
+ const c=document.createElement('canvas');c.width=Wt;c.height=Ht;const x=c.getContext('2d'),k=Wt/ew,w2=(X,Y)=>[(X-R.x0)*k,(R.y0-Y)*k];x.fillStyle='#f2efe6';x.fillRect(0,0,Wt,Ht);
+ if(o.bm){const bd=bmDef();if(bd&&bd.url)try{drawTiles(x,bd,tilePlan([R.x0,R.y0-eh,R.x0+ew,R.y0],1/k,bd.max),w2,1,()=>done&&done())}catch(e){}}
+ const tr=(g,closed)=>{for(const r of g){r.forEach((p,i)=>{const[a,b]=w2(p[0],p[1]);i?x.lineTo(a,b):x.moveTo(a,b)});if(closed)x.closePath()}};
+ for(let li=S.layers.length-1;li>=0;li--){const L=S.layers[li];if(!L.visible&&!(o.dem&&L===o.demL))continue;if(o.only&&L!==o.demL)continue;
+  if(L.gtype==='raster'){if(!o.rasters&&L!==o.demL)continue;const Q=L.ras,[sx,sy]=w2(Q.x0,Q.y0);x.save();x.globalAlpha=L===o.demL?1:L.style.op;x.imageSmoothingEnabled=true;x.drawImage(rasCanvas(L),sx,sy,Q.W*Q.rx*k,Q.H*Q.ry*k);x.restore();continue}
+  if(!o.vectors)continue;x.globalAlpha=L.style.op;const lw=Math.max(1,Wt/900);
+  for(const ft of L.feats){const s=symbol(L,ft);if(!s)continue;x.beginPath();
+   if(L.gtype==='polygon'){tr(ft.g,true);if(s.pat!=='none'){x.fillStyle=s.pat==='solid'?s.fill:x.createPattern(patCanvas(s.pat,s.fill),'repeat');x.globalAlpha=L.style.op*(s.pat==='solid'?.75:1);x.fill('evenodd');x.globalAlpha=L.style.op}if(s.sw>0){x.strokeStyle=s.stroke;x.lineWidth=lw*Math.max(1,s.sw*3);x.stroke()}}
+   else if(L.gtype==='line'){tr(ft.g,false);x.strokeStyle=s.fill;x.lineWidth=lw*Math.max(1.5,s.lw*3);x.lineJoin='round';x.stroke()}
+   else for(const pt of ft.g){const[a,b]=w2(pt[0][0],pt[0][1]);x.beginPath();x.arc(a,b,lw*Math.max(2,s.psize*1.5),0,7);x.fillStyle=s.fill;x.fill();if(s.sw>0){x.strokeStyle=s.stroke;x.lineWidth=lw;x.stroke()}}}
+  x.globalAlpha=1}
+ return c}
+function patCanvas(type,color){const s=8,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');x.strokeStyle=color;x.fillStyle=color;x.beginPath();if(type==='diag'||type==='cross'){x.moveTo(0,s);x.lineTo(s,0)}if(type==='diag2'||type==='cross'){x.moveTo(0,0);x.lineTo(s,s)}if(type==='horiz'){x.moveTo(0,s/2);x.lineTo(s,s/2)}if(type==='vert'){x.moveTo(s/2,0);x.lineTo(s/2,s)}x.stroke();if(type==='dots'){x.beginPath();x.arc(s/2,s/2,1.3,0,7);x.fill()}return c}
+const M4={persp(f,a,n,fa){const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]},
+ look(e,c,u){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],nrm=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const z=nrm(sub(e,c)),x=nrm(cr(u,z)),y=cr(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dt(x,e),-dt(y,e),-dt(z,e),1]},
+ mul(a,b){const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}};
+/* malha: até N×N vértices, z em metros relativos ao mínimo; devolve posições, normais, coordenadas de textura e índices */
+function v3dMesh(L,b,N){const R=L.ras,A=R.bands[b],st=Math.max(1,Math.ceil(Math.max(R.W,R.H)/N)),nx=Math.ceil(R.W/st),ny=Math.ceil(R.H/st),n=nx*ny,P=new Float32Array(n*3),T=new Float32Array(n*2),Vd=new Float32Array(n),Z=new Float32Array(n);
+ let zmin=Infinity,zmax=-Infinity;const z0=!!L.style.zeroNA;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const si=Math.min(R.W-1,i*st),sj=Math.min(R.H-1,j*st),v=A[sj*R.W+si],k=j*nx+i,ok=v===v&&!(z0&&v===0);Z[k]=ok?v:NaN;if(ok){if(v<zmin)zmin=v;if(v>zmax)zmax=v}}
+ if(!isFinite(zmin))throw new Error('o raster não tem valores válidos');const cx=R.W*R.rx/2,cy=R.H*R.ry/2;
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,si=Math.min(R.W-1,i*st),sj=Math.min(R.H-1,j*st);P[k*3]=(si+.5)*R.rx-cx;P[k*3+1]=cy-(sj+.5)*R.ry;const z=Z[k];P[k*3+2]=z===z?z-zmin:0;Vd[k]=z===z?1:0;T[k*2]=(si+.5)/R.W;T[k*2+1]=(sj+.5)/R.H}
+ const I=new Uint32Array((nx-1)*(ny-1)*6);let q=0;for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b2=a+1,c=a+nx,d=c+1;if(!(Vd[a]||Vd[b2]||Vd[c]||Vd[d]))continue;I[q++]=a;I[q++]=c;I[q++]=b2;I[q++]=b2;I[q++]=c;I[q++]=d}
+ return{P,T,Vd,I:I.subarray(0,q),nx,ny,zmin,zmax,w:R.W*R.rx,h:R.H*R.ry,st}}
+function v3dNormals(m,ex){const{P,nx,ny}=m,Nn=new Float32Array(P.length);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,z=q=>P[q*3+2]*ex,l=i>0?k-1:k,r=i<nx-1?k+1:k,u=j>0?k-nx:k,d=j<ny-1?k+nx:k,dx=P[r*3]-P[l*3]||1,dy=P[u*3+1]-P[d*3+1]||1,gx=(z(r)-z(l))/dx,gy=(z(u)-z(d))/dy,L=Math.hypot(gx,gy,1);Nn[k*3]=-gx/L;Nn[k*3+1]=-gy/L;Nn[k*3+2]=1/L}return Nn}
+const V3_VS=`attribute vec3 p;attribute vec3 nm;attribute vec2 t;attribute float vd;uniform mat4 mvp;uniform float ex;varying vec2 vt;varying vec3 vn;varying float vv;void main(){vt=t;vn=nm;vv=vd;gl_Position=mvp*vec4(p.xy,p.z*ex,1.0);}`;
+const V3_FS=`precision mediump float;uniform sampler2D tx;uniform vec3 sun;uniform float amb;varying vec2 vt;varying vec3 vn;varying float vv;void main(){if(vv<0.99)discard;vec4 c=texture2D(tx,vt);float d=max(dot(normalize(vn),sun),0.0);gl_FragColor=vec4(c.rgb*(amb+(1.0-amb)*d),1.0);}`;
+async function v3dOpen(){const rs=rasters();if(!rs.length)return toast('Abra um modelo digital de elevação (MDE, por exemplo SRTM, ALOS, Copernicus ou um GeoTIFF de topografia) para ver em 3D.',6000);
+ const guess=rs.find(L=>/mde|mdt|dem|dtm|srtm|alos|cop|alt|eleva|topo|hgt/i.test(L.name))||(activeLayer()&&activeLayer().gtype==='raster'?activeLayer():rs[0]);
+ const st={L:guess.id,b:0,ex:2,dr:'map',N:400,az:200,el:35,dist:0,pan:[0,0],sunAz:315,sunEl:45};
+ const m=document.createElement('div');m.className='modal-bg';m.id='v3d';m.innerHTML=`<div class="modal" style="width:min(1200px,96vw);max-width:none;height:min(860px,94vh);display:flex;flex-direction:column;padding:12px 14px"><h3 style="margin:0 0 6px">Visualização 3D</h3>
+  <div class="row" style="flex-wrap:wrap;gap:6px 12px;margin:0"><label style="min-width:0">MDE</label><select id="v3L">${rs.map(L=>`<option value="${L.id}" ${L.id===guess.id?'selected':''}>${esc(L.name)}</option>`).join('')}</select>
+  <label style="min-width:0">Cobertura</label><select id="v3D"><option value="map">Camadas visíveis do mapa</option><option value="mapbm">Camadas visíveis + mapa de fundo</option><option value="dem">Só o estilo do MDE</option></select>
+  <label style="min-width:0">Exagero vertical</label><input id="v3E" type="range" min="1" max="10" step="0.5" value="2" style="width:110px"><b id="v3Ev">2×</b>
+  <label style="min-width:0">Detalhe</label><select id="v3N"><option value="200">Rápido</option><option value="400" selected>Normal</option><option value="800">Alto</option></select>
+  <label style="min-width:0">Sol</label><input id="v3S" type="range" min="0" max="360" step="5" value="315" style="width:90px" title="Azimute do sol"></div>
+  <div style="position:relative;flex:1;min-height:0;margin-top:8px;border-radius:6px;overflow:hidden;background:linear-gradient(#cfe0ee,#eef3f6)"><canvas id="v3C" style="width:100%;height:100%;display:block;touch-action:none;cursor:grab"></canvas>
+   <div id="v3N0" title="Norte" style="position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:#fffd;display:flex;align-items:center;justify-content:center;font:700 12px sans-serif;box-shadow:0 1px 3px #0003"><span id="v3Na" style="display:inline-block">▲<br>N</span></div>
+   <div id="v3I" class="muted" style="position:absolute;left:10px;bottom:8px;font-size:12px;background:#fffc;padding:2px 6px;border-radius:4px"></div></div>
+  <div class="mf" style="margin-top:8px"><span class="muted" style="flex:1;font-size:12px;text-align:left">Arraste para girar · Shift+arrastar ou botão direito para deslocar · roda do mouse ou pinça para aproximar</span><button id="v3R">Vista inicial</button><button id="v3P">Salvar imagem (PNG)</button><button id="v3A">Usar no layout</button><button class="pri" id="v3X">Fechar</button></div></div>`;
+ document.body.append(m);const C=m.querySelector('#v3C'),gl=C.getContext('webgl',{preserveDrawingBuffer:true,antialias:true});
+ if(!gl){m.remove();return toast('Este navegador não oferece WebGL: a visualização 3D não está disponível.',6000)}
+ const big=!!gl.getExtension('OES_element_index_uint');
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o},pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,V3_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,V3_FS));gl.linkProgram(pr);gl.useProgram(pr);
+ const loc=n=>gl.getAttribLocation(pr,n),U=n=>gl.getUniformLocation(pr,n),bufs={};
+ const setA=(n,data,sz)=>{const b=bufs[n]||(bufs[n]=gl.createBuffer());gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const l=loc(n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,0,0)};
+ const tex=gl.createTexture();let mesh=null,nIdx=0,idxType=gl.UNSIGNED_SHORT;
+ const upTex=()=>{const L=layerById(st.L),c=v3dDrape(L.ras,{demL:L,rasters:st.dr!=='dem',vectors:st.dr!=='dem',bm:st.dr==='mapbm',only:st.dr==='dem'},()=>{if(document.body.contains(m)){upTexNow(c);draw()}});upTexNow(c)};
+ const upTexNow=c=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c)}catch(e){if(st.dr==='mapbm'){st.dr='map';m.querySelector('#v3D').value='map';toast('O servidor do mapa de fundo não permite usar as imagens em 3D; mostrando só as camadas.',6000);return upTex()}throw e}
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
+ const build=()=>{const L=layerById(st.L);let N=st.N;if(!big)N=Math.min(N,255);mesh=v3dMesh(L,st.b,N);setA('p',mesh.P,3);setA('t',mesh.T,2);setA('vd',mesh.Vd,1);setA('nm',v3dNormals(mesh,st.ex),3);
+  const ib=bufs.i||(bufs.i=gl.createBuffer());gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);if(big){gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.I,gl.STATIC_DRAW);idxType=gl.UNSIGNED_INT}else{gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(mesh.I),gl.STATIC_DRAW);idxType=gl.UNSIGNED_SHORT}nIdx=mesh.I.length;
+  if(!st.dist)reset(false);upTex();info()};
+ const info=()=>{const L=layerById(st.L),R=L.ras;m.querySelector('#v3I').textContent=`${L.name}: ${mgN(mesh.w/1000,1)} × ${mgN(mesh.h/1000,1)} km · altitude ${mgN(mesh.zmin,0)} a ${mgN(mesh.zmax,0)} · exagero ${mgN(st.ex,1)}× · malha ${mesh.nx}×${mesh.ny}${mesh.st>1?` (1 de cada ${mesh.st} pixels)`:''}`};
+ const reset=d=>{st.dist=Math.max(mesh.w,mesh.h)*1.25;st.az=200;st.el=35;st.pan=[0,0];if(d!==false)draw()};
+ const draw=()=>{if(!mesh)return;const dpr=window.devicePixelRatio||1,W=Math.round(C.clientWidth*dpr),H=Math.round(C.clientHeight*dpr);if(C.width!==W||C.height!==H){C.width=W;C.height=H}gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  const a=st.az*Math.PI/180,e=st.el*Math.PI/180,zc=(mesh.zmax-mesh.zmin)*st.ex/2,c=[st.pan[0],st.pan[1],zc],eye=[c[0]+st.dist*Math.cos(e)*Math.sin(a),c[1]+st.dist*Math.cos(e)*Math.cos(a),c[2]+st.dist*Math.sin(e)];
+  const mvp=M4.mul(M4.persp(Math.PI/4,W/H,st.dist/200,st.dist*20),M4.look(eye,c,[0,0,1]));gl.uniformMatrix4fv(U('mvp'),false,new Float32Array(mvp));gl.uniform1f(U('ex'),st.ex);
+  const sa=st.sunAz*Math.PI/180,se=st.sunEl*Math.PI/180;gl.uniform3f(U('sun'),Math.cos(se)*Math.sin(sa),Math.cos(se)*Math.cos(sa),Math.sin(se));gl.uniform1f(U('amb'),.45);gl.uniform1i(U('tx'),0);
+  gl.drawElements(gl.TRIANGLES,nIdx,idxType,0);m.querySelector('#v3Na').style.transform=`rotate(${180-st.az}deg)`};
+ const q=s=>m.querySelector(s);let drag=null;const pts=new Map();
+ C.addEventListener('pointerdown',e=>{C.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2,d0:null};C.style.cursor='grabbing'});
+ C.addEventListener('pointermove',e=>{if(!drag||!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const[p1,p2]=[...pts.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]);if(drag.d0)st.dist=Math.max(mesh.w/50,Math.min(mesh.w*8,st.dist*drag.d0/d));drag.d0=d;draw();return}
+  const dx=e.clientX-prev[0],dy=e.clientY-prev[1];if(drag.pan){const a=st.az*Math.PI/180,k=st.dist/C.clientHeight,R=[-Math.cos(a),Math.sin(a)],F=[-Math.sin(a),-Math.cos(a)];st.pan[0]+=(-R[0]*dx+F[0]*dy)*k;st.pan[1]+=(-R[1]*dx+F[1]*dy)*k;st.pan[0]=Math.max(-mesh.w,Math.min(mesh.w,st.pan[0]));st.pan[1]=Math.max(-mesh.h,Math.min(mesh.h,st.pan[1]))}else{st.az=(st.az-dx*0.4+360)%360;st.el=Math.max(5,Math.min(89,st.el+dy*0.3))}draw()});
+ const up=e=>{pts.delete(e.pointerId);if(!pts.size){drag=null;C.style.cursor='grab'}};C.addEventListener('pointerup',up);C.addEventListener('pointercancel',up);C.addEventListener('contextmenu',e=>e.preventDefault());
+ C.addEventListener('wheel',e=>{e.preventDefault();st.dist=Math.max(mesh.w/50,Math.min(mesh.w*8,st.dist*Math.exp(e.deltaY*0.0012)));draw()},{passive:false});
+ const close=()=>{window.removeEventListener('resize',draw);document.removeEventListener('keydown',kd);m.remove()},kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);window.addEventListener('resize',draw);
+ q('#v3X').onclick=close;q('#v3R').onclick=()=>reset();
+ q('#v3E').oninput=()=>{st.ex=+q('#v3E').value;q('#v3Ev').textContent=mgN(st.ex,1)+'×';setA('nm',v3dNormals(mesh,st.ex),3);info();draw()};
+ q('#v3S').oninput=()=>{st.sunAz=+q('#v3S').value;draw()};
+ q('#v3L').onchange=()=>{st.L=q('#v3L').value;st.dist=0;try{build();draw()}catch(e){toast(e.message,5000)}};q('#v3D').onchange=()=>{st.dr=q('#v3D').value;upTex();draw()};q('#v3N').onchange=()=>{st.N=+q('#v3N').value;build();draw()};
+ const png=()=>{draw();const c=document.createElement('canvas');c.width=C.width;c.height=C.height;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#cfe0ee');g.addColorStop(1,'#eef3f6');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);x.drawImage(C,0,0);return c};
+ q('#v3P').onclick=()=>png().toBlob(b=>download(safeName(layerById(st.L).name+'_3D')+'.png',b));
+ q('#v3A').onclick=()=>{const c=png(),src=c.toDataURL('image/jpeg',0.9),[pw,ph]=pageSize(),w=Math.min(pw*0.45,120),h=w*c.height/c.width;S.lay.els.push(Object.assign(newEl('image',pw-w-12,14,w,h),{src,border:true}));invalidateLayout();close();setTab('layout');toast('Vista 3D inserida no layout: arraste para posicionar.',4000)};
+ window.__v3d={st,draw,build,png};
+ try{build();requestAnimationFrame(draw)}catch(e){close();toast('Não foi possível montar a cena 3D: '+e.message,6000)}}
+
+/* ============ coleta de campo no celular (v3.0): GPS, formulário, fotos, trilha, mapa offline, envio ============ */
+S.photos=S.photos||{};
+const CAMPO={L:null,pend:null,pos:null,watch:null,follow:false,track:null,trackL:null,last:null,foto:null,vals:{}};
+const CAMPO_SKIP=/^(GPS_PREC|GPS_ALT|DATA_HORA|FOTO|AREA_HA|LAT|LON|X|Y)$/i;
+/* --- mosaicos guardados no IndexedDB para usar sem internet --- */
+const OFF={db:null,keys:new Set(),urls:new Map()};
+function offDB(){return OFF.db||(OFF.db=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('IndexedDB indisponível'));const r=indexedDB.open('cartolab_tiles',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function offTx(mode,fn){const db=await offDB();return new Promise((res,rej)=>{const tx=db.transaction('t',mode),st=tx.objectStore('t');let out;Promise.resolve(fn(st,v=>out=v)).catch(rej);tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error)})}
+async function offInit(){try{const ks=await offTx('readonly',(st,set)=>{const r=st.getAllKeys();r.onsuccess=()=>set(r.result)});for(const k of ks||[])OFF.keys.add(k)}catch(e){}}
+function offTileGet(url,im){offTx('readonly',(st,set)=>{const r=st.get(url);r.onsuccess=()=>set(r.result)}).then(b=>{if(!b){im.src=url;return}const u=URL.createObjectURL(b);OFF.urls.set(url,u);im.src=u}).catch(()=>{im.src=url})}
+{const _gt=getTile;getTile=function(url,cb,cors){if(!OFF.keys.has(url)||tileCache.has(url))return _gt(url,cb,cors);const im=new Image();im._ok=false;im.onload=()=>{im._ok=true;cb&&cb()};im.onerror=()=>{im._err=true};tileCache.set(url,im);offTileGet(url,im);return im}}
+function offPlan(bb,z0,z1,bd){const out=[];for(let z=z0;z<=z1;z++){const[l0,a1]=tmI(bb[0],bb[3],S.crs),[l1,a0]=tmI(bb[2],bb[1],S.crs),n=2**z,tx=l=>Math.floor((l+180)/360*n),ty=a=>{const r=a*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
+ for(let x=Math.max(0,tx(Math.min(l0,l1)));x<=Math.min(n-1,tx(Math.max(l0,l1)));x++)for(let y=Math.max(0,ty(Math.max(a0,a1)));y<=Math.min(n-1,ty(Math.min(a0,a1)));y++)out.push(tileUrl(bd.url,z,x,y))}return out}
+async function offDialog(){const bd=bmDef();if(!bd||!bd.url)return toast('Escolha antes um mapa de fundo (painel à esquerda, “Imagem de fundo”).',5000);
+ const bb=viewBB(),zNow=Math.max(1,Math.min(bd.max,Math.round(Math.log2(2*20037508/256/V.res))));let o={z1:Math.min(bd.max,zNow+3),ext:'view'};
+ const cnt=()=>{const B=o.ext==='data'&&S.layers.length?S.layers.reduce((a,L)=>{const b=dataExtentOf(L);return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]},[Infinity,Infinity,-Infinity,-Infinity]):bb;return offPlan(B,Math.max(1,zNow-3),o.z1,bd)};
+ const r=await modal('Mapa de fundo para usar sem internet',`<p class="muted">Guarda neste aparelho os mosaicos de <b>${esc(bd.n||'mapa de fundo')}</b> da área escolhida, para o mapa aparecer no campo sem sinal. Faça isto antes de sair, com Wi-Fi. Respeite os termos de uso do provedor: guarde só a área do trabalho.</p>
+  <div class="row"><label>Área</label><select id="ofE"><option value="view">A área visível agora</option>${S.layers.length?'<option value="data">A área de todas as camadas</option>':''}</select></div>
+  <div class="row"><label>Aproximação máxima</label><input id="ofZ" type="range" min="${zNow}" max="${bd.max}" value="${o.z1}" style="flex:1"><b id="ofZv"></b></div><p id="ofN" class="muted"></p><p class="muted">Guardados neste aparelho: ${fmt(OFF.keys.size)} mosaicos.</p>`,
+  [{t:'Apagar os guardados',v:'clr'},{t:'Cancelar',v:null},{t:'Guardar',primary:true,v:'go'}],m=>{const q=s=>m.querySelector(s),u=()=>{o.z1=+q('#ofZ').value;o.ext=q('#ofE').value;const n=cnt().length;q('#ofZv').textContent=`nível ${o.z1} (~${mgN(156543*Math.cos(-15*Math.PI/180)/2**o.z1,1)} m/pixel)`;q('#ofN').innerHTML=`${fmt(n)} mosaicos (≈ ${mgN(n*0.025,1)} MB)${n>4000?' — <b style="color:#b42318">muitos: reduza a área ou a aproximação (máximo 4.000)</b>':''}`};m.addEventListener('input',u);m.addEventListener('change',u);u()});
+ if(r==='clr'){await offTx('readwrite',st=>{st.clear()});OFF.keys.clear();return toast('Mosaicos guardados apagados.',3000)}
+ if(r!=='go')return;const urls=cnt().filter(u=>!OFF.keys.has(u));if(urls.length>4000)return toast('Área grande demais: reduza a aproximação máxima.',5000);let ok=0,bad=0;
+ geoBusy('Guardando o mapa de fundo…',0);try{for(let i=0;i<urls.length;i+=8){await Promise.all(urls.slice(i,i+8).map(async u=>{try{const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;const b=await r.blob();await offTx('readwrite',st=>{st.put(b,u)});OFF.keys.add(u);ok++}catch(e){bad++}}));geoBusy(null,Math.round((i+8)/urls.length*100))}}finally{geoBusy(false)}
+ toast(`${fmt(ok)} mosaicos guardados${bad?`, ${fmt(bad)} não baixaram (o servidor pode não permitir)`:''}. Total no aparelho: ${fmt(OFF.keys.size)}.`,6000)}
+/* --- posição do GPS --- */
+function campoGeo(lo,la){return tmF(lo,la,S.crs)}
+function campoOnPos(p){const c=p.coords;CAMPO.pos={lon:c.longitude,lat:c.latitude,acc:c.accuracy,alt:c.altitude,t:p.timestamp};const[x,y]=campoGeo(c.longitude,c.latitude);CAMPO.pos.x=x;CAMPO.pos.y=y;
+ if(CAMPO.follow){V.cx=x;V.cy=y}if(CAMPO.track)campoTrackAdd();campoStatus();redraw()}
+function campoOnErr(e){CAMPO.err=e.code===1?'permissão de localização negada (libere nas configurações do navegador)':e.code===2?'posição indisponível (céu aberto ajuda)':'sem resposta do GPS';campoStatus()}
+function campoWatch(on){if(on&&!CAMPO.watch){if(!navigator.geolocation){CAMPO.err='este navegador não oferece localização';return campoStatus()}if(!isSecureContext&&location.protocol!=='file:'){CAMPO.err='o GPS só funciona em página https'}
+  CAMPO.watch=navigator.geolocation.watchPosition(campoOnPos,campoOnErr,{enableHighAccuracy:true,maximumAge:2000,timeout:30000})}
+ if(!on&&CAMPO.watch!=null){navigator.geolocation.clearWatch(CAMPO.watch);CAMPO.watch=null}}
+{const _dm=drawMap;drawMap=function(){_dm.apply(this,arguments);const P=CAMPO.pos;if(!P||!$('#campo'))return;const[sx,sy]=w2s(P.x,P.y),r=Math.max(6,P.acc/V.res);ctx.save();ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fillStyle='rgba(26,115,232,.15)';ctx.fill();ctx.strokeStyle='rgba(26,115,232,.5)';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(sx,sy,7,0,7);ctx.fillStyle='#1a73e8';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();ctx.restore()}}
+/* --- trilha --- */
+function campoTrackAdd(){const P=CAMPO.pos;if(!P||P.acc>40)return;const T=CAMPO.track;const l=T.pts[T.pts.length-1];if(l&&Math.hypot(l[0]-P.x,l[1]-P.y)<Math.max(3,P.acc/3))return;T.pts.push([P.x,P.y]);
+ if(T.pts.length<2)return;let L=layerById(CAMPO.trackL);const f={g:[T.pts.slice()],p:{NOME:T.nome,INICIO:T.ini,FIM:new Date().toLocaleString('pt-BR'),COMPR_M:0}};f.p.COMPR_M=Math.round(featPerim({g:f.g})*10)/10;
+ if(!L){const nm='Trilhas GPS';L=S.layers.find(l=>l.name===nm&&l.gtype==='line');if(L){f.bb=bboxOf(f.g);L.feats.push(f);T.i=L.feats.length-1;CAMPO.trackL=L.id}else{addLayer({name:nm,gtype:'line',feats:[f],fields:[{name:'NOME',t:'C'},{name:'INICIO',t:'C'},{name:'FIM',t:'C'},{name:'COMPR_M',t:'N'}],crs:S.crs,note:'trilha gravada pelo GPS'}).then(()=>{const L2=S.layers.find(l=>l.name===nm&&l.gtype==='line');if(L2){CAMPO.trackL=L2.id;T.i=L2.feats.length-1;Object.assign(L2.style,{fill:'#d6336c',lw:0.8})}});return}}
+ else{const g=L.feats[T.i];if(g){g.g=[T.pts.slice()];g.bb=bboxOf(g.g);g.p.FIM=f.p.FIM;g.p.COMPR_M=f.p.COMPR_M;delete g._lp;delete g._s}}S.dataVer++;S.dirty=true}
+function campoTrackToggle(){if(CAMPO.track){const n=CAMPO.track.pts.length;CAMPO.track=null;toast(n>1?'Trilha encerrada e salva na camada “Trilhas GPS”.':'Trilha encerrada sem pontos suficientes.',4000);renderLayers();return campoRender()}
+ campoWatch(true);CAMPO.track={pts:[],nome:'Trilha '+new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),ini:new Date().toLocaleString('pt-BR')};CAMPO.trackL=null;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>CAMPO.wake=w).catch(()=>{})}catch(e){}campoRender();toast('Gravando a trilha: mantenha esta página aberta e a tela ligada.',5000)}
+/* --- foto --- */
+async function campoFoto(file){const bmp=await createImageBitmap(file),k=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();return c.toDataURL('image/jpeg',0.8)}
+/* --- registrar ponto --- */
+async function campoNewLayer(){let o={n:'Coleta de campo',f:'NOME, OBS'};const r=await modal('Nova camada de coleta',`<div class="row"><label>Nome</label><input id="cnN" type="text" style="flex:1" value="${o.n}"></div><div class="row"><label>Campos</label><input id="cnF" type="text" style="flex:1" value="${o.f}"></div><p class="muted">Separe por vírgula. Exemplos: CULTURA, ESTADIO, PRAGA, DANO_PCT, OBS. A data e hora, a precisão do GPS e a foto entram automaticamente. Campos terminados em _N, _PCT, _M ou _HA são numéricos.</p>`,[{t:'Cancelar',v:null},{t:'Criar',primary:true,v:1}],m=>{const u=()=>{o.n=m.querySelector('#cnN').value.trim()||'Coleta de campo';o.f=m.querySelector('#cnF').value};m.addEventListener('input',u)});if(!r)return;
+ const names=[...new Set(o.f.split(/[,;]/).map(s=>norm(s).toUpperCase().replace(/[^A-Z0-9_]+/g,'_').replace(/^_+|_+$/g,'').slice(0,10)).filter(Boolean))];
+ CAMPO.pend={name:o.n,fields:[...names.map(n=>({name:n,t:/_(N|PCT|M|HA|KG|CM)$/.test(n)?'N':'C'})),{name:'DATA_HORA',t:'C'},{name:'GPS_PREC',t:'N'},{name:'GPS_ALT',t:'N'},{name:'FOTO',t:'C'}]};CAMPO.L=null;campoRender()}
+async function campoAdd(src){const P=CAMPO.pos;let x,y,acc=null,alt=null;if(src==='gps'){if(!P)return toast('Aguardando o GPS… Ao ar livre, a primeira posição pode levar alguns segundos.',4000);x=P.x;y=P.y;acc=Math.round(P.acc*10)/10;alt=P.alt!=null?Math.round(P.alt*10)/10:null;if(P.acc>30&&!(await modal('Precisão baixa',`O GPS está com precisão de ${mgN(P.acc,0)} m. Espere alguns segundos ao ar livre ou registre assim mesmo.`,[{t:'Esperar',v:false},{t:'Registrar assim mesmo',primary:true,v:true}])))return}else{x=V.cx;y=V.cy}
+ let L=CAMPO.L&&layerById(CAMPO.L);const spec=L?{fields:L.fields}:CAMPO.pend;if(!spec)return toast('Escolha a camada onde registrar ou crie uma nova.',4000);
+ const p={};for(const fl of spec.fields){if(CAMPO_SKIP.test(fl.name))continue;const v=CAMPO.vals[fl.name];p[fl.name]=v==null||v===''?null:fl.t==='N'?(isFinite(+String(v).replace(',','.'))?+String(v).replace(',','.'):null):v}
+ const has=n=>spec.fields.some(f=>f.name===n);if(has('DATA_HORA'))p.DATA_HORA=new Date().toLocaleString('pt-BR');if(has('GPS_PREC'))p.GPS_PREC=acc;if(has('GPS_ALT'))p.GPS_ALT=alt;
+ if(has('FOTO'))p.FOTO=null;if(CAMPO.foto){const id=safeName((L?L.name:spec.name).slice(0,20))+'_'+String(Object.keys(S.photos).length+1).padStart(4,'0')+'.jpg';S.photos[id]=CAMPO.foto;if(has('FOTO'))p.FOTO=id;CAMPO.foto=null}
+ const f={g:[[[x,y]]],p};
+ if(!L){await addLayer({name:spec.name,gtype:'point',feats:[f],fields:spec.fields,crs:S.crs,note:'coleta de campo'});L=S.layers.find(l=>l.name===spec.name&&l.gtype==='point');if(!L)return;CAMPO.L=L.id;CAMPO.pend=null;Object.assign(L.style,{fill:'#e8590c',stroke:'#fff',sw:0.4,outline:true,psize:3.2})}
+ else{f.bb=[x,y,x,y];L.feats.push(f);L.visible=true}
+ const nk=L.fields.find(f=>/^(NOME|ID|PONTO)$/i.test(f.name));if(nk&&/\d+$/.test(CAMPO.vals[nk.name]||''))CAMPO.vals[nk.name]=String(CAMPO.vals[nk.name]).replace(/\d+$/,d=>String(+d+1).padStart(d.length,'0'));
+ S.dataVer++;S.styleVer++;S.dirty=true;renderLayers();renderTable&&renderTable();redraw();invalidateLayout();if(navigator.vibrate)navigator.vibrate(60);toast(`Ponto ${L.feats.length} registrado em “${L.name}”${acc!=null?` (precisão ${mgN(acc,0)} m)`:''}.`,3000);campoRender()}
+/* --- enviar --- */
+async function campoSend(){const Ls=S.layers.filter(L=>L.gtype!=='raster'&&(L.note==='coleta de campo'||L.name==='Trilhas GPS'||L.id===CAMPO.L));if(!Ls.length)return toast('Ainda não há dados coletados.',3000);
+ const r=await modal('Enviar a coleta',`<p class="muted">Leve os dados do campo para o computador ou para o professor:</p><ul style="margin:0 0 6px;padding-left:20px"><li><b>Projeto CartoLab</b>: tudo, com as fotos. No computador, abra o projeto ou use <i>Arquivo › Juntar projeto</i> para somar a coleta de vários alunos.</li><li><b>GeoPackage + fotos (ZIP)</b>: para QGIS e outros programas; o campo FOTO tem o nome do arquivo da foto.</li></ul><p class="muted">Camadas: ${Ls.map(L=>`${esc(L.name)} (${L.feats.length})`).join(', ')} · ${Object.keys(S.photos).length} foto(s).</p>`,
+  [{t:'Cancelar',v:null},{t:'GeoPackage + fotos (ZIP)',v:'gpkg'},{t:'Projeto CartoLab',primary:true,v:'proj'}]);if(!r)return;
+ let blob,name;if(r==='proj'){blob=await projBlob(projPack());name=safeName(fileBase()+'_campo')+'.cartolab'}
+ else{const files=[];for(const L of Ls){const ep=crsEPSG(S.crs),g=gpkgWrite(L.name,L.gtype,L.fields,L.feats,ep||100000,crsName(S.crs),prjWkt(S.crs),groupRings,L);files.push({name:safeName(L.name)+'.gpkg',data:g.bytes})}for(const[k,v]of Object.entries(S.photos))files.push({name:'fotos/'+k,data:b64dec(v.split(',')[1])});blob=zipStore(files);name=safeName(fileBase()+'_campo')+'.zip'}
+ try{const file=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}download(name,blob)}
+/* --- painel --- */
+function campoStatus(){const el=$('#cpSt');if(!el)return;const P=CAMPO.pos;el.innerHTML=P?`<b style="color:${P.acc<=5?'#2b8a3e':P.acc<=15?'#9a6700':'#b42318'}">± ${mgN(P.acc,0)} m</b> · ${dms1(P.lat,'N','S')}, ${dms1(P.lon,'E','W')}${P.alt!=null?` · alt. ${mgN(P.alt,0)} m`:''}${CAMPO.track?` · trilha: ${CAMPO.track.pts.length} pts`:''}`:(CAMPO.err?`<span style="color:#b42318">GPS: ${esc(CAMPO.err)}</span>`:'Procurando o sinal do GPS…')}
+function campoRender(){let P=$('#campo');if(!P)return;const L=CAMPO.L&&layerById(CAMPO.L),spec=L?{fields:L.fields,name:L.name}:CAMPO.pend,pts=S.layers.filter(l=>l.gtype==='point');
+ const catOpts=n=>{if(!L||L.style.mode!=='cat'||L.style.field!==n)return'';return L.style.classes.map(c=>`<option value="${esc(c.v)}">`).join('')},seen=n=>{const s=new Set();if(L)for(const f of L.feats){const v=f.p[n];if(v!=null&&v!=='')s.add(String(v));if(s.size>30)break}return[...s].map(v=>`<option value="${esc(v)}">`).join('')};
+ P.querySelector('#cpBody').innerHTML=`<div class="row" style="margin:0 0 6px"><select id="cpL" style="flex:1;min-width:0"><option value="">— camada de destino —</option>${pts.map(l=>`<option value="${l.id}" ${l.id===CAMPO.L?'selected':''}>${esc(l.name)} (${l.feats.length})</option>`).join('')}${CAMPO.pend?`<option value="pend" selected>${esc(CAMPO.pend.name)} (nova)</option>`:''}</select><button class="sm" id="cpNew">Nova…</button></div>
+  ${spec?spec.fields.filter(f=>!CAMPO_SKIP.test(f.name)).map(f=>`<div class="row" style="margin:3px 0"><label style="min-width:80px;font-size:13px">${esc(f.name)}</label><input class="cpF" data-f="${esc(f.name)}" type="text" ${f.t==='N'?'inputmode="decimal"':''} list="cpd_${esc(f.name)}" style="flex:1;min-width:0;font-size:15px;padding:6px" value="${esc(CAMPO.vals[f.name]??'')}"><datalist id="cpd_${esc(f.name)}">${catOpts(f.name)||seen(f.name)}</datalist></div>`).join(''):'<p class="muted" style="margin:4px 0">Escolha uma camada de pontos ou crie uma nova para começar.</p>'}
+  ${spec&&spec.fields.some(f=>f.name==='FOTO')?`<div class="row" style="margin:6px 0"><label class="btn sm" style="min-width:0;cursor:pointer;border:1px solid #ccd;border-radius:6px;padding:6px 10px">📷 Foto<input id="cpPh" type="file" accept="image/*" capture="environment" style="display:none"></label>${CAMPO.foto?`<img src="${CAMPO.foto}" alt="foto anexada" style="height:44px;margin-left:8px;border-radius:4px"><button class="sm" id="cpPhX">remover</button>`:'<span class="muted" style="margin-left:8px;font-size:12px">opcional</span>'}</div>`:''}
+  <div style="display:flex;gap:6px;margin-top:8px"><button class="pri" id="cpGps" style="flex:2;font-size:16px;padding:10px">📍 Registrar aqui</button><button id="cpCtr" style="flex:1" title="Registrar no centro do mapa (mira)">⌖ Centro</button></div>
+  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sm" id="cpFol">${CAMPO.follow?'◉ Seguindo':'○ Seguir posição'}</button><button class="sm" id="cpTrk" style="${CAMPO.track?'background:#d6336c;color:#fff':''}">${CAMPO.track?'■ Parar trilha':'● Gravar trilha'}</button><button class="sm" id="cpOff">Mapa offline…</button><button class="sm" id="cpSnd">Enviar coleta…</button></div>
+  <div id="cpSt" style="font-size:12px;margin-top:6px"></div>`;
+ const q=s=>P.querySelector(s);campoStatus();
+ q('#cpL').onchange=()=>{const v=q('#cpL').value;if(v!=='pend'){CAMPO.L=v||null;CAMPO.pend=null}CAMPO.vals={};campoRender()};q('#cpNew').onclick=campoNewLayer;
+ P.querySelectorAll('.cpF').forEach(i=>i.oninput=()=>CAMPO.vals[i.dataset.f]=i.value);
+ if(q('#cpPh'))q('#cpPh').onchange=async()=>{const f=q('#cpPh').files[0];if(!f)return;try{CAMPO.foto=await campoFoto(f)}catch(e){toast('Não foi possível ler a foto: '+e.message,4000)}campoRender()};if(q('#cpPhX'))q('#cpPhX').onclick=()=>{CAMPO.foto=null;campoRender()};
+ q('#cpGps').onclick=()=>campoAdd('gps');q('#cpCtr').onclick=()=>campoAdd('ctr');q('#cpFol').onclick=()=>{CAMPO.follow=!CAMPO.follow;if(CAMPO.follow&&CAMPO.pos){V.cx=CAMPO.pos.x;V.cy=CAMPO.pos.y;if(V.res>2)V.res=1;redraw()}campoRender()};
+ q('#cpTrk').onclick=campoTrackToggle;q('#cpOff').onclick=offDialog;q('#cpSnd').onclick=campoSend}
+function campoOpen(){if($('#campo')){campoClose();return}setTab('map');const P=document.createElement('div');P.id='campo';P.setAttribute('role','dialog');P.setAttribute('aria-label','Coleta de campo');
+ P.style.cssText='position:fixed;z-index:60;right:10px;bottom:34px;width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 120px);overflow:auto;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0004;padding:10px 12px';
+ P.innerHTML=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="flex:1">Coleta de campo</b><button class="sm" id="cpMin" title="Recolher">▁</button><button class="sm" id="cpX" aria-label="Fechar">✕</button></div><div id="cpBody"></div>`;
+ document.body.append(P);const cross=document.createElement('div');cross.id='cpCross';cross.textContent='+';cross.style.cssText='position:absolute;pointer-events:none;font:300 28px sans-serif;color:#d6336c;text-shadow:0 0 3px #fff;transform:translate(-50%,-52%);z-index:5';cross.style.left='50%';cross.style.top='50%';cv.parentElement.append(cross);
+ if(!CAMPO.L&&!CAMPO.pend){const l=S.layers.find(l=>l.gtype==='point'&&l.note==='coleta de campo');if(l)CAMPO.L=l.id}
+ P.querySelector('#cpX').onclick=campoClose;P.querySelector('#cpMin').onclick=()=>{const b=P.querySelector('#cpBody');b.style.display=b.style.display==='none'?'':'none'};
+ campoWatch(true);campoRender()}
+function campoClose(){if(CAMPO.track)campoTrackToggle();campoWatch(false);CAMPO.follow=false;const P=$('#campo');P&&P.remove();const c=$('#cpCross');c&&c.remove();try{CAMPO.wake&&CAMPO.wake.release()}catch(e){}redraw()}
+offInit();
+
+$('#bCampo').onclick=()=>campoOpen();
+$('#bSide').onclick=()=>document.body.classList.toggle('sideOpen');document.addEventListener('pointerdown',e=>{if(document.body.classList.contains('sideOpen')&&!e.target.closest('aside#left,#bSide,.modal-bg'))document.body.classList.remove('sideOpen')});
+/* ============ idiomas: espanhol e inglês (v3.0, tradução parcial da interface) ============ */
+const I18N_RAW=`Arquivo|File|Archivo
+Novo projeto|New project|Nuevo proyecto
+Nova camada para desenhar…|New layer to draw…|Nueva capa para dibujar…
+Abrir dados…|Open data…|Abrir datos…
+Abrir pasta…|Open folder…|Abrir carpeta…
+Adicionar serviço web (WMS, WMTS, WFS, OGC API)…|Add web service (WMS, WMTS, WFS, OGC API)…|Agregar servicio web (WMS, WMTS, WFS, OGC API)…
+Buscar imagens de satélite (STAC)…|Search satellite images (STAC)…|Buscar imágenes satelitales (STAC)…
+Abrir projeto…|Open project…|Abrir proyecto…
+Adicionar camadas de outro projeto…|Add layers from another project…|Agregar capas de otro proyecto…
+Salvar projeto|Save project|Guardar proyecto
+Exportar camada em Shapefile (.zip)…|Export layer as Shapefile (.zip)…|Exportar capa en Shapefile (.zip)…
+Exportar camada em GeoPackage (.gpkg)…|Export layer as GeoPackage (.gpkg)…|Exportar capa en GeoPackage (.gpkg)…
+Exportar camada em GeoJSON|Export layer as GeoJSON|Exportar capa en GeoJSON
+Exportar para o Google Earth (KML/KMZ)…|Export to Google Earth (KML/KMZ)…|Exportar a Google Earth (KML/KMZ)…
+Exportar para GPS (GPX)…|Export to GPS (GPX)…|Exportar a GPS (GPX)…
+Exportar tabela em CSV|Export table as CSV|Exportar tabla en CSV
+Carregar malha municipal (quadros de localização)…|Load municipal boundaries (location insets)…|Cargar límites municipales (mapas de ubicación)…
+Editar|Edit|Editar
+Desfazer|Undo|Deshacer
+Refazer|Redo|Rehacer
+Selecionar por expressão…|Select by expression…|Seleccionar por expresión…
+Inverter seleção|Invert selection|Invertir selección
+Limpar seleção|Clear selection|Limpiar selección
+Calculadora de campo…|Field calculator…|Calculadora de campos…
+Editar geometria|Edit geometry|Editar geometría
+Ferramentas|Tools|Herramientas
+Identificar e coordenadas|Identify and coordinates|Identificar y coordenadas
+Medir distância|Measure distance|Medir distancia
+Medir área|Measure area|Medir área
+Conferir o sistema de referência…|Check the reference system…|Verificar el sistema de referencia…
+Anotar no mapa|Annotate the map|Anotar en el mapa
+Atividade: criar ou editar…|Assignment: create or edit…|Actividad: crear o editar…
+Atividade: corrigir entregas…|Assignment: grade submissions…|Actividad: corregir entregas…
+Geoprocessamento|Geoprocessing|Geoprocesamiento
+Buffer (área de influência)…|Buffer…|Buffer (área de influencia)…
+Recortar por polígonos…|Clip by polygons…|Recortar por polígonos…
+Apagar (diferença)…|Erase (difference)…|Borrar (diferencia)…
+Interseção (com atributos)…|Intersection (with attributes)…|Intersección (con atributos)…
+Dissolver…|Dissolve…|Disolver…
+Mesclar camadas…|Merge layers…|Combinar capas…
+Centroides…|Centroids…|Centroides…
+Tabulação cruzada de áreas…|Cross-tabulate areas…|Tabulación cruzada de áreas…
+Vetor|Vector|Vector
+Selecionar|Select|Seleccionar
+Selecionar no mapa|Select on the map|Seleccionar en el mapa
+Por atributos (vários critérios)…|By attributes (several criteria)…|Por atributos (varios criterios)…
+Por localização…|By location…|Por ubicación…
+Por expressão…|By expression…|Por expresión…
+Seleção aleatória…|Random selection…|Selección aleatoria…
+Seleção aleatória em subconjuntos…|Random selection within subsets…|Selección aleatoria en subconjuntos…
+Salvar feições selecionadas como…|Save selected features as…|Guardar entidades seleccionadas como…
+Analisar|Analysis|Analizar
+Unir tabela por campo (CSV, planilha)…|Join table by field (CSV, spreadsheet)…|Unir tabla por campo (CSV, planilla)…
+Associar atributos por localização…|Join attributes by location…|Unir atributos por ubicación…
+Contagem de pontos em polígonos…|Count points in polygons…|Contar puntos en polígonos…
+Soma de comprimentos de linhas…|Sum line lengths…|Suma de longitudes de líneas…
+Estatísticas de campo e valores únicos…|Field statistics and unique values…|Estadísticas de campo y valores únicos…
+Adicionar atributos de geometria…|Add geometry attributes…|Agregar atributos de geometría…
+Interseções de linhas…|Line intersections…|Intersecciones de líneas…
+União…|Union…|Unión…
+Diferença simétrica…|Symmetrical difference…|Diferencia simétrica…
+Envoltória convexa…|Convex hull…|Envolvente convexa…
+Extrair a extensão…|Extract extent…|Extraer la extensión…
+Dividir camada por atributo…|Split layer by attribute…|Dividir capa por atributo…
+Geometrias|Geometry|Geometrías
+Verificar a validade…|Check validity…|Verificar la validez…
+Corrigir geometrias…|Fix geometries…|Corregir geometrías…
+Multipartes para partes simples…|Multipart to single parts…|Multipartes a partes simples…
+Coletar geometrias…|Collect geometries…|Agrupar geometrías…
+Polígonos para linhas…|Polygons to lines…|Polígonos a líneas…
+Linhas para polígonos…|Lines to polygons…|Líneas a polígonos…
+Simplificar…|Simplify…|Simplificar…
+Densificar…|Densify…|Densificar…
+Extrair vértices…|Extract vertices…|Extraer vértices…
+Eliminar polígonos pequenos…|Eliminate small polygons…|Eliminar polígonos pequeños…
+Amostragem|Sampling|Muestreo
+Criar grade…|Create grid…|Crear grilla…
+Pontos regulares…|Regular points…|Puntos regulares…
+Pontos aleatórios dentro de polígonos…|Random points inside polygons…|Puntos aleatorios dentro de polígonos…
+Pontos aleatórios na extensão…|Random points in extent…|Puntos aleatorios en la extensión…
+Pontos aleatórios ao longo de linhas…|Random points along lines…|Puntos aleatorios a lo largo de líneas…
+Estatística espacial|Spatial statistics|Estadística espacial
+Polígonos de Voronoi (Thiessen)…|Voronoi (Thiessen) polygons…|Polígonos de Voronoi (Thiessen)…
+Triangulação de Delaunay…|Delaunay triangulation…|Triangulación de Delaunay…
+Vizinho mais próximo (Clark–Evans)…|Nearest neighbour (Clark–Evans)…|Vecino más cercano (Clark–Evans)…
+Densidade de Kernel (mapa de calor)…|Kernel density (heatmap)…|Densidad de Kernel (mapa de calor)…
+Matriz de distância…|Distance matrix…|Matriz de distancias…
+Coordenadas médias…|Mean coordinates…|Coordenadas medias…
+Cadastro rural|Rural cadastre|Catastro rural
+Memorial descritivo (georreferenciamento)…|Boundary description (INCRA)…|Memorial descriptivo (georreferenciación)…
+Código Florestal: APP e Reserva Legal…|Forest Code (Brazil): APP and Legal Reserve…|Código Forestal (Brasil): APP y Reserva Legal…
+Classificação de imagem (supervisionada e não supervisionada)…|Image classification (supervised and unsupervised)…|Clasificación de imagen (supervisada y no supervisada)…
+Análise do terreno (MDE)…|Terrain analysis (DEM)…|Análisis del terreno (MDE)…
+Hidrologia: bacias hidrográficas…|Hydrology: watersheds…|Hidrología: cuencas hidrográficas…
+Interpolação (IDW, krigagem, TIN)…|Interpolation (IDW, kriging, TIN)…|Interpolación (IDW, kriging, TIN)…
+Análise multicritério (AHP)…|Multicriteria analysis (AHP)…|Análisis multicriterio (AHP)…
+Georreferenciar imagem…|Georeference image…|Georreferenciar imagen…
+Visualização 3D do relevo…|3D terrain view…|Visualización 3D del relieve…
+Calculadora raster…|Raster calculator…|Calculadora ráster…
+Reclassificar…|Reclassify…|Reclasificar…
+Rasterizar (vetor → raster)…|Rasterize (vector → raster)…|Rasterizar (vector → ráster)…
+Vetorizar (raster → polígonos)…|Polygonize (raster → polygons)…|Vectorizar (ráster → polígonos)…
+Recortar imagem…|Clip image…|Recortar imagen…
+Mosaico de imagens (folhas)…|Image mosaic (tiles)…|Mosaico de imágenes (hojas)…
+Composição colorida (RGB)…|Colour composite (RGB)…|Composición color (RGB)…
+Índices: NDVI, NDWI, SAVI, EVI…|Indices: NDVI, NDWI, SAVI, EVI…|Índices: NDVI, NDWI, SAVI, EVI…
+Fatiar em classes…|Slice into classes…|Dividir en clases…
+Série temporal (várias datas)…|Time series (several dates)…|Serie temporal (varias fechas)…
+Perfil temporal de um ponto…|Temporal profile of a point…|Perfil temporal de un punto…
+Embeddings AlphaEarth: similaridade e mudança…|AlphaEarth embeddings: similarity and change…|Embeddings AlphaEarth: similitud y cambio…
+Obter embeddings AlphaEarth (Earth Engine)…|Get AlphaEarth embeddings (Earth Engine)…|Obtener embeddings AlphaEarth (Earth Engine)…
+Declividade e relevo sombreado…|Slope and hillshade…|Pendiente y relieve sombreado…
+Curvas de nível…|Contour lines…|Curvas de nivel…
+Perfil topográfico…|Topographic profile…|Perfil topográfico…
+Estatística zonal (por polígono)…|Zonal statistics (by polygon)…|Estadística zonal (por polígono)…
+Exportar raster (GeoTIFF)…|Export raster (GeoTIFF)…|Exportar ráster (GeoTIFF)…
+Exportar|Export|Exportar
+Verificar mapa|Check map|Verificar mapa
+PDF vetorial…|Vector PDF…|PDF vectorial…
+Imagem PNG…|PNG image…|Imagen PNG…
+Atlas (uma página por feição)…|Atlas (one page per feature)…|Atlas (una página por entidad)…
+Camadas em DXF (CAD)…|Layers as DXF (CAD)…|Capas en DXF (CAD)…
+Mapa web interativo (HTML)…|Interactive web map (HTML)…|Mapa web interactivo (HTML)…
+Projeto para o QGIS (.qgz e dados)…|QGIS project (.qgz and data)…|Proyecto para QGIS (.qgz y datos)…
+Estilo da camada para o QGIS (QML, SLD)…|Layer style for QGIS (QML, SLD)…|Estilo de capa para QGIS (QML, SLD)…
+Imprimir pelo navegador…|Print from the browser…|Imprimir desde el navegador…
+Ajuda|Help|Ayuda
+Como usar|How to use|Cómo usar
+Mostrar primeiros passos|Show first steps|Mostrar primeros pasos
+Atalhos do teclado|Keyboard shortcuts|Atajos de teclado
+Histórico de processamento…|Processing history…|Historial de procesamiento…
+Sobre o CartoLab|About CartoLab|Acerca de CartoLab
+Configuração institucional…|Institution settings…|Configuración institucional…
+Instalar no computador…|Install on this computer…|Instalar en la computadora…
+Tela cheia|Full screen|Pantalla completa
+Idioma…|Language…|Idioma…
+Mapa|Map|Mapa
+Layout|Layout|Diseño
+Tabela de atributos|Attribute table|Tabla de atributos
+SRC do projeto|Project CRS|SRC del proyecto
+Exportar PDF|Export PDF|Exportar PDF
+Primeiros passos|First steps|Primeros pasos
+Abrir dados|Open data|Abrir datos
+Conferir o SRC|Check the CRS|Verificar el SRC
+Simbolizar|Symbolize|Simbolizar
+Montar o layout|Build the layout|Armar el diseño
+Verificar e exportar|Check and export|Verificar y exportar
+Imagem de fundo|Basemap|Mapa de fondo
+Nenhuma|None|Ninguna
+Esri — Imagem de satélite|Esri — Satellite imagery|Esri — Imagen satelital
+Esri — Mapa topográfico|Esri — Topographic map|Esri — Mapa topográfico
+Servidor XYZ personalizado|Custom XYZ server|Servidor XYZ personalizado
+Camadas|Layers|Capas
++ Nova|+ New|+ Nueva
+Ver tudo|Zoom to all|Ver todo
+Nenhuma camada.|No layers.|Ninguna capa.
+Estilo da camada|Layer style|Estilo de la capa
+Abra um arquivo para começar. Você também pode arrastar os arquivos para a janela.|Open a file to start. You can also drag files onto the window.|Abra un archivo para comenzar. También puede arrastrar archivos a la ventana.
+Navegar|Pan|Navegar
+Identificar|Identify|Identificar
+Desenhar|Draw|Dibujar
+Anotar|Annotate|Anotar
+Coleta de campo (GPS)…|Field collection (GPS)…|Colecta de campo (GPS)…
+Escala da tela 1:|Screen scale 1:|Escala de pantalla 1:
+Camadas e estilo|Layers and style|Capas y estilo
+Painel de camadas|Layers panel|Panel de capas
+Abre todos os dados de uma pasta|Opens all data in a folder|Abre todos los datos de una carpeta
+Nada para desfazer|Nothing to undo|Nada para deshacer
+Nada para refazer|Nothing to redo|Nada para rehacer
+Ocultar esta faixa (reabra em Ajuda)|Hide this bar (reopen under Help)|Ocultar esta barra (reabrir en Ayuda)
+Criar camada vazia para desenhar|Create an empty layer to draw|Crear capa vacía para dibujar
+Navegar e selecionar (Ctrl+clique soma à seleção)|Pan and select (Ctrl+click adds to selection)|Navegar y seleccionar (Ctrl+clic suma a la selección)
+Selecionar feições: clique, retângulo, polígono, círculo ou linha (S)|Select features: click, rectangle, polygon, circle or line (S)|Seleccionar entidades: clic, rectángulo, polígono, círculo o línea (S)
+Identificar feição e coordenadas (I)|Identify feature and coordinates (I)|Identificar entidad y coordenadas (I)
+Medir distância e azimute (M)|Measure distance and azimuth (M)|Medir distancia y azimut (M)
+Medir área e perímetro|Measure area and perimeter|Medir área y perímetro
+Desenhar nova feição na camada ativa (D). Encaixa em vértices e arestas; Shift desliga o encaixe|Draw a new feature in the active layer (D). Snaps to vertices and edges; Shift turns snapping off|Dibujar nueva entidad en la capa activa (D). Se ajusta a vértices y aristas; Shift desactiva el ajuste
+Editar vértices da feição selecionada|Edit vertices of the selected feature|Editar vértices de la entidad seleccionada
+Clique no mapa para deixar um comentário (correção, observação de campo)|Click the map to leave a comment (correction, field note)|Haga clic en el mapa para dejar un comentario (corrección, nota de campo)
+Coletar pontos e trilhas com o GPS do celular, com formulário e fotos|Collect points and tracks with the phone GPS, with a form and photos|Colectar puntos y recorridos con el GPS del celular, con formulario y fotos
+Clique para trocar o formato das coordenadas|Click to change the coordinate format|Haga clic para cambiar el formato de coordenadas
+Digite uma escala e tecle Enter|Type a scale and press Enter|Escriba una escala y presione Enter
+Hachura cruzada|Cross hatch|Rayado cruzado
+Restaurar modelo|Restore template|Restaurar plantilla
+Mínimo–máximo|Minimum–maximum|Mínimo–máximo
+Escala gráfica e numérica|Graphic and numeric scale|Escala gráfica y numérica
+Térmica|Thermal|Térmica
+Título|Title|Título
+Legenda|Legend|Leyenda
+Visível|Visible|Visible
+Qualitativa suave|Soft qualitative|Cualitativa suave
+Símbolos proporcionais|Proportional symbols|Símbolos proporcionales
+Folha|Sheet|Hoja
+Sem preenchimento|No fill|Sin relleno
+Salvar como meu modelo…|Save as my template…|Guardar como mi plantilla…
+Pareada|Paired|Pareada
+Elementos do layout|Layout elements|Elementos del diseño
+Nome na legenda|Legend name|Nombre en la leyenda
+Usar modelo salvo…|Use saved template…|Usar plantilla guardada…
+Tons de cinza|Grayscale|Escala de grises
+Reorganizar|Rearrange|Reorganizar
+Símbolo único|Single symbol|Símbolo único
+Orientação|Orientation|Orientación
+Localização 1 (Brasil)|Location 1 (Brazil)|Ubicación 1 (Brasil)
+Localização 2 (Estado)|Location 2 (State)|Ubicación 2 (Estado)
+Localização 3 (Município)|Location 3 (Municipality)|Ubicación 3 (Municipio)
+Localização 4 (área de estudo)|Location 4 (study area)|Ubicación 4 (área de estudio)
+Localização – título|Location – title|Ubicación – título
+Rampa|Ramp|Rampa
+Cinza|Gray|Gris
+Qualitativa forte|Strong qualitative|Cualitativa fuerte
+Banda|Band|Banda
+Renomear|Rename|Renombrar
+Pontilhado|Dotted|Punteado
+Mín. / máx.|Min. / max.|Mín. / máx.
+Contorno|Outline|Contorno
+evitar sobreposição|avoid overlap|evitar superposición
+Rótulos|Labels|Etiquetas
+Clique no quadrado para ocultar a classe.|Click the square to hide the class.|Haga clic en el cuadrado para ocultar la clase.
+Desmarque para ocultar; clique no nome para editar.|Uncheck to hide; click the name to edit.|Desmarque para ocultar; haga clic en el nombre para editar.
+Arraste para mover; use o quadrado azul para redimensionar.|Drag to move; use the blue square to resize.|Arrastre para mover; use el cuadrado azul para redimensionar.
+Manual|Manual|Manual
+Formato|Format|Formato
+Remover|Remove|Quitar
+Uso da terra (sugestão)|Land use (suggestion)|Uso de la tierra (sugerencia)
+Simples|Simple|Simple
+negrito|bold|negrita
+Fontes e créditos|Sources and credits|Fuentes y créditos
+Moldura (margens ABNT: esq. 25 mm)|Frame (ABNT margins: left 25 mm)|Marco (márgenes ABNT: izq. 25 mm)
+Precisão da fonte|Source accuracy|Precisión de la fuente
+(sem rótulos)|(no labels)|(sin etiquetas)
+Cabeçalho (instituição)|Header (institution)|Encabezado (institución)
+Aproximar|Zoom in|Acercar
+Descer|Move down|Bajar
+Subir|Move up|Subir
+Mostrar na legenda|Show in legend|Mostrar en la leyenda
+Linhas verticais|Vertical lines|Líneas verticales
+Linhas horizontais|Horizontal lines|Líneas horizontales
+Classificar|Classify|Clasificar
+Tamanho|Size|Tamaño
+Banda única (contínuo)|Single band (continuous)|Banda única (continua)
+Mapa principal|Main map|Mapa principal
+Classes (fatiamento)|Classes (slicing)|Clases (división)
+Camada|Layer|Capa
+Seta norte|North arrow|Flecha norte
+Realce|Stretch|Realce
+Categorizado (classes)|Categorized (classes)|Categorizado (clases)
+Estatísticas|Statistics|Estadísticas
+Mostrar no layout|Show in layout|Mostrar en el diseño
+Declividade|Slope|Pendiente
+Sólido|Solid|Sólido
+Informações cartográficas|Cartographic information|Información cartográfica
+Opacidade|Opacity|Opacidad
+Paisagem|Landscape|Horizontal
+Retrato|Portrait|Vertical
+Paleta|Palette|Paleta
+inverter|invert|invertir
+Unidade|Unit|Unidad
+Exportar GeoTIFF…|Export GeoTIFF…|Exportar GeoTIFF…
+Campo|Field|Campo
+Tema do mapa|Map theme|Tema del mapa
+Média ± 2 desvios|Mean ± 2 std. dev.|Media ± 2 desvíos
+Subtítulo (local)|Subtitle (place)|Subtítulo (lugar)
+Corte 2%–98% (recomendado)|Cut 2%–98% (recommended)|Corte 2%–98% (recomendado)
+Prancha com painel lateral|Sheet with side panel|Lámina con panel lateral
+Modelo|Template|Plantilla
+Graduado (valores)|Graduated (values)|Graduado (valores)
+Tipo|Type|Tipo
+Hipsometria|Hypsometry|Hipsometría
+Cancelar|Cancel|Cancelar
+Fechar|Close|Cerrar
+Salvar|Save|Guardar
+Aplicar|Apply|Aplicar
+Criar|Create|Crear
+Calcular|Calculate|Calcular
+Executar|Run|Ejecutar
+Continuar|Continue|Continuar
+Voltar|Back|Volver
+Próximo|Next|Siguiente
+Concluir|Finish|Finalizar
+Agora não|Not now|Ahora no
+Limpar|Clear|Limpiar
+Abrir|Open|Abrir
+Adicionar|Add|Agregar
+Importar|Import|Importar
+Baixar|Download|Descargar
+Nome|Name|Nombre
+Coleta de campo|Field collection|Colecta de campo
+📍 Registrar aqui|📍 Record here|📍 Registrar aquí
+⌖ Centro|⌖ Centre|⌖ Centro
+○ Seguir posição|○ Follow position|○ Seguir posición
+◉ Seguindo|◉ Following|◉ Siguiendo
+● Gravar trilha|● Record track|● Grabar recorrido
+■ Parar trilha|■ Stop track|■ Detener recorrido
+Mapa offline…|Offline map…|Mapa sin conexión…
+Enviar coleta…|Send collection…|Enviar colecta…
+Nova…|New…|Nueva…
+📷 Foto|📷 Photo|📷 Foto
+opcional|optional|opcional
+Procurando o sinal do GPS…|Looking for the GPS signal…|Buscando la señal del GPS…
+Visualização 3D|3D view|Visualización 3D
+MDE|DEM|MDE
+Cobertura|Overlay|Cobertura
+Exagero vertical|Vertical exaggeration|Exageración vertical
+Detalhe|Detail|Detalle
+Sol|Sun|Sol
+Camadas visíveis do mapa|Visible map layers|Capas visibles del mapa
+Camadas visíveis + mapa de fundo|Visible layers + basemap|Capas visibles + mapa de fondo
+Só o estilo do MDE|DEM style only|Solo el estilo del MDE
+Rápido|Fast|Rápido
+Normal|Normal|Normal
+Alto|High|Alto
+Vista inicial|Reset view|Vista inicial
+Salvar imagem (PNG)|Save image (PNG)|Guardar imagen (PNG)
+Usar no layout|Use in layout|Usar en el diseño
+Arraste para girar · Shift+arrastar ou botão direito para deslocar · roda do mouse ou pinça para aproximar|Drag to rotate · Shift+drag or right button to pan · wheel or pinch to zoom|Arrastre para girar · Shift+arrastrar o botón derecho para desplazar · rueda o pellizco para acercar
+Histórico de processamento|Processing history|Historial de procesamiento
+Script em Python|Python script|Script en Python
+Script em R|R script|Script en R
+Configuração institucional|Institution settings|Configuración institucional
+Salvar neste navegador|Save in this browser|Guardar en este navegador
+Baixar cartolab.config.json|Download cartolab.config.json|Descargar cartolab.config.json
+Importar arquivo…|Import file…|Importar archivo…
+Remover deste navegador|Remove from this browser|Quitar de este navegador
+Instituição|Institution|Institución
+Sigla|Acronym|Sigla
+Autoria padrão|Default author|Autoría predeterminada
+Logotipo|Logo|Logotipo
+SRC padrão|Default CRS|SRC predeterminado
+Coordenadas do ponto|Point coordinates|Coordenadas del punto
+Coordenadas do clique|Click coordinates|Coordenadas del clic
+Editar atributos|Edit attributes|Editar atributos
++ Mapa|+ Map|+ Mapa
++ Título|+ Title|+ Título
++ Legenda|+ Legend|+ Leyenda
++ Escala|+ Scale|+ Escala
++ Norte|+ North|+ Norte
++ Texto|+ Text|+ Texto
++ Tabela de áreas|+ Area table|+ Tabla de áreas
++ Imagem|+ Image|+ Imagen
++ Localização|+ Location|+ Ubicación
++ Linha|+ Line|+ Línea
++ Quadro|+ Box|+ Recuadro
+Ajustar|Fit|Ajustar
+Divisória do painel|Panel divider|Divisor del panel
+Folha|Sheet|Hoja`;
+const I18N={lang:'pt',map:null,obs:null,LANGS:{pt:'Português',es:'Español',en:'English'}};
+function i18nMap(l){const m=new Map(),k=l==='en'?1:l==='es'?2:0;if(!k)return m;for(const ln of I18N_RAW.split('\n')){const a=ln.split('|');if(a.length===3&&a[k]&&a[k]!==a[0])m.set(a[0],a[k])}return m}
+const I18N_SKIP='svg,canvas,textarea,script,style,td,th,[contenteditable],[data-noi18n],#layoutView,#tableView,#bmAttr,.toast';
+function i18nNode(n){const p=n.parentElement;if(!p||p.closest(I18N_SKIP))return;const raw=n.__pt!=null?n.__pt:n.nodeValue,t=raw.trim();if(!t)return;
+ const tr=I18N.map&&I18N.map.get(t);if(tr){if(n.__pt==null)n.__pt=raw;const v=raw.replace(t,tr);if(n.nodeValue!==v)n.nodeValue=v}else if(n.__pt!=null&&n.nodeValue!==n.__pt){n.nodeValue=n.__pt}}
+function i18nAttrs(e){if(!e.getAttribute||e.closest(I18N_SKIP))return;for(const a of['title','placeholder','aria-label']){const k='__pt_'+a,v=e[k]!=null?e[k]:e.getAttribute(a);if(v==null)continue;const tr=I18N.map&&I18N.map.get(v.trim());if(tr){if(e[k]==null)e[k]=v;if(e.getAttribute(a)!==tr)e.setAttribute(a,tr)}else if(e[k]!=null&&e.getAttribute(a)!==e[k])e.setAttribute(a,e[k])}}
+function i18nApply(root){root=root||document.body;if(root.nodeType===3)return i18nNode(root);if(root.nodeType!==1)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())i18nNode(n);i18nAttrs(root);root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(i18nAttrs)}
+function i18nSet(l,quiet){if(!I18N.LANGS[l])l='pt';I18N.lang=l;I18N.map=i18nMap(l);document.documentElement.lang=l==='pt'?'pt-BR':l;try{localStorage.setItem('cartolab_lang',l)}catch(e){}
+ i18nApply(document.body);if(l!=='pt'&&!I18N.obs){I18N.obs=new MutationObserver(ms=>{if(I18N.lang==='pt')return;for(const m of ms)for(const n of m.addedNodes)i18nApply(n)});I18N.obs.observe(document.body,{childList:true,subtree:true})}
+ if(!quiet&&l!=='pt')toast(l==='en'?'Interface in English (partial translation): menus, panels and main buttons. Dialog texts, messages and help remain in Portuguese.':'Interfaz en español (traducción parcial): menús, paneles y botones principales. Los textos de los diálogos, mensajes y la ayuda siguen en portugués.',9000)}
+async function i18nDialog(){const r=await modal('Idioma · Language · Idioma',`<p class="muted">A tradução para espanhol e inglês cobre os menus, os painéis, a coleta de campo, a visualização 3D e os botões principais. Os textos explicativos das janelas, as mensagens e a ajuda continuam em português.</p><p class="muted">Spanish and English cover menus, panels, field collection, the 3D view and main buttons; dialog explanations, messages and help stay in Portuguese.</p>`,
+  [{t:'Português',v:'pt',primary:I18N.lang==='pt'},{t:'Español',v:'es',primary:I18N.lang==='es'},{t:'English',v:'en',primary:I18N.lang==='en'}]);if(r)i18nSet(r)}
+
+$('#mLang').onclick=()=>i18nDialog();{let l='pt';try{l=localStorage.getItem('cartolab_lang')||(new URLSearchParams(location.search).get('lang'))||'pt'}catch(e){}const q=new URLSearchParams(location.search).get('lang');if(q)l=q;if(l!=='pt')setTimeout(()=>i18nSet(l,true),50)}
 $('#bWebMap').onclick=()=>wmDialog();$('#bWeb').onclick=()=>ogcDialog();$('#bStac').onclick=()=>stacDialog();$('#bQgz').onclick=()=>qgProject();$('#bQml').onclick=()=>qgStyleDialog();
 $('#bExpGpkg').onclick=()=>exportGpkgDialog();
 document.querySelectorAll('[data-vec]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));if(S.tab!=='map')setTab('map');const k=b.dataset.vec;({seltool:()=>setTool('sel'),selattr:vSelAttrDialog,selloc:vSelLocDialog,selexpr:selectByExpr,save:()=>vSaveSelDialog(),join:vJoinDialog,tjoin:jJoinDialog,count:vCountDialog,stats:vStatsDialog,geomattr:vGeomAttrDialog,valid:vValidDialog,fix:vFixDialog,union:()=>vOverlayDialog('union'),symdiff:()=>vOverlayDialog('sym'),hull:vHullDialog,extent:vExtentDialog,split:vSplitDialog,grid:vGridDialog,regpts:vRegPtsDialog,rndext:()=>vRandPtsDialog('ext'),rndedge:()=>vRandPtsDialog('edge'),rndpoly:()=>vRandPtsDialog('poly'),rndsel:()=>vRandSelDialog(false),rndsub:()=>vRandSelDialog(true),voronoi:()=>vVorDialog(false),delaunay:()=>vVorDialog(true),nn:vNNDialog,kde:kdeDialog,distmat:vDistMatDialog,mean:vMeanDialog,sumlen:vSumLenDialog,linex:vLineXDialog,memo:mgDialog,cflo:cfDialog}[k]||(()=>vSimpleTool(k)))()});
-$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,hyd:hydOpen,interp:intOpen,ahp:ahpDialog,georef:()=>grOpen(),calc:rcCalcDialog,reclass:rcReclassDialog,rasterize:rcRasterizeDialog,vectorize:rcVectorizeDialog,ter:()=>terOpen(),contour:()=>terOpen('cur'),profile:()=>terOpen('per'),ts:tsDialog,tsprof:tsProfile,emb:embDialog,embget:embGetDialog,mosaic:rasMosaicDialog,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:()=>terOpen('dec'),zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
+$('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,hyd:hydOpen,interp:intOpen,ahp:ahpDialog,georef:()=>grOpen(),v3d:()=>v3dOpen(),calc:rcCalcDialog,reclass:rcReclassDialog,rasterize:rcRasterizeDialog,vectorize:rcVectorizeDialog,ter:()=>terOpen(),contour:()=>terOpen('cur'),profile:()=>terOpen('per'),ts:tsDialog,tsprof:tsProfile,emb:embDialog,embget:embGetDialog,mosaic:rasMosaicDialog,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:()=>terOpen('dec'),zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
 fillCrsSelect();resizeCanvas();renderLayers();renderStyle();renderBM();H.reset();offerRecovery();
 </script>
 </body>
