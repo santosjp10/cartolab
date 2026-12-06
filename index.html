@@ -1526,7 +1526,7 @@ async function fetchMunIBGE(){const L=studyLoc();if(!L||!L.uf)return toast('Não
  catch(err){toast('Não foi possível baixar do IBGE ('+err.message+'). Verifique a internet ou use Arquivo › Carregar malha municipal.',8000)}}
 $('#bLoadMun').onclick=()=>$('#fMun').click();
 $('#fMun').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='cartolab-malha'||!o.mun)throw new Error('não é uma malha municipal do CartoLab');MUNT=o.mun;_munCache.clear();S.munVer++;locCache.clear();try{await IDB.set('malha_mun',o.mun)}catch(err){}renderLayout&&S.tab==='layout'&&renderLayout();toast(`Malha municipal carregada (${o.mun.objects.m.geometries.length} municípios). Ela fica guardada neste navegador.`,6000)}catch(err){toast('Erro ao carregar a malha: '+err.message,6000)}};
-IDB.get('malha_mun').then(t=>{if(t&&!MUNT){MUNT=t;S.munVer++;locCache.clear();if(S.tab==='layout')renderLayout()}}).catch(()=>{});
+IDB.get('malha_mun').then(t=>{if(t&&!MUNT){MUNT=t;S.munVer++;locCache.clear();if(S.tab==='layout')renderLayout()}}).catch(()=>{}).then(async()=>{if(MUNT||!/^https?:$/.test(location.protocol))return;try{const r=await fetch('malha_municipal_CartoLab.json');if(!r.ok)return;const o=await r.json();if(o.app!=='cartolab-malha'||!o.mun||MUNT)return;MUNT=o.mun;_munCache.clear();S.munVer++;locCache.clear();try{await IDB.set('malha_mun',o.mun)}catch(e){}if(S.tab==='layout')renderLayout()}catch(e){}});
 
 
 /* ============ Sobre o CartoLab ============ */

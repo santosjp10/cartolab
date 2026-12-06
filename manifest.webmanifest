@@ -2,28 +2,73 @@
   "id": "./",
   "name": "CartoLab — Editor de Mapas Temáticos",
   "short_name": "CartoLab",
-  "description": "Editor leve de mapas temáticos para o ensino de Sensoriamento Remoto e SIG: importa Shapefile, GeoJSON e DXF, simboliza, monta o layout e exporta PDF e PNG.",
+  "description": "Editor de mapas temáticos e SIG para o ensino de Sensoriamento Remoto, Geoprocessamento e Cartografia: vetores, imagens, análises, layout cartográfico e coleta de campo no celular.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#24292f",
   "theme_color": "#24292f",
-  "categories": ["education", "productivity", "utilities"],
+  "categories": [
+    "education",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ],
   "file_handlers": [
     {
       "action": "./",
       "accept": {
-        "application/x-cartolab+json": [".cartolab"],
-        "application/geo+json": [".geojson"],
-        "application/zip": [".zip"],
-        "image/vnd.dxf": [".dxf"]
+        "application/x-cartolab+json": [
+          ".cartolab"
+        ],
+        "application/geo+json": [
+          ".geojson"
+        ],
+        "application/zip": [
+          ".zip"
+        ],
+        "application/geopackage+sqlite3": [
+          ".gpkg"
+        ],
+        "application/vnd.google-earth.kml+xml": [
+          ".kml"
+        ],
+        "application/vnd.google-earth.kmz": [
+          ".kmz"
+        ],
+        "application/gpx+xml": [
+          ".gpx"
+        ],
+        "image/tiff": [
+          ".tif",
+          ".tiff"
+        ],
+        "image/vnd.dxf": [
+          ".dxf"
+        ]
       }
     }
   ]
