@@ -1,12 +1,26 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<!-- CartoLab — Editor de Mapas Temáticos. © 2026 Jacinto Pereira Santos (UFT). https://santosjp10.github.io/cartolab/ — Licença MIT: o aviso de copyright e a licença devem ser mantidos em todas as cópias. CLJPS-UFT-2026 -->
+<!--
+  CartoLab — Editor de Mapas Temáticos. https://santosjp10.github.io/cartolab/
+  Copyright (C) 2026 Jacinto Pereira Santos — Universidade Federal do Tocantins (UFT)
+
+  This program is free software: you can redistribute it and/or modify it under the terms of the
+  GNU General Public License as published by the Free Software Foundation, version 3.
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+  the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public
+  License for more details: <https://www.gnu.org/licenses/gpl-3.0.html>. SPDX-License-Identifier: GPL-3.0-only
+
+  Este programa é software livre: pode ser redistribuído e modificado nos termos da Licença Pública Geral GNU,
+  versão 3. Cópias e versões modificadas devem manter este aviso e a autoria e ser distribuídas com o código-fonte,
+  sob a mesma licença. CLJPS-UFT-2026
+-->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#24292f">
 <meta name="author" content="Jacinto Pereira Santos — Universidade Federal do Tocantins (UFT)">
-<meta name="copyright" content="© 2026 Jacinto Pereira Santos. Licença MIT: mantenha este aviso em cópias e versões modificadas. CLJPS-UFT-2026">
+<meta name="copyright" content="© 2026 Jacinto Pereira Santos. Licença GNU GPL versão 3 (GPL-3.0-only): cópias e versões modificadas devem manter este aviso e a autoria e ser distribuídas com o código-fonte, sob a mesma licença. CLJPS-UFT-2026">
+<link rel="license" href="https://www.gnu.org/licenses/gpl-3.0.html">
 <link rel="author" href="https://santosjp10.github.io/cartolab/">
 <meta name="description" content="Editor leve de mapas temáticos e geoprocessamento básico para o ensino de Sensoriamento Remoto e SIG: Shapefile, GeoJSON, KML, GPX, CSV e DXF; medição geodésica, consultas, calculadora de campo, layout cartográfico e PDF vetorial.">
 <title>CartoLab — Editor de Mapas Temáticos</title>
@@ -1118,7 +1132,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='3.0.6';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.0.6';
+const APP_VERSION='3.0.7';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.0.7';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -1544,7 +1558,14 @@ function showAbout(){const y=new Date().getFullYear();
  <p>O CartoLab foi idealizado e desenvolvido para atender a finalidades acadêmicas, especialmente nas atividades de <b>ensino, pesquisa e extensão</b>, contribuindo para o aprendizado e a aplicação prática de conhecimentos nas áreas de <b>Sensoriamento Remoto</b> e <b>Sistemas de Informações Geográficas (SIG)</b>.</p>
  <h5>Origem e autoria</h5>
  <p>Desenvolvido pelo <b>Prof. DSc. Jacinto Pereira Santos</b>, docente do curso de Agronomia da <b>Universidade Federal do Tocantins (UFT)</b>, Câmpus Universitário de Gurupi, no contexto das atividades da disciplina de Sensoriamento Remoto e SIG, contando com o apoio primordial da inteligência artificial <b>Claude</b>, da Anthropic, que viabilizou essa iniciativa.</p>
- <div class="free"><b>Uso gratuito para fins educacionais.</b> O CartoLab é disponibilizado gratuitamente para uso educacional, com o propósito de apoiar professores, estudantes e pesquisadores, incentivando o acesso às tecnologias de geoprocessamento e SIG e contribuindo para a disseminação do conhecimento.</div>
+ <div class="free"><b>Gratuito e livre.</b> O CartoLab é disponibilizado gratuitamente, com o propósito de apoiar professores, estudantes e pesquisadores, incentivando o acesso às tecnologias de geoprocessamento e SIG e contribuindo para a disseminação do conhecimento.</div>
+ <h5>Licença</h5>
+ <p>Copyright © 2026 Jacinto Pereira Santos.</p>
+ <p>O CartoLab é <b>software livre</b>, distribuído sob a <b>Licença Pública Geral GNU, versão 3</b> (GNU GPL v3). Qualquer pessoa pode usá-lo para qualquer finalidade, estudar o código, adaptá-lo e redistribuí-lo, desde que:</p>
+ <ul><li>mantenha o aviso de copyright e a indicação de autoria;</li>
+ <li>distribua cópias e versões modificadas sob a mesma licença GPL v3, acompanhadas do código-fonte;</li>
+ <li>identifique as alterações feitas, com a data, em versões modificadas.</li></ul>
+ <p>O CartoLab é fornecido <b>sem qualquer garantia</b>, nos termos da licença. Texto completo: arquivo <a href="https://github.com/santosjp10/cartolab/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a> do repositório e <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/licenses/gpl-3.0</a>. Versão oficial: <a href="https://santosjp10.github.io/cartolab/" target="_blank" rel="noopener">santosjp10.github.io/cartolab</a>.</p>
  <h5>Como citar</h5>
  <p class="cite">SANTOS, J. P. <b>CartoLab</b>: editor de mapas temáticos para o ensino de Sensoriamento Remoto e SIG. Versão ${APP_VERSION}. Gurupi: Universidade Federal do Tocantins, ${y}.</p>
  <h5>Dados e componentes de terceiros</h5>
@@ -1553,7 +1574,7 @@ function showAbout(){const y=new Date().getFullYear();
  <li>Operações geométricas: polygon-clipping (Mike Fogel, licença MIT) e splaytree (Alexander Milevski, licença MIT).</li>
  <li>Imagens de fundo: Esri, EOX (Sentinel-2 cloudless, contém dados Copernicus modificados) e OpenStreetMap, sujeitas aos termos e à atribuição de cada serviço.</li></ul>
  <h5>Privacidade</h5>
- <p style="font-size:12px">Todo o processamento é feito no próprio computador. Nenhum dado é enviado a servidores, exceto quando o usuário escolhe uma imagem de fundo ou baixa malhas do IBGE.</p></div>`);
+ <p style="font-size:12px">Todo o processamento é feito no próprio computador. Nenhum dado é enviado a servidores. A internet é usada apenas para buscar o que o usuário pede: imagens de fundo, serviços web (WMS, WFS e outros), catálogos de imagens de satélite e malhas do IBGE.</p></div>`);
  const el=[...document.querySelectorAll('.modal')].at(-1);el.style.maxWidth='600px';return m}
 $('#mAbout').onclick=showAbout;
 
