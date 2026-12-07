@@ -6,7 +6,7 @@ Roda no navegador, inclusive em computadores antigos e no celular, e funciona se
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **3.0.8**
+Versão atual: **3.0.9**
 
 ## Funcionalidades
 
