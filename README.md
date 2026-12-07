@@ -6,7 +6,7 @@ Roda no navegador, inclusive em computadores antigos e no celular, e funciona se
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **3.0.7**
+Versão atual: **3.0.8**
 
 ## Funcionalidades
 
@@ -93,12 +93,12 @@ Desenvolvido pelo Prof. DSc. Jacinto Pereira Santos, docente do curso de Agronom
 
 Copyright (C) 2026 Jacinto Pereira Santos.
 
-O CartoLab é software livre, distribuído sob a **Licença Pública Geral GNU, versão 3** (GPL-3.0-only). Pode ser usado para qualquer finalidade, estudado, modificado e redistribuído, desde que:
+O CartoLab é software livre, distribuído sob a **Licença Pública Geral GNU, versão 3 ou, a seu critério, qualquer versão posterior** (GPL-3.0-or-later). Pode ser usado para qualquer finalidade, estudado, modificado e redistribuído, desde que:
 
 - o aviso de copyright e a indicação de autoria sejam mantidos;
-- cópias e versões modificadas sejam distribuídas sob a mesma licença, acompanhadas do código-fonte;
+- cópias e versões modificadas sejam distribuídas sob a mesma licença (GPL versão 3 ou posterior), acompanhadas do código-fonte;
 - as versões modificadas identifiquem as alterações feitas e a data.
 
 O programa é fornecido sem qualquer garantia. O texto completo está no arquivo [LICENSE](LICENSE) e em <https://www.gnu.org/licenses/gpl-3.0.html>.
 
-As versões até a 3.0.6 foram publicadas sob a licença MIT; a partir da 3.0.7, o CartoLab é distribuído sob a GPL-3.0. Componentes de terceiros incluídos no aplicativo (polygon-clipping e splaytree, licença MIT) mantêm suas licenças originais, compatíveis com a GPL.
+As versões até a 3.0.6 foram publicadas sob a licença MIT; a partir da 3.0.7, o CartoLab é distribuído sob a GPL-3.0 ou posterior. Componentes de terceiros incluídos no aplicativo (polygon-clipping e splaytree, licença MIT) mantêm suas licenças originais, compatíveis com a GPL.
