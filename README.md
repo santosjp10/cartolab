@@ -1,12 +1,12 @@
-# CartoLab — Editor de Mapas Temáticos
+# CartoLab — SIG e Cartografia
 
-Editor de mapas temáticos e SIG para o ensino de Sensoriamento Remoto, Geoprocessamento e Cartografia. Leva o aluno dos dados (vetores, imagens de satélite, modelos de elevação, coleta de campo) até o mapa final, tecnicamente correto e pronto para impressão.
+Sistema de informação geográfica no navegador, do dado ao mapa final. Feito para o ensino, a pesquisa e a extensão em Sensoriamento Remoto, Geoprocessamento e Cartografia: abre vetores e imagens de satélite, faz análises espaciais, de terreno e de imagem, trata dados do Cadastro Ambiental Rural e produz mapas tecnicamente corretos, prontos para impressão.
 
 Roda no navegador, inclusive em computadores antigos e no celular, e funciona sem internet depois do primeiro acesso. Os dados são processados só no aparelho do usuário: nenhum arquivo é enviado a servidor algum.
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **3.0.10**
+Versão atual: **3.0.11**
 
 ## Funcionalidades
 

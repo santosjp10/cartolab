@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "CartoLab — Editor de Mapas Temáticos",
+  "name": "CartoLab — SIG e Cartografia",
   "short_name": "CartoLab",
-  "description": "Editor de mapas temáticos e SIG para o ensino de Sensoriamento Remoto, Geoprocessamento e Cartografia: vetores, imagens, análises, layout cartográfico e coleta de campo no celular.",
+  "description": "CartoLab — SIG e Cartografia: sistema de informação geográfica no navegador, do dado ao mapa final. Geoprocessamento, imagens de satélite, Código Florestal e CAR, coleta de campo e layout cartográfico. Gratuito, livre e funciona sem internet.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

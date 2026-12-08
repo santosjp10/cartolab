@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <!--
-  CartoLab — Editor de Mapas Temáticos. https://santosjp10.github.io/cartolab/
+  CartoLab — SIG e Cartografia. https://santosjp10.github.io/cartolab/
   Copyright (C) 2026 Jacinto Pereira Santos — Universidade Federal do Tocantins (UFT)
 
   This program is free software: you can redistribute it and/or modify it under the terms of the
@@ -23,8 +23,8 @@
 <meta name="copyright" content="© 2026 Jacinto Pereira Santos. Licença GNU GPL versão 3 ou posterior (GPL-3.0-or-later): cópias e versões modificadas devem manter este aviso e a autoria e ser distribuídas com o código-fonte, sob a mesma licença. CLJPS-UFT-2026">
 <link rel="license" href="https://www.gnu.org/licenses/gpl-3.0.html">
 <link rel="author" href="https://santosjp10.github.io/cartolab/">
-<meta name="description" content="Editor leve de mapas temáticos e geoprocessamento básico para o ensino de Sensoriamento Remoto e SIG: Shapefile, GeoJSON, KML, GPX, CSV e DXF; medição geodésica, consultas, calculadora de campo, layout cartográfico e PDF vetorial.">
-<title>CartoLab — Editor de Mapas Temáticos</title>
+<meta name="description" content="CartoLab — SIG e Cartografia: sistema de informação geográfica no navegador, do dado ao mapa final. Vetores e imagens de satélite, geoprocessamento, terreno e hidrologia, classificação de imagens, Código Florestal e CAR, coleta de campo e layout cartográfico com PDF vetorial. Gratuito, livre e funciona sem internet.">
+<title>CartoLab — SIG e Cartografia</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 120%22%3E%3Crect width=%22120%22 height=%22120%22 rx=%2226%22 fill=%22%23F4EFE3%22/%3E%3Crect x=%2216%22 y=%2216%22 width=%2244%22 height=%2244%22 fill=%22%23B9CF96%22/%3E%3Crect x=%2260%22 y=%2216%22 width=%2244%22 height=%2244%22 fill=%22%23D8CFA8%22/%3E%3Crect x=%2216%22 y=%2260%22 width=%2244%22 height=%2244%22 fill=%22%23D8CFA8%22/%3E%3Crect x=%2260%22 y=%2260%22 width=%2244%22 height=%2244%22 fill=%22%23A9C48A%22/%3E%3Cpolygon points=%2230,40 74,24 98,58 82,96 36,90%22 fill=%22none%22 stroke=%22%231B2B24%22 stroke-width=%227%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2230%22 cy=%2240%22 r=%229%22 fill=%22%23D9822B%22 stroke=%22%231B2B24%22 stroke-width=%223%22/%3E%3C/svg%3E">
 <style id="pageStyle">.mfSug{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;box-shadow:0 4px 12px #0003;border-radius:6px;max-height:260px;overflow:auto}.mfSug:empty{display:none}.mfSug button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:6px 8px;cursor:pointer}.mfSug button:hover{background:#ddf4ff}
 </style>
@@ -180,7 +180,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
 <body>
 <div id="app">
 <header>
- <button id="bSide" class="mbtn" aria-label="Painel de camadas" title="Camadas e estilo" style="font-size:16px;padding:2px 8px">☰</button><span class="brand"><span class="brandIco" aria-hidden="true"><svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#F4EFE3"/><rect x="16" y="16" width="44" height="44" fill="#B9CF96"/><rect x="60" y="16" width="44" height="44" fill="#D8CFA8"/><rect x="16" y="60" width="44" height="44" fill="#D8CFA8"/><rect x="60" y="60" width="44" height="44" fill="#A9C48A"/><polygon points="30,40 74,24 98,58 82,96 36,90" fill="none" stroke="#1B2B24" stroke-width="7" stroke-linejoin="round"/><circle cx="30" cy="40" r="9" fill="#D9822B" stroke="#1B2B24" stroke-width="3"/></svg></span>CartoLab</span>
+ <button id="bSide" class="mbtn" aria-label="Painel de camadas" title="Camadas e estilo" style="font-size:16px;padding:2px 8px">☰</button><span class="brand" title="CartoLab — SIG e Cartografia"><span class="brandIco" aria-hidden="true"><svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#F4EFE3"/><rect x="16" y="16" width="44" height="44" fill="#B9CF96"/><rect x="60" y="16" width="44" height="44" fill="#D8CFA8"/><rect x="16" y="60" width="44" height="44" fill="#D8CFA8"/><rect x="60" y="60" width="44" height="44" fill="#A9C48A"/><polygon points="30,40 74,24 98,58 82,96 36,90" fill="none" stroke="#1B2B24" stroke-width="7" stroke-linejoin="round"/><circle cx="30" cy="40" r="9" fill="#D9822B" stroke="#1B2B24" stroke-width="3"/></svg></span>CartoLab</span>
  <div class="menu"><button class="mbtn">Arquivo</button><div class="mdrop">
   <button id="mNew">Novo projeto</button><button id="mNewLayer">Nova camada para desenhar…</button><hr>
   <button id="bOpen" title="Shapefile (selecione .shp .shx .dbf .prj .cpg juntos, ou um .zip), GeoJSON, KML/KMZ, GPX, CSV, DXF">Abrir dados… <kbd>Ctrl+O</kbd></button>
@@ -1090,7 +1090,7 @@ function winInstaller(){const u=appUrl().replace(/%/g,'%%');return['@echo off','
  'if not defined BR if exist "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe" set "BR=%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"',
  'if not defined BR if exist "%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe" set "BR=%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe"',
  'if not defined BR goto semnav',
- `powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject WScript.Shell; foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){ $s=$w.CreateShortcut($d+'\\CartoLab.lnk'); $s.TargetPath=$env:BR; $s.Arguments='--app='+$env:URL+' --start-maximized'; $s.IconLocation=$env:BR+',0'; $s.Description='CartoLab - Editor de Mapas Tematicos'; $s.Save() }"`,
+ `powershell -NoProfile -ExecutionPolicy Bypass -Command "$w=New-Object -ComObject WScript.Shell; foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){ $s=$w.CreateShortcut($d+'\\CartoLab.lnk'); $s.TargetPath=$env:BR; $s.Arguments='--app='+$env:URL+' --start-maximized'; $s.IconLocation=$env:BR+',0'; $s.Description='CartoLab - SIG e Cartografia'; $s.Save() }"`,
  'echo.','echo CartoLab instalado: atalho criado na Area de Trabalho e no Menu Iniciar.','echo Ele abre em janela propria, sem barra do navegador.','goto fim',':semnav',
  `powershell -NoProfile -ExecutionPolicy Bypass -Command "Set-Content -Path ([Environment]::GetFolderPath('Desktop')+'\\CartoLab.url') -Value @('[InternetShortcut]',('URL='+$env:URL))"`,
  'echo.','echo Chrome ou Edge nao encontrados. Foi criado um atalho que abre o CartoLab no navegador padrao.',':fim','echo.','pause'].join('\r\n')+'\r\n'}
@@ -1112,7 +1112,7 @@ cat > "$F" <<EOF
 [Desktop Entry]
 Type=Application
 Name=CartoLab
-Comment=Editor de mapas temáticos
+Comment=SIG e Cartografia
 Exec=$EXEC_ESC
 Icon=$HOME/.local/share/icons/cartolab.svg
 Terminal=false
@@ -1134,7 +1134,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='3.0.10';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.0.10';
+const APP_VERSION='3.0.11';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.0.11';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -1555,7 +1555,7 @@ IDB.get('malha_mun').then(t=>{if(t&&!MUNT){MUNT=t;S.munVer++;locCache.clear();if
 /* ============ Sobre o CartoLab ============ */
 function showAbout(){const y=new Date().getFullYear();
  const m=modal('Sobre o CartoLab',`<div class="about">
- <div style="display:flex;gap:14px;align-items:center"><span style="flex:none;line-height:0">${ICON_SVG.replace('<svg ','<svg width="60" height="60" ')}</span><p style="font-size:15px;margin:0"><b>CartoLab</b> — Editor de Mapas Temáticos<br><span class="muted">Versão ${APP_VERSION}${location.protocol==='file:'?' · arquivo local':navigator.serviceWorker&&navigator.serviceWorker.controller?' · disponível offline':''}</span></p></div>
+ <div style="display:flex;gap:14px;align-items:center"><span style="flex:none;line-height:0">${ICON_SVG.replace('<svg ','<svg width="60" height="60" ')}</span><p style="font-size:15px;margin:0"><b>CartoLab</b> — SIG e Cartografia<br><span style="font-size:13px">Sistema de informação geográfica no navegador, do dado ao mapa final.</span><br><span class="muted">Versão ${APP_VERSION}${location.protocol==='file:'?' · arquivo local':navigator.serviceWorker&&navigator.serviceWorker.controller?' · disponível offline':''}</span></p></div>
  <h5>Finalidade</h5>
  <p>O CartoLab foi idealizado e desenvolvido para atender a finalidades acadêmicas, especialmente nas atividades de <b>ensino, pesquisa e extensão</b>, contribuindo para o aprendizado e a aplicação prática de conhecimentos nas áreas de <b>Sensoriamento Remoto</b> e <b>Sistemas de Informações Geográficas (SIG)</b>.</p>
  <h5>Origem e autoria</h5>
@@ -1569,7 +1569,7 @@ function showAbout(){const y=new Date().getFullYear();
  <li>identifique as alterações feitas, com a data, em versões modificadas.</li></ul>
  <p>O CartoLab é fornecido <b>sem qualquer garantia</b>, nos termos da licença. Texto completo: arquivo <a href="https://github.com/santosjp10/cartolab/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a> do repositório e <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/licenses/gpl-3.0</a>. Versão oficial: <a href="https://santosjp10.github.io/cartolab/" target="_blank" rel="noopener">santosjp10.github.io/cartolab</a>.</p>
  <h5>Como citar</h5>
- <p class="cite">SANTOS, J. P. <b>CartoLab</b>: editor de mapas temáticos para o ensino de Sensoriamento Remoto e SIG. Versão ${APP_VERSION}. Gurupi: Universidade Federal do Tocantins, ${y}.</p>
+ <p class="cite">SANTOS, J. P. <b>CartoLab</b>: SIG e Cartografia para o ensino de Sensoriamento Remoto e Geoprocessamento. Versão ${APP_VERSION}. Gurupi: Universidade Federal do Tocantins, ${y}.</p>
  <h5>Dados e componentes de terceiros</h5>
  <ul><li>Limites do Brasil, dos estados e dos municípios: IBGE (malha municipal, por meio do pacote ibge-cidades-com-poligonos) e serviço de malhas do IBGE.</li>
  <li>Países vizinhos nos quadros de localização: Natural Earth (domínio público).</li>
