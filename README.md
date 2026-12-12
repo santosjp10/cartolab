@@ -6,12 +6,13 @@ Roda no navegador, inclusive em computadores antigos e no celular, e funciona se
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **3.0.13**
+Versão atual: **3.0.14**
 
 ## Funcionalidades
 
 **Dados**
 - Abre Shapefile (arquivos soltos, pasta inteira ou .zip), GeoPackage, GeoJSON, KML/KMZ, GPX, CSV com coordenadas (inclusive em graus, minutos e segundos), DXF e GeoTIFF (inclusive comprimido em LZW, Deflate, ZSTD, JPEG e WebP)
+- Download de dados vetoriais do OpenStreetMap (estradas, hidrografia, edificações, uso do solo, pontos de interesse ou qualquer etiqueta `chave=valor`) pela API Overpass, como o OSM Downloader do QGIS
 - Serviços web WMS, WMTS, WFS e OGC API; busca de imagens de satélite em catálogos STAC (Sentinel-2, Landsat e outros), com mosaico
 - Exporta Shapefile, GeoPackage, GeoJSON, KML/KMZ, GPX, CSV, DXF e GeoTIFF; projeto e estilos para o QGIS (.qgz, QML, SLD)
 - Trabalha em SIRGAS 2000 (UTM, Albers e Policônica); converte SAD69 e Córrego Alegre com os parâmetros do IBGE
