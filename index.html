@@ -175,12 +175,54 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
  body.sideOpen aside#left{transform:none}#right{display:none!important}#steps{display:none!important}
  #bSide{display:inline-flex}.modal{min-width:0!important;max-width:96vw!important}header{flex-wrap:wrap}
  html,body{overflow-x:hidden}main{min-width:0}#center{grid-column:2;min-width:0}#mapView{overflow:hidden}#maptools{right:8px;overflow-x:auto;scrollbar-width:none}#maptools button{flex:none;padding:6px 8px}}
+
+/* ponte para o QGIS (v3.1) */
+#maptools button.pend{background:#fff8c5;border-color:#d4a72c;color:#7d4e00;font-weight:600}
+#maptools #bToggleEdit.on{background:#fff8c5;border-color:#d4a72c;color:#7d4e00}
+.lyr.editing{background:#fff8c5;border-color:#d4a72c}
+.lyr .edb{flex:none;font-size:12px;line-height:1;color:#7d4e00;background:#f5d76e;border-radius:3px;padding:2px 4px}
+#lyrCtx{display:none;position:fixed;z-index:400;background:#fff;color:#1f2328;border:1px solid #d0d7de;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);min-width:250px;padding:4px;font-size:13px}
+#lyrCtx .ctxT{padding:4px 10px 6px;font-weight:600;color:#57606a;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid #eaeef2;margin-bottom:4px}
+#lyrCtx button{display:flex;justify-content:space-between;gap:16px;width:100%;text-align:left;background:none;border:0;color:#1f2328;padding:7px 10px;border-radius:4px;font:inherit;cursor:pointer}
+#lyrCtx button:hover:not(:disabled),#lyrCtx button:focus-visible{background:#eef3ff;outline:none}
+#lyrCtx button:disabled{color:#8c959f;cursor:default}
+#lyrCtx hr{border:0;border-top:1px solid #eaeef2;margin:4px 0}
+#lyrCtx kbd{font-size:11px;color:#57606a}
+#toolbox{display:none;flex-direction:column;position:fixed;right:8px;top:118px;bottom:34px;width:330px;z-index:60;background:#fff;border:1px solid #d0d7de;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13px}
+#toolbox .tbH{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #eaeef2;background:#f6f8fa;border-radius:8px 8px 0 0}
+#toolbox .tbS{margin:8px 10px;padding:6px 8px;border:1px solid #d0d7de;border-radius:6px;font:inherit}
+#toolbox .tbList{flex:1;overflow:auto;padding:0 6px 6px}
+#toolbox .tbD summary{cursor:pointer;padding:5px 4px;font-weight:600;color:#24292f}
+#toolbox .tbI{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:5px 8px 5px 18px;cursor:pointer;font:inherit;color:#1f2328}
+#toolbox .tbI:hover,#toolbox .tbI:focus-visible{background:#eef3ff;outline:none}
+#toolbox .tbI small{color:#57606a;font-size:11px}
+#toolbox .tbG{font-size:11px;color:#57606a;padding:0 8px 4px 18px;margin-top:-3px}
+#toolbox .tbN{font-size:11px;color:#57606a;padding:2px 8px}
+#toolbox .tbF{padding:6px 10px;border-top:1px solid #eaeef2;font-size:11px}
+@media (max-width:900px){#toolbox{left:6px;right:6px;width:auto;top:96px;bottom:40px}}
+@media (min-width:900px){body.tbOpen #drawBox,body.tbOpen #measBox{right:352px;top:56px}}
+#maptools #bToolbox.on{background:#e6efff;border-color:#9ec1ff}
+.qmTag{margin-left:6px;font-size:11px;font-weight:600;background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:2px 8px;cursor:pointer}
+header .mdrop button.chk::before{content:"✓ ";font-weight:700}
+#stInfo{cursor:pointer}#stInfo:hover{text-decoration:underline}
+#propDlg .pdM{width:600px;max-width:96vw;height:min(640px,85vh)}
+#propDlg .pdM h3{display:flex;align-items:center}
+#propDlg .pdTabs{display:flex;gap:2px;padding:6px 10px 0;border-bottom:1px solid #d0d7de;overflow-x:auto}
+#propDlg .pdTabs button{background:none;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;padding:6px 12px;cursor:pointer;color:#57606a;font:inherit;white-space:nowrap}
+#propDlg .pdTabs button.on{background:#fff;border-color:#d0d7de;color:#1f2328;font-weight:600;margin-bottom:-1px}
+#propDlg .pdBody{flex:1;overflow:auto;padding:12px 14px}
+#propDlg .pdBody:not([data-tab=sym]):not([data-tab=lbl]) #pdStyleSlot{display:none}
+#propDlg .pdBody[data-tab=sym] #style .pdLbl,#propDlg .pdBody[data-tab=lbl] #style .pdSym{display:none}
+#propDlg .pdT{border-collapse:collapse;width:100%;margin:4px 0 8px;font-size:13px}
+#propDlg .pdT th,#propDlg .pdT td{text-align:left;padding:5px 8px;border-bottom:1px solid #eaeef2;vertical-align:top}
+#propDlg .pdT tbody th{width:160px;color:#57606a;font-weight:600}
+.betaTag{margin-left:6px;font-size:10px;font-weight:600;background:#d4a72c;color:#24292f;border-radius:3px;padding:1px 5px;vertical-align:middle}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
- <button id="bSide" class="mbtn" aria-label="Painel de camadas" title="Camadas e estilo" style="font-size:16px;padding:2px 8px">☰</button><span class="brand" title="CartoLab — SIG e Cartografia"><span class="brandIco" aria-hidden="true"><svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#F4EFE3"/><rect x="16" y="16" width="44" height="44" fill="#B9CF96"/><rect x="60" y="16" width="44" height="44" fill="#D8CFA8"/><rect x="16" y="60" width="44" height="44" fill="#D8CFA8"/><rect x="60" y="60" width="44" height="44" fill="#A9C48A"/><polygon points="30,40 74,24 98,58 82,96 36,90" fill="none" stroke="#1B2B24" stroke-width="7" stroke-linejoin="round"/><circle cx="30" cy="40" r="9" fill="#D9822B" stroke="#1B2B24" stroke-width="3"/></svg></span>CartoLab</span>
+ <button id="bSide" class="mbtn" aria-label="Painel de camadas" title="Camadas e estilo" style="font-size:16px;padding:2px 8px">☰</button><span class="brand" title="CartoLab — SIG e Cartografia"><span class="brandIco" aria-hidden="true"><svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#F4EFE3"/><rect x="16" y="16" width="44" height="44" fill="#B9CF96"/><rect x="60" y="16" width="44" height="44" fill="#D8CFA8"/><rect x="16" y="60" width="44" height="44" fill="#D8CFA8"/><rect x="60" y="60" width="44" height="44" fill="#A9C48A"/><polygon points="30,40 74,24 98,58 82,96 36,90" fill="none" stroke="#1B2B24" stroke-width="7" stroke-linejoin="round"/><circle cx="30" cy="40" r="9" fill="#D9822B" stroke="#1B2B24" stroke-width="3"/></svg></span>CartoLab</span><button id="qmTag" class="qmTag" hidden title="Modo QGIS ligado. Clique para desligar.">Modo QGIS</button>
  <div class="menu"><button class="mbtn">Arquivo</button><div class="mdrop">
   <button id="mNew">Novo projeto</button><button id="mNewLayer">Nova camada para desenhar…</button><hr>
   <button id="bOpen" title="Shapefile (selecione .shp .shx .dbf .prj .cpg juntos, ou um .zip), GeoJSON, KML/KMZ, GPX, CSV, DXF">Abrir dados… <kbd>Ctrl+O</kbd></button>
@@ -195,10 +237,10 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
  <div class="menu"><button class="mbtn">Editar</button><div class="mdrop">
   <button id="mUndo">Desfazer <kbd>Ctrl+Z</kbd></button><button id="mRedo">Refazer <kbd>Ctrl+Y</kbd></button><hr>
   <button id="mSelExpr">Selecionar por expressão… <kbd>Ctrl+F</kbd></button><button id="mSelInv">Inverter seleção</button><button id="mSelClear">Limpar seleção <kbd>Esc</kbd></button><hr>
-  <button id="mCalc">Calculadora de campo…</button><button id="mEditGeom">Editar geometria</button>
+  <button id="mCalc">Calculadora de campo…</button><button id="mEditGeom">Editar geometria</button><hr><button id="mToggleEdit">Alternar edição</button><button id="mSaveEdits">Salvar edições da camada</button>
  </div></div>
  <div class="menu"><button class="mbtn">Ferramentas</button><div class="mdrop">
-  <button id="mIdent">Identificar e coordenadas <kbd>I</kbd></button><button id="mMeasD">Medir distância <kbd>M</kbd></button><button id="mMeasA">Medir área</button><hr>
+  <button id="mToolbox">Caixa de ferramentas de processamento <kbd>Ctrl+Alt+T</kbd></button><button id="mQgisMode" title="Interface de transição para o QGIS">Modo QGIS</button><hr><button id="mIdent">Identificar e coordenadas <kbd>I</kbd></button><button id="mMeasD">Medir distância <kbd>M</kbd></button><button id="mMeasA">Medir área</button><hr>
   <button id="mSrc">Conferir o sistema de referência…</button><hr> <button id="mNote">Anotar no mapa</button><hr> <button id="mActEdit">Atividade: criar ou editar…</button><button id="mActGrade">Atividade: corrigir entregas…</button>
  </div></div>
  <div class="menu"><button class="mbtn">Geoprocessamento</button><div class="mdrop">
@@ -218,7 +260,7 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
  <div class="menu" id="mRaster"><button class="mbtn">Raster</button><div class="mdrop">
   <button data-ras="cls"><b>Classificação de imagem (supervisionada e não supervisionada)…</b></button><button data-ras="ter"><b>Análise do terreno (MDE)…</b></button><button data-ras="hyd"><b>Hidrologia: bacias hidrográficas…</b></button><hr>
   <button data-ras="interp"><b>Interpolação (IDW, krigagem, TIN)…</b></button><hr><button data-ras="ahp"><b>Análise multicritério (AHP)…</b></button><button data-ras="georef"><b>Georreferenciar imagem…</b></button><button data-ras="v3d"><b>Visualização 3D do relevo…</b></button><button data-ras="calc">Calculadora raster…</button><button data-ras="reclass">Reclassificar…</button><button data-ras="rasterize">Rasterizar (vetor → raster)…</button><button data-ras="vectorize">Vetorizar (raster → polígonos)…</button><hr><button data-ras="clip">Recortar imagem…</button><button data-ras="mosaic">Mosaico de imagens (folhas)…</button>
-  <button data-ras="compose">Composição colorida (RGB)…</button><button data-ras="index">Índices: NDVI, NDWI, SAVI, EVI…</button><button data-ras="slice">Fatiar em classes…</button><hr>
+  <button data-ras="compose">Composição colorida (RGB)…</button><button data-ras="index">Índices: NDVI, NDWI, SAVI, EVI, NBR…</button><button data-ras="slice">Fatiar em classes…</button><hr>
   <button data-ras="ts">Série temporal (várias datas)…</button><button data-ras="tsprof">Perfil temporal de um ponto…</button><hr>
   <button data-ras="emb">Embeddings AlphaEarth: similaridade e mudança…</button><button data-ras="embget">Obter embeddings AlphaEarth (Earth Engine)…</button><hr>
   <button data-ras="slope">Declividade e relevo sombreado…</button><button data-ras="contour">Curvas de nível…</button><button data-ras="profile">Perfil topográfico…</button><button data-ras="zonal">Estatística zonal (por polígono)…</button><hr>
@@ -256,8 +298,8 @@ footer{display:flex;gap:14px;padding:3px 8px;background:#f6f8fa;border-top:1px s
    <div id="mapView">
     <div id="maptools">
      <button id="bPan" class="on" title="Navegar e selecionar (Ctrl+clique soma à seleção)">Navegar</button><button id="bSel" title="Selecionar feições: clique, retângulo, polígono, círculo ou linha (S)">Selecionar</button><button id="bIdent" title="Identificar feição e coordenadas (I)">Identificar</button><button id="bMeas" title="Medir distância e azimute (M)">Medir distância</button><button id="bMeasA" title="Medir área e perímetro">Medir área</button>
-     <button id="bDraw" title="Desenhar nova feição na camada ativa (D). Encaixa em vértices e arestas; Shift desliga o encaixe">Desenhar</button><button id="bEdit" title="Editar vértices da feição selecionada">Editar geometria</button><button id="bNote" title="Clique no mapa para deixar um comentário (correção, observação de campo)">Anotar</button><button id="bCampo" title="Coletar pontos e trilhas com o GPS do celular, com formulário e fotos">Coleta de campo (GPS)…</button>
-     <button id="bUndo" title="Desfazer (Ctrl+Z)">Desfazer</button><button id="bRedo" title="Refazer (Ctrl+Y)">Refazer</button>
+     <button id="bToggleEdit" title="Ligar a edição da camada ativa (no QGIS: Alternar edição, ícone de lápis)"><span aria-hidden="true">✎</span> Alternar edição</button><button id="bSaveEdits" title="Salvar as edições da camada (no QGIS: Salvar edições da camada)" disabled>Salvar edições</button><button id="bDraw" title="Desenhar nova feição na camada ativa (D). Encaixa em vértices e arestas; Shift desliga o encaixe">Desenhar</button><button id="bEdit" title="Editar vértices da feição selecionada">Editar geometria</button><button id="bNote" title="Clique no mapa para deixar um comentário (correção, observação de campo)">Anotar</button><button id="bCampo" title="Coletar pontos e trilhas com o GPS do celular, com formulário e fotos">Coleta de campo (GPS)…</button>
+     <button id="bToolbox" title="Caixa de ferramentas de processamento (Ctrl+Alt+T)">Caixa de ferramentas</button><button id="bUndo" title="Desfazer (Ctrl+Z)">Desfazer</button><button id="bRedo" title="Refazer (Ctrl+Y)">Refazer</button>
     </div>
     <canvas id="cv"></canvas>
     <div id="bmAttr"></div><div id="selInfo"></div><div id="measBox"></div><div id="drawBox"></div><div id="idPop"></div>
@@ -653,7 +695,7 @@ function drawMap(){const occ=[];ctx.fillStyle='#fff';ctx.fillRect(0,0,CW,CH);con
  // seleção
  if(S.sel){const L=layerById(S.sel.l),f=L&&L.feats[S.sel.i];if(f){ctx.beginPath();if(L.gtype==='point'){for(const pt of f.g){const[x,y]=w2s(pt[0][0],pt[0][1]);ctx.moveTo(x+7,y);ctx.arc(x,y,7,0,7)}}else tracePath(f.g,L.gtype==='polygon');ctx.strokeStyle='#00b7ff';ctx.lineWidth=3;ctx.stroke();
   if(S.edit&&L.gtype!=='point'){ctx.fillStyle='#fff';ctx.strokeStyle='#d6336c';ctx.lineWidth=1.5;for(const r of f.g)for(const p of r){const[x,y]=w2s(p[0],p[1]);if(x<-5||y<-5||x>CW+5||y>CH+5)continue;ctx.fillRect(x-3.5,y-3.5,7,7);ctx.strokeRect(x-3.5,y-3.5,7,7)}}}}
- drawSelSet();drawMeasure();drawDrawing();vDrawSelShape();const sc=V.res/0.000264583;{const si=$('#scaleIn');if(document.activeElement!==si)si.value=fmt(Math.round(sc/10)*10)}$('#stInfo').textContent=`${S.layers.length} camada(s) · SRC: ${crsName(S.crs)}`}
+ drawSelSet();drawMeasure();drawDrawing();vDrawSelShape();const sc=V.res/0.000264583;{const si=$('#scaleIn');if(document.activeElement!==si)si.value=fmt(Math.round(sc/10)*10)}$('#stInfo').textContent=`${S.layers.length} camada(s) · SRC: ${crsName(S.crs)}${crsEPSG(S.crs)?' · EPSG:'+crsEPSG(S.crs):''}`}
 function hitTest(sx,sy){const[x,y]=s2w(sx,sy),tol=6*V.res;const order=S.active?[activeLayer(),...S.layers.filter(l=>l.id!==S.active)]:S.layers;
  for(const L of order){if(!L||!L.visible)continue;const cand=qIdx(L,x-tol,y-tol,x+tol,y+tol);for(let k=(cand?cand.length:L.feats.length)-1;k>=0;k--){const i=cand?cand[k]:k,f=L.feats[i],b=f.bb;if(x<b[0]-tol||x>b[2]+tol||y<b[1]-tol||y>b[3]+tol)continue;if(!symbol(L,f))continue;
   if(L.gtype==='polygon'){let c=false;for(const r of f.g)if(pip(x,y,r))c=!c;if(c)return{l:L.id,i}}else if(L.gtype==='line'){for(const r of f.g)for(let k=1;k<r.length;k++)if(segDist(x,y,r[k-1],r[k])<tol)return{l:L.id,i}}else{for(const p of f.g)if(Math.hypot(p[0][0]-x,p[0][1]-y)<tol)return{l:L.id,i}}}}return null}
@@ -731,8 +773,8 @@ $('#attrBar').addEventListener('click',async e=>{const t=e.target.dataset.t,L=ac
  if(t==='delr')deleteSelectedFeature();if(t==='selx')selectByExpr();if(t==='calc')fieldCalc();if(t==='only'){tOnlySel=e.target.checked;tPage=0;renderTable()}
  if(t==='zoom'&&S.sel){const f=layerById(S.sel.l).feats[S.sel.i];const b=f.bb;const pad=Math.max(b[2]-b[0],b[3]-b[1],50)*0.6;zoomBB([b[0]-pad,b[1]-pad,b[2]+pad,b[3]+pad],1);if(S.tab!=='map')setTab('map')}});
 $('#attrWrap').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;S.sel={l:S.active,i:+tr.dataset.i};if(e.ctrlKey||e.metaKey){if(S.selSet.l!==S.active)S.selSet={l:S.active,set:new Set()};const ii=+tr.dataset.i;S.selSet.set.has(ii)?S.selSet.set.delete(ii):S.selSet.set.add(ii)}else S.selSet={l:S.active,set:new Set([+tr.dataset.i])};updSelInfo();document.querySelectorAll('#attrWrap tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');redraw()});
-$('#attrWrap').addEventListener('dblclick',e=>{const td=e.target.closest('td[data-f]');if(!td)return;const L=activeLayer(),i=+td.parentElement.dataset.i,fn=td.dataset.f,fd=L.fields.find(f=>f.name===fn),cur=L.feats[i].p[fn];td.innerHTML=`<input value="${esc(cur??'')}">`;const inp=td.firstChild;inp.focus();inp.select();
- const done=ok=>{if(ok){let v=inp.value;if(fd.t==='N'){v=v.trim()===''?null:parseFloat(v.replace(',','.'));if(v!=null&&isNaN(v)){toast('Valor numérico inválido.');v=cur}}if(v!==cur)H.push({k:'attr',l:L.id,i,fld:fn,v:cur},()=>{L.feats[i].p[fn]=v});S.dirty=true;if(L.style.mode!=='single'&&L.style.field===fn){S.styleVer++;redraw();invalidateLayout()}}renderTable()};
+$('#attrWrap').addEventListener('dblclick',e=>{const td=e.target.closest('td[data-f]');if(!td)return;const L=activeLayer(),i=+td.parentElement.dataset.i,fn=td.dataset.f,fd=L.fields.find(f=>f.name===fn),cur=L.feats[i].p[fn];td.innerHTML=`<input value="${esc(cur??'')}">`;const inp=td.firstChild;inp.focus();inp.select();let fin=false;
+ const done=ok=>{if(fin)return;fin=true;if(ok){let v=inp.value;if(fd.t==='N'){v=v.trim()===''?null:parseFloat(v.replace(',','.'));if(v!=null&&isNaN(v)){toast('Valor numérico inválido.');v=cur}}if(v!==cur)H.push({k:'attr',l:L.id,i,fld:fn,v:cur},()=>{L.feats[i].p[fn]=v});S.dirty=true;if(L.style.mode!=='single'&&L.style.field===fn){S.styleVer++;redraw();invalidateLayout()}}renderTable()};
  inp.addEventListener('keydown',k=>{if(k.key==='Enter')done(true);if(k.key==='Escape')done(false)});inp.addEventListener('blur',()=>done(true),{once:true})});
 function toggleAttr(on){const a=$('#attr');a.classList.toggle('open',on);$('#bAttr').classList.toggle('on',on);setTimeout(resizeCanvas,0);renderTable(true)}
 
@@ -1143,7 +1185,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='3.0.14';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.0.14';
+const APP_VERSION='3.1.0';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.1.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -2959,7 +3001,7 @@ function supStep2(){const polys=S.layers.filter(l=>(l.gtype==='polygon'||l.gtype
  <div class="row"><label style="min-width:0"><input type="radio" name="sfrom" data-c="sfrom" value="draw" ${src==='draw'?'checked':''}> Desenhar no mapa</label><label style="min-width:0"><input type="radio" name="sfrom" data-c="sfrom" value="layer" ${src!=='draw'?'checked':''} ${polys.length?'':'disabled'}> Usar uma camada (polígonos ou pontos de campo)</label></div>`;
  if(src!=='draw'){h+=`<div class="row"><select data-c="slayer" style="flex:1">${polys.map(l=>`<option value="${l.id}" ${src===l.id?'selected':''}>${esc(l.name)} (${l.feats.length})</option>`).join('')}</select><select data-c="sfield">${L?L.fields.map(f=>`<option ${CL.sfield===f.name?'selected':''}>${esc(f.name)}</option>`).join(''):''}</select></div>`}
  h+=`<datalist id="clThemes">${THEME_SUG.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><table class="clt"><thead><tr><th></th><th>Classe</th><th>Polígonos</th>${s?'<th>Pixels</th>':''}<th></th></tr></thead><tbody>${CL.sc.map((c,i)=>`<tr class="${CL.cur===i&&src==='draw'?'hi':''}"><td><input type="color" data-c="scol" data-k="${i}" value="${c.color}"></td><td>${src==='draw'?`<input type="text" list="clThemes" data-c="sname" data-k="${i}" value="${esc(c.name)}" style="width:120px">`:esc(c.name)}</td><td style="text-align:right">${cnt.get(c.name)||0}</td>${s?`<td style="text-align:right">${fmt(s.cnt[i]||0)}</td>`:''}<td>${src==='draw'?`<button class="sm ${CL.cur===i&&S.tool==='draw'?'on':''}" data-c="sdraw" data-k="${i}">Desenhar</button><button class="sm" data-c="sdel" data-k="${i}" title="Remover a classe">✕</button>`:''}</td></tr>`).join('')}</tbody></table>
- <div class="clact" style="flex-wrap:wrap">${src==='draw'?'<button data-c="sadd">+ Classe</button><button class="sm" data-c="themes-edit" title="Editar a lista de temas sugeridos">Lista de temas…</button>':''}<button class="pri" data-c="sana">Analisar amostras</button>${s?'<button data-c="go" data-s="3">Próxima etapa →</button>':''}</div>`;
+ ${src==='draw'&&typeof supSqHTML==='function'?supSqHTML():''}<div class="clact" style="flex-wrap:wrap">${src==='draw'?'<button data-c="sadd">+ Classe</button><button class="sm" data-c="themes-edit" title="Editar a lista de temas sugeridos">Lista de temas…</button>':''}<button class="pri" data-c="sana">Analisar amostras</button>${s?'<button data-c="go" data-s="3">Próxima etapa →</button>':''}</div>`;
  if(s){const K=CL.sc.length,J=s.jm;h+=`<h5>Assinaturas espectrais das amostras</h5>${supSigSVG(s)}<h5>Separabilidade (Jeffries–Matusita)</h5><p class="cltx muted">De 0 a 2. Acima de 1,9: classes bem separadas; entre 1,0 e 1,9: confusão possível; abaixo de 1,0: as amostras se confundem (reveja-as ou junte as classes).</p>
   <div style="overflow:auto"><table class="clt jm"><thead><tr><th></th>${CL.sc.map((c,i)=>`<th title="${esc(c.name)}">${i+1}</th>`).join('')}</tr></thead><tbody>${CL.sc.map((c,a)=>`<tr><th style="white-space:nowrap">${a+1}. ${esc(c.name)}</th>${CL.sc.map((_,b)=>{if(a===b)return'<td style="background:#f6f8fa"></td>';const v=J[a*K+b];return`<td style="text-align:right;background:${v<1?'#ffd8d3':v<1.9?'#fff1c2':'#e6f4ea'}">${fmt(v,2)}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
   ${s.warn?`<p class="cltx" style="color:#9a6700">⚠ ${s.warn}</p>`:''}`}
@@ -5997,7 +6039,7 @@ Vetorizar (raster → polígonos)…|Polygonize (raster → polygons)…|Vectori
 Recortar imagem…|Clip image…|Recortar imagen…
 Mosaico de imagens (folhas)…|Image mosaic (tiles)…|Mosaico de imágenes (hojas)…
 Composição colorida (RGB)…|Colour composite (RGB)…|Composición color (RGB)…
-Índices: NDVI, NDWI, SAVI, EVI…|Indices: NDVI, NDWI, SAVI, EVI…|Índices: NDVI, NDWI, SAVI, EVI…
+Índices: NDVI, NDWI, SAVI, EVI, NBR…|Indices: NDVI, NDWI, SAVI, EVI, NBR…|Índices: NDVI, NDWI, SAVI, EVI, NBR…
 Fatiar em classes…|Slice into classes…|Dividir en clases…
 Série temporal (várias datas)…|Time series (several dates)…|Serie temporal (varias fechas)…
 Perfil temporal de um ponto…|Temporal profile of a point…|Perfil temporal de un punto…
@@ -6237,7 +6279,52 @@ Editar atributos|Edit attributes|Editar atributos
 + Quadro|+ Box|+ Recuadro
 Ajustar|Fit|Ajustar
 Divisória do painel|Panel divider|Divisor del panel
-Folha|Sheet|Hoja`;
+Folha|Sheet|Hoja
+Alternar edição|Toggle editing|Alternar edición
+Salvar edições|Save edits|Guardar ediciones
+Salvar edições da camada|Save layer edits|Guardar ediciones de la capa
+em edição|editing|en edición
+Zoom para a camada|Zoom to layer|Zoom a la capa
+Abrir tabela de atributos|Open attribute table|Abrir tabla de atributos
+Exportar › Salvar feições como…|Export › Save features as…|Exportar › Guardar objetos espaciales como…
+Exportar › Salvar como…|Export › Save as…|Exportar › Guardar como…
+Propriedades…|Properties…|Propiedades…
+Renomear camada…|Rename layer…|Renombrar capa…
+Remover camada|Remove layer|Eliminar capa
+teste|test|prueba
+Propriedades da camada|Layer properties|Propiedades de la capa
+Informações|Information|Información
+Fonte|Source|Fuente
+Simbologia|Symbology|Simbología
+Campos|Fields|Campos
++ Novo campo…|+ New field…|+ Nuevo campo…
+Remover campo…|Remove field…|Eliminar campo…
+Conferir o SRC…|Check the CRS…|Verificar el SRC…
+Caixa de ferramentas|Toolbox|Caja de herramientas
+Caixa de ferramentas de processamento|Processing toolbox|Caja de herramientas de procesos
+Modo QGIS|QGIS mode|Modo QGIS
+Usados recentemente|Recently used|Usados recientemente
+Correção atmosférica simples (DOS)…|Simple atmospheric correction (DOS)…|Corrección atmosférica simple (DOS)…
+Perfil espectral de pixels…|Pixel spectral profile…|Perfil espectral de píxeles…
+Perfil espectral|Spectral profile|Perfil espectral
++ Outro ponto|+ Another point|+ Otro punto
+Tabela (CSV)|Table (CSV)|Tabla (CSV)
+Limpar|Clear|Limpiar
+Aplicar assim mesmo|Apply anyway|Aplicar de todos modos
+Filtragem espacial (média, mediana, bordas)…|Spatial filtering (mean, median, edges)…|Filtrado espacial (media, mediana, bordes)…
+Filtragem espacial|Spatial filtering|Filtrado espacial
+Detecção de mudanças entre duas datas (dNDVI, dNBR)…|Change detection between two dates (dNDVI, dNBR)…|Detección de cambios entre dos fechas (dNDVI, dNBR)…
+Detecção de mudanças entre duas datas|Change detection between two dates|Detección de cambios entre dos fechas
+Temperatura de superfície (Landsat)…|Land surface temperature (Landsat)…|Temperatura de superficie (Landsat)…
+Roteiros da disciplina|Course guides|Guías de la asignatura
+Roteiro da semana|Guide of the week|Guía de la semana
+Prazo de entrega|Due date|Plazo de entrega
+Entrar como professor…|Sign in as teacher…|Entrar como profesor…
+Entrar como professor|Sign in as teacher|Entrar como profesor
+ID do professor|Teacher ID|ID del profesor
+Senha|Password|Contraseña
+Repita a senha|Repeat the password|Repita la contraseña
+Entrar|Sign in|Entrar`;
 const I18N={lang:'pt',map:null,obs:null,LANGS:{pt:'Português',es:'Español',en:'English'}};
 function i18nMap(l){const m=new Map(),k=l==='en'?1:l==='es'?2:0;if(!k)return m;for(const ln of I18N_RAW.split('\n')){const a=ln.split('|');if(a.length===3&&a[k]&&a[k]!==a[0])m.set(a[0],a[k])}return m}
 const I18N_SKIP='svg,canvas,textarea,script,style,td,th,[contenteditable],[data-noi18n],#layoutView,#tableView,#bmAttr,.toast';
@@ -6407,6 +6494,880 @@ $('#bExpGpkg').onclick=()=>exportGpkgDialog();
 document.querySelectorAll('[data-vec]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));if(S.tab!=='map')setTab('map');const k=b.dataset.vec;({seltool:()=>setTool('sel'),selattr:vSelAttrDialog,selloc:vSelLocDialog,selexpr:selectByExpr,save:()=>vSaveSelDialog(),join:vJoinDialog,tjoin:jJoinDialog,count:vCountDialog,stats:vStatsDialog,geomattr:vGeomAttrDialog,valid:vValidDialog,fix:vFixDialog,union:()=>vOverlayDialog('union'),symdiff:()=>vOverlayDialog('sym'),hull:vHullDialog,extent:vExtentDialog,split:vSplitDialog,grid:vGridDialog,regpts:vRegPtsDialog,rndext:()=>vRandPtsDialog('ext'),rndedge:()=>vRandPtsDialog('edge'),rndpoly:()=>vRandPtsDialog('poly'),rndsel:()=>vRandSelDialog(false),rndsub:()=>vRandSelDialog(true),voronoi:()=>vVorDialog(false),delaunay:()=>vVorDialog(true),nn:vNNDialog,kde:kdeDialog,distmat:vDistMatDialog,mean:vMeanDialog,sumlen:vSumLenDialog,linex:vLineXDialog,memo:mgDialog,cflo:cfDialog}[k]||(()=>vSimpleTool(k)))()});
 $('#mRaster').querySelectorAll('[data-ras]').forEach(b=>b.onclick=()=>{setTab('map');({cls:clsOpen,hyd:hydOpen,interp:intOpen,ahp:ahpDialog,georef:()=>grOpen(),v3d:()=>v3dOpen(),calc:rcCalcDialog,reclass:rcReclassDialog,rasterize:rcRasterizeDialog,vectorize:rcVectorizeDialog,ter:()=>terOpen(),contour:()=>terOpen('cur'),profile:()=>terOpen('per'),ts:tsDialog,tsprof:tsProfile,emb:embDialog,embget:embGetDialog,mosaic:rasMosaicDialog,clip:rasClipDialog,compose:rasCompose,index:rasIndexDialog,slice:rasSliceMenu,slope:()=>terOpen('dec'),zonal:rasZonalDialog,export:()=>rasExportDialog()})[b.dataset.ras]()});
 fillCrsSelect();resizeCanvas();renderLayers();renderStyle();renderBM();H.reset();offerRecovery();
+</script>
+<script id="qgisPonte">
+'use strict';
+/* ============ Ponte para o QGIS (v3.1, versão de teste) ============
+   1. Menu de contexto da camada (clique direito ou toque longo), com os nomes do QGIS.
+   2. Edição explícita: "Alternar edição" e "Salvar edições", como no QGIS.
+      Ao sair da edição com alterações, pergunta: Salvar edições, Descartar ou Cancelar. */
+
+/* ---------- 2. sessão de edição ---------- */
+const ED={l:null,sid:0,snap:null};
+const QM={on:false};
+let edSeq=0;
+function edClone(v){try{return structuredClone(v)}catch(e){return JSON.parse(JSON.stringify(v))}}
+function edCloneFeat(f){const o={};for(const k in f){if(k[0]==='_')continue;const v=f[k];o[k]=v&&typeof v==='object'?edClone(v):v}return o}
+function edSnapshot(L){return{feats:L.feats.map(edCloneFeat),fields:edClone(L.fields)}}
+const edLayer=()=>ED.l?layerById(ED.l):null;
+const edDirty=()=>!!ED.l&&H.stack.some(e=>e&&e._edS===ED.sid);
+function edBegin(L){ED.l=L.id;ED.sid=++edSeq;ED.snap=edSnapshot(L);edRefresh()}
+function edEnd(){ED.l=null;ED.snap=null;ED.sid=0;if(S.tool==='draw'||S.tool==='edit')setTool('pan');edRefresh()}
+
+// toda alteração registrada no histórico da camada em edição marca a sessão
+{const push0=H.push;H.push=function(e,fn){if(ED.l&&e&&e.l===ED.l)e._edS=ED.sid;const r=push0.call(H,e,fn);edRefresh();return r}}
+
+function startEditing(L,quiet){
+ if(!L)return false;
+ if(L.gtype==='raster'){toast('Camadas raster não são editáveis. Selecione uma camada vetorial.',4000);return false}
+ if(ED.l===L.id)return true;
+ const P=edLayer();
+ if(P){if(edDirty()){toast(`Salve ou descarte as edições de “${P.name}” antes de editar outra camada (clique em Alternar edição).`,6000);return false}edEnd()}
+ edBegin(L);
+ if(!quiet)toast(`Edição ligada em “${L.name}”. No QGIS, o mesmo botão é o lápis “Alternar edição”: sem ele ligado, nada pode ser desenhado nem alterado.`,6500);
+ return true}
+
+async function stopEditing(){
+ const L=edLayer();if(!L){edEnd();return true}
+ if(!edDirty()){edEnd();toast(`Edição desligada em “${L.name}”.`,2500);return true}
+ const r=await modal('Parar edição',`<p>A camada <b>“${esc(L.name)}”</b> tem alterações ainda não salvas.</p><p>Deseja salvar as alterações?</p><p class="muted">No QGIS, ao desligar o lápis, aparece esta mesma pergunta. Quem escolhe <b>Descartar</b> perde tudo o que foi feito desde a última vez em que salvou.</p>`,
+  [{t:'Cancelar',v:'c'},{t:'Descartar',v:'d'},{t:'Salvar edições',primary:true,v:'s'}]);
+ if(r==='s'){edEnd();S.dirty=true;toast(`Edições salvas em “${L.name}”.`,3000);return true}
+ if(r==='d'){edDiscard(L);return true}
+ return false}
+
+function saveEdits(){
+ const L=edLayer();if(!L)return toast('Nenhuma camada em edição. Ligue antes “Alternar edição”.',4000);
+ if(!edDirty())return toast('Não há edições para salvar.',2500);
+ const keep=ED.l;edBegin(L);ED.l=keep;S.dirty=true;
+ toast(`Edições salvas em “${L.name}”. A camada continua em edição.`,3500)}
+
+function edDiscard(L){
+ const sid=ED.sid,snap=ED.snap;
+ L.feats=snap.feats.map(edCloneFeat);L.fields=edClone(snap.fields);
+ H.stack=H.stack.filter(e=>!(e&&e._edS===sid));H.redo=H.redo.filter(e=>!(e&&e._edS===sid));
+ if(S.sel&&S.sel.l===L.id)S.sel=null;
+ edEnd();afterHistory();H.cur=H.snap();updUndoBtns();S.dirty=true;
+ toast(`Edições descartadas: “${L.name}” voltou ao estado de antes.`,4000)}
+
+async function toggleEditing(L){
+ L=L||activeLayer();if(!L)return toast('Selecione uma camada no painel Camadas.',3500);
+ if(ED.l===L.id)return stopEditing();
+ if(ED.l){const ok=await stopEditing();if(!ok)return}
+ startEditing(L)}
+
+// desenhar e editar geometria ligam a edição da camada ativa, como lembrete do passo do QGIS
+function needEdit(L){if(!L||L.gtype==='raster'||ED.l===L.id)return true;
+ if(typeof CL!=='undefined'&&L.id===CL.sampLid)return startEditing(L,true);
+ if(QM.on){toast(`Modo QGIS: ligue antes a edição de “${L.name}” no botão Alternar edição (lápis). No QGIS, sem isso, nada pode ser alterado.`,6000);return false}
+ return startEditing(L)}
+{const setTool0=setTool;setTool=function(t){
+ if(t==='draw'||t==='edit'){const L=activeLayer();if(L&&!needEdit(L))t='pan'}
+ return setTool0(t)}}
+
+// editar célula da tabela também pede a camada em edição
+$('#attrWrap').addEventListener('dblclick',e=>{if(!e.target.closest('td[data-f]'))return;const L=activeLayer();
+ if(L&&!needEdit(L)){e.stopImmediatePropagation();e.preventDefault()}},true);
+
+// trocar a camada ativa com Desenhar ou Editar ligados: a edição acompanha (ou o desenho para)
+function edActiveChanged(){if((S.tool==='draw'||S.tool==='edit')&&S.active!==ED.l)setTool(S.tool)}
+
+// desfazer, refazer e remoção de camada atualizam o estado
+{const ah0=afterHistory;afterHistory=function(){const r=ah0.apply(this,arguments);if(ED.l&&!layerById(ED.l))edEnd();edRefresh();return r}}
+{const rl0=renderLayers;renderLayers=function(){const r=rl0.apply(this,arguments);if(ED.l&&!layerById(ED.l)){ED.l=null;ED.snap=null}edDecorate();return r}}
+
+function edDecorate(){document.querySelectorAll('#layers .lyr').forEach(row=>{const on=row.dataset.id===ED.l;row.classList.toggle('editing',on);let b=row.querySelector('.edb');
+ if(on&&!b){b=document.createElement('span');b.className='edb';b.title='Camada em edição (no QGIS: ícone de lápis ao lado do nome)';b.setAttribute('aria-label','em edição');b.textContent='✎';row.querySelector('.nm')?.after(b)}
+ else if(!on&&b)b.remove()})}
+
+function edRefresh(){
+ const L=edLayer(),d=edDirty(),A=activeLayer();
+ const tb=$('#bToggleEdit');if(tb){tb.classList.toggle('on',!!L);tb.title=L?`Parar a edição de “${L.name}” (no QGIS: Alternar edição, ícone de lápis)`:'Ligar a edição da camada ativa (no QGIS: Alternar edição, ícone de lápis)';tb.disabled=!L&&(!A||A.gtype==='raster')}
+ const sb=$('#bSaveEdits');if(sb){sb.disabled=!d;sb.classList.toggle('pend',d)}
+ const mt=$('#mToggleEdit');if(mt)mt.disabled=!L&&(!A||A.gtype==='raster');
+ const ms=$('#mSaveEdits');if(ms)ms.disabled=!d;
+ edDecorate()}
+
+$('#bToggleEdit').onclick=()=>toggleEditing();
+$('#bSaveEdits').onclick=saveEdits;
+$('#mToggleEdit').onclick=()=>{document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));setTab('map');toggleEditing()};
+$('#mSaveEdits').onclick=()=>{document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));saveEdits()};
+
+// aviso ao fechar a página com edições não salvas (o projeto em si continua com salvamento automático)
+addEventListener('beforeunload',e=>{if(edDirty()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- 1. menu de contexto da camada ---------- */
+const lyrCtx=document.createElement('div');lyrCtx.id='lyrCtx';lyrCtx.setAttribute('role','menu');document.body.append(lyrCtx);
+function ctxClose(){lyrCtx.style.display='none';lyrCtx.innerHTML=''}
+function ctxSetActive(L){if(S.active!==L.id){S.active=L.id;renderLayers();renderStyle();renderTable();redraw();edActiveChanged()}}
+function ctxOpen(L,x,y){
+ ctxSetActive(L);
+ const vec=L.gtype!=='raster',ed=ED.l===L.id,d=ed&&edDirty();
+ const it=[
+  ['zoom','Zoom para a camada'],
+  ['table','Abrir tabela de atributos','F6',!vec],
+  '-',
+  vec&&['edit',(ed?'✓ ':'')+'Alternar edição'],
+  vec&&['save','Salvar edições','',!d],
+  vec&&'-',
+  ['export',vec?'Exportar › Salvar feições como…':'Exportar › Salvar como…'],
+  ['props','Propriedades…'],
+  '-',
+  ['rename','Renomear camada…'],
+  ['remove','Remover camada']].filter(Boolean);
+ lyrCtx.innerHTML=`<div class="ctxT">${esc(L.name)}</div>`+it.map(o=>o==='-'?'<hr>':`<button role="menuitem" data-c="${o[0]}" ${o[3]?'disabled':''}><span>${o[1]}</span>${o[2]?`<kbd>${o[2]}</kbd>`:''}</button>`).join('');
+ lyrCtx.dataset.id=L.id;lyrCtx.style.display='block';
+ const w=lyrCtx.offsetWidth,h=lyrCtx.offsetHeight;
+ lyrCtx.style.left=Math.max(4,Math.min(x,innerWidth-w-4))+'px';lyrCtx.style.top=Math.max(4,Math.min(y,innerHeight-h-4))+'px';
+ lyrCtx.querySelector('button:not(:disabled)')?.focus()}
+
+/* ---------- 3. janela Propriedades da camada (abas do QGIS) ---------- */
+// O painel "Estilo da camada" é levado para dentro da janela enquanto ela está aberta e volta ao fechar:
+// é o mesmo painel, com os mesmos controles, dividido nas abas Simbologia e Rótulos.
+const PD={el:null,L:null,tab:'sym',home:null,ph:null};
+const GT_NOME={polygon:'Polígono',line:'Linha',point:'Ponto',raster:'Raster (imagem)'};
+function pdTabs(L){const r=L.gtype==='raster';return[['info','Informações'],['src','Fonte'],['sym','Simbologia']].concat(r?[]:[['lbl','Rótulos'],['fld','Campos']])}
+function pdInfoHTML(L){
+ const bb=dataExtentOf(L),f2=v=>fmt(v,2),r=L.gtype==='raster',R=L.ras;
+ const rows=[['Nome',esc(L.name)],['Tipo',GT_NOME[L.gtype]||L.gtype]];
+ if(r)rows.push(['Tamanho',`${R.W} × ${R.H} pixels`],['Bandas',`${R.bands.length}${R.names&&R.names.length?' ('+R.names.map(esc).join(', ')+')':''}`]);
+ else rows.push(['Feições',String(L.feats.length)],['Campos',String(L.fields.length)]);
+ rows.push(['SRC de origem',esc(L.srcCrs||'—')],['SRC do projeto',esc(crsName(S.crs))+(crsEPSG(S.crs)?` (EPSG:${crsEPSG(S.crs)})`:'')]);
+ if(bb&&bb.every(Number.isFinite))rows.push(['Extensão (projeto)',`x: ${f2(bb[0])} a ${f2(bb[2])}<br>y: ${f2(bb[1])} a ${f2(bb[3])}`]);
+ if(!r)rows.push(['Em edição',ED.l===L.id?'sim':'não']);
+ if(r&&window.SRF&&SRF.levelOf){const lv=SRF.levelOf(L);if(lv)rows.push(['Nível de processamento',esc(lv.t)])}
+ return `<table class="pdT"><tbody>${rows.map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join('')}</tbody></table><p class="muted">No QGIS: Propriedades da camada › Informações.</p>`}
+function pdSrcHTML(L){
+ return `<div class="row"><label>Nome da camada</label><input type="text" id="pdName" value="${esc(L.name)}" style="flex:1"></div>
+ <div class="row"><label>SRC de origem</label><span>${esc(L.srcCrs||'—')}</span></div>
+ <div class="row"><label>SRC do projeto</label><span style="flex:1">${esc(crsName(S.crs))}${crsEPSG(S.crs)?` (EPSG:${crsEPSG(S.crs)})`:''}</span><button class="sm" id="pdSrcBtn">Conferir o SRC…</button></div>
+ <p class="muted">O CartoLab converte cada camada para o SRC do projeto ao abri-la. No QGIS, essa conversão acontece na hora de desenhar; o SRC da camada fica na aba Fonte e o do projeto, no canto inferior direito da janela.</p>`}
+function pdFldHTML(L){
+ const tp={N:'Número',C:'Texto'};
+ return `<div class="row" style="gap:6px"><button class="sm" data-pf="addf">+ Novo campo…</button><button class="sm" data-pf="delf" ${L.fields.length?'':'disabled'}>Remover campo…</button><button class="sm" data-pf="calc">Calculadora de campo…</button>${L.gtype==='polygon'?'<button class="sm" data-pf="area">Calcular área (ha)</button>':''}</div>
+ ${L.fields.length?`<table class="pdT"><thead><tr><th>#</th><th>Nome</th><th>Tipo</th></tr></thead><tbody>${L.fields.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.name)}</td><td>${tp[f.t]||esc(f.t)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Esta camada ainda não tem campos.</p>'}
+ <p class="muted">Como no QGIS, criar ou remover campos liga a edição da camada.</p>`}
+function pdSplitStyle(){const st=$('#style');if(!st||!PD.el)return;let lbl=false;
+ for(const c of st.children){const hasL=!!c.querySelector?.('[data-lk]');if(c.tagName==='H4'&&c.nextElementSibling&&c.nextElementSibling.querySelector('[data-lk]'))lbl=true;else if(!hasL)lbl=false;c.classList.toggle('pdLbl',lbl||hasL);c.classList.toggle('pdSym',!(lbl||hasL))}}
+function pdRender(){if(!PD.el)return;const L=layerById(PD.L);if(!L)return closeProps();
+ const tabs=pdTabs(L);if(!tabs.some(t=>t[0]===PD.tab))PD.tab='sym';
+ PD.el.querySelector('h3 span').textContent=`Propriedades da camada — ${L.name}`;
+ PD.el.querySelector('.pdTabs').innerHTML=tabs.map(([k,t])=>`<button role="tab" data-pt="${k}" aria-selected="${k===PD.tab}" class="${k===PD.tab?'on':''}">${t}</button>`).join('');
+ PD.el.querySelector('.pdBody').dataset.tab=PD.tab;
+ PD.el.querySelector('#pdInfo').innerHTML=PD.tab==='info'?pdInfoHTML(L):'';
+ PD.el.querySelector('#pdSrc').innerHTML=PD.tab==='src'?pdSrcHTML(L):'';
+ PD.el.querySelector('#pdFld').innerHTML=PD.tab==='fld'?pdFldHTML(L):'';
+ pdSplitStyle()}
+function openProps(L,tab){
+ if(!L)return;ctxSetActive(L);if(S.tab!=='map')setTab('map');document.body.classList.remove('sideOpen');
+ if(tab)PD.tab=tab;
+ if(!PD.el){
+  const st=$('#style');PD.home=st.parentElement;PD.ph=document.createElement('p');PD.ph.className='muted';PD.ph.textContent='O estilo está aberto na janela Propriedades da camada.';
+  const bg=document.createElement('div');bg.className='modal-bg';bg.id='propDlg';
+  bg.innerHTML=`<div class="modal pdM" role="dialog" aria-modal="true"><h3><span></span></h3><div class="pdTabs" role="tablist"></div><div class="mb pdBody"><div id="pdInfo"></div><div id="pdSrc"></div><div id="pdStyleSlot"></div><div id="pdFld"></div></div><div class="mf"><span class="muted" style="margin-right:auto;font-size:12px">As alterações valem na hora (no QGIS: Aplicar ou OK).</span><button class="pri" data-pclose="1">Fechar</button></div></div>`;
+  document.body.append(bg);PD.el=bg;
+  st.before(PD.ph);bg.querySelector('#pdStyleSlot').append(st);
+  bg.addEventListener('click',pdClick);bg.addEventListener('change',pdChange)}
+ PD.L=L.id;renderStyle();pdRender();
+ PD.el.querySelector('.pdTabs button.on')?.focus()}
+function closeProps(){if(!PD.el)return;const st=$('#style');
+ if(PD.ph&&PD.ph.parentElement){PD.ph.replaceWith(st)}else if(PD.home)PD.home.append(st);
+ st.querySelectorAll('.pdSym,.pdLbl').forEach(c=>c.classList.remove('pdSym','pdLbl'));
+ PD.el.remove();PD.el=null;PD.L=null;renderStyle()}
+async function pdClick(e){
+ if(e.target.closest('[data-pclose]'))return closeProps();
+ const tb=e.target.closest('[data-pt]');if(tb){PD.tab=tb.dataset.pt;pdRender();PD.el.querySelector(`[data-pt="${PD.tab}"]`)?.focus();return}
+ if(e.target.id==='pdSrcBtn'){srcAssistant();return}
+ const f=e.target.closest('[data-pf]');if(f&&!f.disabled){const L=layerById(PD.L);if(!L)return;
+  if(f.dataset.pf==='calc'){if(!needEdit(L))return;fieldCalc();return}
+  // mesmas ações da barra da tabela de atributos
+  const b=document.createElement('button');b.dataset.t=f.dataset.pf;b.hidden=true;$('#attrBar').append(b);b.click();b.remove()}}
+function pdChange(e){if(e.target.id!=='pdName')return;const L=layerById(PD.L),n=e.target.value.trim();if(!L||!n||n===L.name)return;
+ if(L.style.legendName===L.name)L.style.legendName=n;L.name=n;S.dirty=true;renderLayers();renderStyle();renderTable();invalidateLayout();pdRender()}
+{const rs0=renderStyle;renderStyle=function(){const r=rs0.apply(this,arguments);if(PD.el){if(S.active!==PD.L&&layerById(S.active))PD.L=S.active;pdRender()}return r}}
+document.addEventListener('keydown',e=>{if(!PD.el)return;const bgs=document.querySelectorAll('.modal-bg');if(bgs[bgs.length-1]!==PD.el)return;
+ if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeProps()}
+ else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.closest('.pdTabs')){const bs=[...PD.el.querySelectorAll('.pdTabs button')],i=bs.indexOf(e.target),n=bs[(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length];n.click()}},true);
+
+// ações da tabela que mudam a estrutura ou os dados também ligam a edição, como no QGIS
+$('#attrBar').addEventListener('click',e=>{const t=e.target.dataset.t;if(!['addf','delf','delr','area','calc'].includes(t))return;const L=activeLayer();
+ if(L&&!needEdit(L)){e.stopImmediatePropagation();e.preventDefault()}},true);
+
+async function exportAs(L){
+ if(L.gtype==='raster'){if(typeof rasExportDialog==='function')return rasExportDialog(L);return}
+ const f=await modal(`Salvar feições como… “${esc(L.name)}”`,`<p>Formato do arquivo:</p>
+  <div class="row"><label style="min-width:0"><input type="radio" name="ctxF" value="gpkg" checked> <b>GeoPackage (.gpkg)</b>: o formato padrão do QGIS</label></div>
+  <div class="row"><label style="min-width:0"><input type="radio" name="ctxF" value="shp"> Shapefile (.zip)</label></div>
+  <div class="row"><label style="min-width:0"><input type="radio" name="ctxF" value="geo"> GeoJSON</label></div>
+  <div class="row"><label style="min-width:0"><input type="radio" name="ctxF" value="kml"> KML/KMZ (Google Earth)</label></div>
+  <p class="muted">No QGIS: clique direito na camada › Exportar › Salvar feições como…</p>`,
+  [{t:'Cancelar',v:null},{t:'Continuar',primary:true,v:m=>m.querySelector('input[name=ctxF]:checked').value}]);
+ if(!f)return;
+ ({gpkg:()=>exportGpkgDialog(L),shp:()=>exportShpDialog(L),geo:()=>exportGeoJSON(),kml:()=>gpsExportDialog('kml')})[f]()}
+
+lyrCtx.addEventListener('click',async e=>{const b=e.target.closest('button[data-c]');if(!b||b.disabled)return;const L=layerById(lyrCtx.dataset.id),c=b.dataset.c;ctxClose();if(!L)return;
+ const row=document.querySelector(`#layers .lyr[data-id="${CSS.escape(L.id)}"]`);
+ if(c==='zoom'){if(S.tab!=='map')setTab('map');zoomBB(dataExtentOf(L))}
+ else if(c==='table')toggleAttr(true);
+ else if(c==='edit')toggleEditing(L);
+ else if(c==='save')saveEdits();
+ else if(c==='export')exportAs(L);
+ else if(c==='props')openProps(L,'sym');
+ else if(c==='rename')row?.querySelector('[data-a="rn"]')?.click();
+ else if(c==='remove')row?.querySelector('[data-a="rm"]')?.click()});
+lyrCtx.addEventListener('keydown',e=>{const bs=[...lyrCtx.querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement);
+ if(e.key==='Escape'){e.preventDefault();ctxClose()}
+ else if(e.key==='ArrowDown'){e.preventDefault();bs[(i+1)%bs.length]?.focus()}
+ else if(e.key==='ArrowUp'){e.preventDefault();bs[(i-1+bs.length)%bs.length]?.focus()}});
+document.addEventListener('pointerdown',e=>{if(lyrCtx.style.display==='block'&&!e.target.closest('#lyrCtx'))ctxClose()},true);
+addEventListener('resize',ctxClose);addEventListener('blur',ctxClose);
+$('#layers').addEventListener('scroll',ctxClose,true);
+
+const layers=$('#layers');
+layers.addEventListener('contextmenu',e=>{const row=e.target.closest('.lyr');if(!row)return;e.preventDefault();const L=layerById(row.dataset.id);if(L)ctxOpen(L,e.clientX,e.clientY)});
+// toque longo (celulares que não disparam o menu de contexto)
+{let t=null,p0=null;
+ layers.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const row=e.target.closest('.lyr');if(!row||e.target.closest('button,input'))return;p0=[e.clientX,e.clientY];clearTimeout(t);t=setTimeout(()=>{t=null;const L=layerById(row.dataset.id);if(L)ctxOpen(L,p0[0],p0[1])},550)});
+ const cancel=e=>{if(t&&(!e||e.type!=='pointermove'||Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>8)){clearTimeout(t);t=null}};
+ layers.addEventListener('pointermove',cancel);layers.addEventListener('pointerup',cancel);layers.addEventListener('pointercancel',cancel)}
+// clique duplo na camada: Propriedades (gesto do QGIS). O painel é redesenhado a cada clique,
+// por isso o clique duplo é reconhecido pelo intervalo entre dois cliques na mesma camada.
+{let last={id:null,t:0};
+ layers.addEventListener('click',e=>{const row=e.target.closest('.lyr');setTimeout(edActiveChanged,0);
+  if(!row||e.target.closest('button,input')){last={id:null,t:0};return}
+  const id=row.dataset.id,now=performance.now();
+  if(last.id===id&&now-last.t<450){last={id:null,t:0};const L=layerById(id);if(L)openProps(L,'sym')}else last={id,t:now}})}
+
+// F6: tabela de atributos da camada ativa (atalho do QGIS)
+document.addEventListener('keydown',e=>{const tag=document.activeElement.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||document.querySelector('.modal-bg'))return;
+ if(e.key==='F6'){e.preventDefault();if(!activeLayer())return toast('Selecione uma camada.');if(S.tab!=='map')setTab('map');toggleAttr(true)}});
+
+/* ---------- 4. caixa de ferramentas de processamento ---------- */
+// Montada a partir dos menus Geoprocessamento, Vetor e Raster: o que entrar num menu aparece aqui também.
+const QGN={geo:{buffer:'Buffer',clip:'Clip',diff:'Difference',inter:'Intersection',dissolve:'Dissolve',merge:'Merge vector layers',centroid:'Centroids'},
+ vec:{seltool:'Select features',selattr:'Select by attribute',selloc:'Select by location',selexpr:'Select by expression',rndsel:'Random selection',rndsub:'Random selection within subsets',save:'Save selected features as',
+  tjoin:'Join attributes by field value',join:'Join attributes by location',count:'Count points in polygon',sumlen:'Sum line lengths',stats:'Basic statistics for fields',geomattr:'Add geometry attributes',linex:'Line intersections',
+  union:'Union',symdiff:'Symmetrical difference',hull:'Convex hull',extent:'Extract layer extent',split:'Split vector layer',valid:'Check validity',fix:'Fix geometries',explode:'Multipart to singleparts',collect:'Collect geometries',
+  p2l:'Polygons to lines',l2p:'Lines to polygons',simp:'Simplify',dens:'Densify',vert:'Extract vertices',elim:'Eliminate selected polygons',grid:'Create grid',regpts:'Regular points',rndpoly:'Random points inside polygons',
+  rndext:'Random points in extent',rndedge:'Random points along line',voronoi:'Voronoi polygons',delaunay:'Delaunay triangulation',nn:'Nearest neighbour analysis',kde:'Heatmap (Kernel Density Estimation)',distmat:'Distance matrix',mean:'Mean coordinate(s)'},
+ ras:{georef:'Georeferencer',calc:'Raster calculator',reclass:'Reclassify by table',rasterize:'Rasterize (vector to raster)',vectorize:'Polygonize (raster to vector)',clip:'Clip raster by mask layer',mosaic:'Merge',
+  slope:'Slope, Hillshade',contour:'Contour',zonal:'Zonal statistics',interp:'IDW interpolation, TIN interpolation',export:'Export › Save as'}};
+const tbNorm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function tbIndex(){const out=[];
+ for(const[attr,menuName]of[['data-geo','Geoprocessamento'],['data-vec','Vetor'],['data-ras','Raster']]){
+  const first=document.querySelector(`header .mdrop [${attr}]`);if(!first)continue;const drop=first.closest('.mdrop');let grp=null;
+  drop.querySelectorAll(`.mh,[${attr}]`).forEach(n=>{if(n.classList.contains('mh')){grp=n.textContent.trim();return}
+   const k=n.getAttribute(attr),lb=[...n.childNodes].filter(c=>!(c.tagName==='KBD')).map(c=>c.textContent).join('').replace(/…$/,'').trim();
+   const q=(QGN[attr.slice(5)]||{})[k]||n.dataset.qgis||'';
+   out.push({id:attr+':'+k,btn:n,label:lb,group:grp?`${menuName} › ${grp}`:menuName,qgis:q,key:tbNorm(lb+' '+q+' '+menuName+' '+(grp||''))})})}
+ return out}
+const TB={el:null,idx:null,q:''};
+function tbRecent(){try{return JSON.parse(localStorage.getItem('cartolab.recentes')||'[]')}catch(e){return[]}}
+function tbRemember(id){try{const r=[id,...tbRecent().filter(x=>x!==id)].slice(0,5);localStorage.setItem('cartolab.recentes',JSON.stringify(r))}catch(e){}}
+function tbItemHTML(it){return `<button class="tbI" data-tb="${esc(it.id)}" title="${esc(it.group)}"><span>${esc(it.label)}</span>${it.qgis?`<small>QGIS: ${esc(it.qgis)}</small>`:''}</button>`}
+function tbRender(){if(!TB.el)return;TB.idx=TB.idx||tbIndex();const box=TB.el.querySelector('.tbList'),q=tbNorm(TB.q).split(/\s+/).filter(Boolean);
+ if(q.length){const hit=TB.idx.filter(it=>q.every(w=>it.key.includes(w)));
+  box.innerHTML=hit.length?`<div class="tbN">${hit.length} ${hit.length===1?'algoritmo':'algoritmos'}</div>`+hit.map(it=>tbItemHTML(it)+`<div class="tbG">${esc(it.group)}</div>`).join(''):'<p class="muted" style="padding:8px">Nenhum algoritmo encontrado. Tente outro nome, em português ou como no QGIS (em inglês).</p>';return}
+ const rec=tbRecent().map(id=>TB.idx.find(it=>it.id===id)).filter(Boolean),groups=new Map();
+ for(const it of TB.idx){if(!groups.has(it.group))groups.set(it.group,[]);groups.get(it.group).push(it)}
+ box.innerHTML=(rec.length?`<details open class="tbD"><summary>Usados recentemente</summary>${rec.map(tbItemHTML).join('')}</details>`:'')+[...groups].map(([g,its])=>`<details class="tbD"><summary>${esc(g)} <span class="muted">(${its.length})</span></summary>${its.map(tbItemHTML).join('')}</details>`).join('')}
+function openToolbox(focus=true){
+ if(!TB.el){const d=document.createElement('section');d.id='toolbox';d.setAttribute('aria-label','Caixa de ferramentas de processamento');
+  d.innerHTML=`<div class="tbH"><b>Caixa de ferramentas de processamento</b><button class="sm" data-tbx="1" title="Fechar (Ctrl+Alt+T)" aria-label="Fechar">✕</button></div><input type="search" class="tbS" placeholder="Buscar… (ex.: buffer, recortar, NDVI)" aria-label="Buscar algoritmo"><div class="tbList"></div><div class="tbF muted">No QGIS: Processar › Caixa de ferramentas (Ctrl+Alt+T)</div>`;
+  document.body.append(d);TB.el=d;
+  d.querySelector('.tbS').addEventListener('input',e=>{TB.q=e.target.value;tbRender()});
+  d.querySelector('.tbS').addEventListener('keydown',e=>{if(e.key==='Escape'){if(TB.q){e.target.value='';TB.q='';tbRender()}else closeToolbox()}else if(e.key==='Enter'){const b=d.querySelector('.tbI');if(b)b.click()}});
+  d.addEventListener('click',e=>{if(e.target.closest('[data-tbx]'))return closeToolbox();const b=e.target.closest('[data-tb]');if(!b)return;const it=(TB.idx||[]).find(x=>x.id===b.dataset.tb);if(!it)return;
+   tbRemember(it.id);if(S.tab!=='map')setTab('map');document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));if(innerWidth<900)closeToolbox();it.btn.click();if(TB.el&&!TB.q)tbRender()})}
+ TB.el.style.display='flex';document.body.classList.add('tbOpen');tbPlace();TB.idx=null;tbRender();$('#bToolbox')?.classList.add('on');if(focus)TB.el.querySelector('.tbS').focus()}
+function tbPlace(){if(!toolboxOpen()||innerWidth<900)return;const mt=$('#maptools').getBoundingClientRect(),at=$('#attr'),ft=document.querySelector('#app > footer')||document.querySelector('footer');
+ const top=Math.round(mt.bottom+8),low=at&&at.classList.contains('open')?at.getBoundingClientRect().top:(ft?ft.getBoundingClientRect().top:innerHeight);
+ TB.el.style.top=top+'px';TB.el.style.bottom=Math.max(8,Math.round(innerHeight-low+8))+'px'}
+addEventListener('resize',tbPlace);
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>tbPlace());ro.observe($('#attr'));ro.observe($('#maptools'))}
+{const ta0=toggleAttr;toggleAttr=function(){const r=ta0.apply(this,arguments);setTimeout(tbPlace,30);return r}}
+function closeToolbox(){if(TB.el)TB.el.style.display='none';document.body.classList.remove('tbOpen');$('#bToolbox')?.classList.remove('on')}
+const toolboxOpen=()=>!!TB.el&&TB.el.style.display!=='none';
+$('#bToolbox').onclick=()=>toolboxOpen()?closeToolbox():openToolbox();
+$('#mToolbox').onclick=()=>{document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));openToolbox()};
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.altKey&&(e.key==='t'||e.key==='T')){e.preventDefault();toolboxOpen()?closeToolbox():openToolbox()}});
+
+// os painéis de ferramenta sobre o mapa (Classificação, Terreno, Hidrologia, Interpolação) ficam do lado direito:
+// ao abrir um deles, a caixa de ferramentas se recolhe para não cobri-lo
+{const PANELS=['#clsPanel','#terPanel','#hydPanel','#intPanel'];let was=new Set();
+ const chk=()=>{const now=new Set(PANELS.filter(sel=>{const p=document.querySelector(sel);return p&&p.style.display!=='none'&&p.offsetParent!==null}));
+  const opened=[...now].some(x=>!was.has(x));was=now;if(opened&&toolboxOpen()){closeToolbox();toast('Caixa de ferramentas recolhida para não cobrir o painel. Ctrl+Alt+T reabre.',3500)}};
+ new MutationObserver(chk).observe($('#mapView'),{childList:true,subtree:true,attributes:true,attributeFilter:['style']})}
+/* ---------- 5. SRC clicável na barra de status ---------- */
+{const st=$('#stInfo');st.style.cursor='pointer';st.title='Clique para conferir o SRC do projeto (no QGIS: botão do SRC no canto inferior direito)';st.setAttribute('role','button');st.tabIndex=0;
+ st.addEventListener('click',()=>srcAssistant());st.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();srcAssistant()}})}
+
+/* ---------- 6. modo QGIS ---------- */
+// Desligado por padrão. Ligado: a edição precisa ser ligada antes (como no QGIS), a caixa de ferramentas fica à mão
+// e os botões principais mostram, na dica, o nome e o lugar da mesma função no QGIS.
+const QHINT={'#bPan':'Mover mapa (ícone de mão)','#bSel':'Selecionar feições','#bIdent':'Identificar feições','#bMeas':'Medir linha','#bMeasA':'Medir área',
+ '#bToggleEdit':'Alternar edição (lápis), na barra Digitalização','#bSaveEdits':'Salvar edições da camada','#bDraw':'Adicionar feição (com a edição ligada)','#bEdit':'Ferramenta de vértices',
+ '#bNote':'Anotações','#bCampo':'aplicativo QField, para coleta em campo','#bUndo':'Editar › Desfazer (Ctrl+Z)','#bRedo':'Editar › Refazer',
+ '#bAttr':'Abrir tabela de atributos (F6)','#bToolbox':'Processar › Caixa de ferramentas (Ctrl+Alt+T)'};
+function qmHints(on){for(const[sel,h]of Object.entries(QHINT)){const b=document.querySelector(sel);if(!b)continue;
+ if(b.dataset.t0==null)b.dataset.t0=b.getAttribute('title')||'';b.setAttribute('title',on?`${b.dataset.t0}${b.dataset.t0?'\n':''}No QGIS: ${h}`:b.dataset.t0)}}
+function qmApply(){document.body.classList.toggle('qgisMode',QM.on);$('#mQgisMode').classList.toggle('chk',QM.on);$('#qmTag').hidden=!QM.on;qmHints(QM.on);
+ if(QM.on&&innerWidth>=900)openToolbox(false);if(!QM.on&&toolboxOpen())closeToolbox()}
+async function setQgisMode(on){QM.on=on;try{localStorage.setItem('cartolab.modoQgis',on?'1':'0')}catch(e){}qmApply();
+ if(on){let seen=false;try{seen=localStorage.getItem('cartolab.modoQgisVisto')==='1';localStorage.setItem('cartolab.modoQgisVisto','1')}catch(e){}
+  if(!seen)await modal('Modo QGIS ligado',`<p>O CartoLab passa a se comportar mais como o QGIS:</p><ul>
+   <li><b>Edição explícita:</b> para desenhar, mover vértices, mudar a tabela ou os campos, ligue antes <b>Alternar edição</b> (lápis). Depois, <b>Salvar edições</b>.</li>
+   <li><b>Caixa de ferramentas de processamento</b> aberta ao lado do mapa, com busca pelo nome em português ou pelo nome do QGIS.</li>
+   <li><b>Dicas “No QGIS:”</b> ao parar o mouse sobre os botões principais.</li></ul>
+   <p class="muted">Para voltar ao modo normal: Ferramentas › Modo QGIS, ou clique na etiqueta “Modo QGIS” no alto da tela.</p>`)
+  else toast('Modo QGIS ligado.',2500)}
+ else toast('Modo QGIS desligado: a edição volta a ser ligada automaticamente.',3500)}
+$('#mQgisMode').onclick=()=>{document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));setQgisMode(!QM.on)};
+$('#qmTag').onclick=()=>setQgisMode(false);
+try{QM.on=localStorage.getItem('cartolab.modoQgis')==='1'}catch(e){}
+qmApply();
+
+/* ---------- 7. classificação supervisionada: amostra com um clique ---------- */
+// Além do polígono desenhado vértice a vértice, a amostra pode ser um quadrado de n × n pixels
+// (2×2 = 4 até 6×6 = 36), alinhado à grade da imagem e centrado no ponto clicado.
+CL.sqn=CL.sqn||0;
+const SQ_OPTS=[[0,'Polígono livre (vértice a vértice)'],[2,'1 clique: 2 × 2 = 4 pixels'],[3,'1 clique: 3 × 3 = 9 pixels'],[4,'1 clique: 4 × 4 = 16 pixels'],[5,'1 clique: 5 × 5 = 25 pixels'],[6,'1 clique: 6 × 6 = 36 pixels']];
+window.supSqHTML=()=>`<div class="row" style="margin:6px 0"><label style="min-width:0">Forma da amostra</label><select data-c="sqn">${SQ_OPTS.map(([v,t])=>`<option value="${v}" ${+CL.sqn===v?'selected':''}>${t}</option>`).join('')}</select></div>${CL.sqn?`<p class="muted" style="margin:0 0 6px">Clique no meio de uma área homogênea: o quadrado segue a grade dos pixels da imagem e evita a borda entre alvos (pixels mistos). Prefira muitas amostras pequenas, bem espalhadas pela imagem.</p>`:''}`;
+function supGrid(){if(CL.G&&CL.G.rx)return CL.G;const v=CL.sel&&[...CL.sel][0];const b=v&&bandOf(v);if(b&&b.L)return gridOf(b.L);const R=S.layers.find(l=>l.gtype==='raster'&&l.visible);return R?gridOf(R):null}
+function supSquareAt(x,y,n){const G=supGrid();if(!G)return toast('Escolha a imagem na etapa 1 antes de coletar amostras.',4000);
+ const cf=(x-G.x0)/G.rx,rf=(G.y0-y)/G.ry;if(cf<0||rf<0||cf>G.W||rf>G.H)return toast('Clique dentro da imagem.',3000);
+ const c0=Math.max(0,Math.min(G.W-n,Math.round(cf-n/2))),r0=Math.max(0,Math.min(G.H-n,Math.round(rf-n/2)));
+ const X0=G.x0+c0*G.rx,X1=G.x0+(c0+n)*G.rx,Y0=G.y0-r0*G.ry,Y1=G.y0-(r0+n)*G.ry;
+ return[[[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1],[X0,Y0]]]}
+{const dc0=drawClick;drawClick=function(sx,sy,ev){const L=activeLayer();
+ if(CL.mode==='sup'&&CL.sqn>0&&L&&L.id===CL.sampLid&&CL.cur!=null&&CL.sc[CL.cur]){const[x,y]=s2w(sx,sy),g=supSquareAt(x,y,+CL.sqn);if(g)addDrawnFeature(L,g);return}
+ return dc0.apply(this,arguments)}}
+{const sc0=supChange;supChange=function(c,t){if(c==='sqn'){CL.sqn=+t.value;if(S.tool==='draw'&&S.draw){S.draw.pts=[]}if(S.tool==='draw')updDrawBox();clsRender();redraw();return true}return sc0.apply(this,arguments)}}
+{const sk0=supClick;supClick=function(c,b){const r=sk0.apply(this,arguments);if(c==='sdraw'&&CL.sqn>0&&CL.sc[CL.cur])toast(`Amostras de “${CL.sc[CL.cur].name}”: um clique cria um quadrado de ${CL.sqn} × ${CL.sqn} = ${CL.sqn*CL.sqn} pixels. Ctrl+Z desfaz a última.`,6000);return r}}
+{const ud0=updDrawBox;updDrawBox=function(){const r=ud0.apply(this,arguments);const L=activeLayer(),bx=$('#drawBox');
+ if(bx&&S.tool==='draw'&&CL.mode==='sup'&&CL.sqn>0&&L&&L.id===CL.sampLid&&CL.sc[CL.cur]){const n=+CL.sqn;bx.innerHTML=`<b>Amostras de “${esc(CL.sc[CL.cur].name)}”</b><br>Um clique cria um quadrado de ${n} × ${n} = ${n*n} pixels, alinhado à grade da imagem.<br><span class="muted">Ctrl+Z desfaz a última amostra.</span>`;bx.style.display='block'}return r}}
+// prévia do quadrado sob o cursor
+{const G0={on:false,g:null};
+ const cvs=$('#cv');cvs.addEventListener('pointermove',e=>{if(!(CL.mode==='sup'&&CL.sqn>0&&S.tool==='draw'&&activeLayer()&&activeLayer().id===CL.sampLid)){if(G0.g){G0.g=null;redraw()}return}
+  const r=cvs.getBoundingClientRect(),[x,y]=s2w(e.clientX-r.left,e.clientY-r.top),G=supGrid();if(!G)return;const n=+CL.sqn,cf=(x-G.x0)/G.rx,rf=(G.y0-y)/G.ry;
+  if(cf<0||rf<0||cf>G.W||rf>G.H){if(G0.g){G0.g=null;redraw()}return}
+  const c0=Math.max(0,Math.min(G.W-n,Math.round(cf-n/2))),r0=Math.max(0,Math.min(G.H-n,Math.round(rf-n/2)));const k=c0+','+r0+','+n;if(G0.k===k)return;G0.k=k;
+  G0.g=[G.x0+c0*G.rx,G.y0-r0*G.ry,G.x0+(c0+n)*G.rx,G.y0-(r0+n)*G.ry];redraw()});
+ cvs.addEventListener('pointerleave',()=>{if(G0.g){G0.g=null;G0.k=null;redraw()}});
+ const dm0=drawMap;drawMap=function(){const r=dm0.apply(this,arguments);if(G0.g&&CL.sqn>0&&S.tool==='draw'){const ctx=cvs.getContext('2d'),[a,b]=w2s(G0.g[0],G0.g[1]),[c,d]=w2s(G0.g[2],G0.g[3]),dpr=cvs.width/cvs.clientWidth||1,col=CL.sc[CL.cur]?CL.sc[CL.cur].color:'#ff0';
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=2;ctx.strokeStyle='#000';ctx.strokeRect(a,b,c-a,d-b);ctx.setLineDash([4,3]);ctx.strokeStyle=col;ctx.strokeRect(a,b,c-a,d-b);ctx.restore()}return r}}
+
+edRefresh();renderLayers();
+</script>
+<script id="srFerramentas">
+/* CartoLab — ferramentas de sensoriamento remoto pedidas pelo plano da disciplina 2027/01.
+   Este arquivo é a cópia legível do bloco <script id="srFerramentas"> de index.html; tools/montar.py o insere lá.
+   1. Nível de processamento das cenas e subtração do pixel escuro (DOS)   — semana 3
+   2. Perfil espectral do pixel                                          — semanas 4, 12 e 13
+   3. Serviços brasileiros a mais na lista de Serviços web                — semanas 2, 10 e 14
+   4. Filtragem espacial                                                 — semana 11
+   5. Quadro de comparação de classificadores e gama do SVM              — semana 13
+   6. Detecção de mudanças entre duas datas (dNDVI, dNBR) e NBR          — semana 14
+   7. Prazo de entrega das atividades
+   8. Roteiros da disciplina (Ajuda › Roteiros da disciplina)
+   9. Temperatura de superfície do Landsat                               — semanas 2 e 16
+  10. Radar Sentinel-1 (Planetary Computer) na busca STAC                — semanas 2 e 14
+  11. Acesso do professor (ID e senha), atividade assinada e correção protegida */
+{
+const srLast=()=>[...document.querySelectorAll('.modal-bg')].at(-1);
+const srNum=(v,d)=>v===v&&v!=null?fmt(v,d):'—';
+function srMenu(afterKey,key,label,qgis,fn){
+ const ref=document.querySelector(`#mRaster [data-ras="${afterKey}"]`);if(!ref)return;
+ const b=document.createElement('button');b.dataset.ras=key;if(qgis)b.dataset.qgis=qgis;b.textContent=label;ref.after(b);
+ b.onclick=()=>{setTab('map');document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));fn()}}
+const SRF=window.SRF=window.SRF||{};
+
+/* ================= 1. nível de processamento ================= */
+// Classifica pelo nome da coleção STAC (ou do arquivo) e pelas propriedades da cena. Na dúvida, diz que não sabe.
+function srLevel(txt){const s=String(txt||'');
+ if(/cop-dem|\bdem\b|srtm|nasadem|alos-dem|elevation/i.test(s))return null;
+ if(/sentinel-1|\bs1[ab]?_|\bgrd\b|-rtc\b/i.test(s))return{k:'sar',sr:false,t:'Radar (Sentinel-1): retroespalhamento de micro-ondas, não é reflectância'};
+ if(/l1c|msil1c|msi1c|l1tp|l1gt|l1gs|c2-l1|\btoa\b/i.test(s))return{k:'L1',sr:false,t:'Nível 1: reflectância no topo da atmosfera (TOA), sem correção atmosférica'};
+ if(/16d|8d\b/i.test(s)&&/s2|sentinel|landsat/i.test(s))return{k:'L2',sr:true,t:'Cubo de dados: composição de várias datas feita com reflectância de superfície (já corrigida)'};
+ if(/l2a|msil2a|msi2a|l2sp|l2sr|c2-l2|surface.?reflect|_sr\b|s2_l2a/i.test(s))return{k:'L2',sr:true,t:'Nível 2: reflectância de superfície, já com correção atmosférica'};
+ return{k:'?',sr:null,t:'Nível de processamento não informado: confira na descrição do produto'}}
+function srLevelOfLayer(L){if(!L||L.gtype!=='raster')return null;
+ if(L.dos)return{k:'dos',sr:true,t:`Correção atmosférica aproximada: subtração do pixel escuro (DOS${L.dos.dos1?'1':''}) aplicada a “${L.dos.from}”`};
+ if(L.stac)return srLevel([L.stac.collection,L.stac.level].filter(Boolean).join(' '));
+ const lv=srLevel(L.name+' '+(L.file||''));return lv&&lv.k!=='?'?lv:null}
+SRF.levelOf=srLevelOfLayer;
+const SR_LVC={L2:['#dafbe1','#1a7f37','✓'],L1:['#fff8c5','#9a6700','!'],dos:['#ddf4ff','#0969da','≈'],sar:['#ddf4ff','#0969da','◉'],'?':['#f6f8fa','#57606a','?']};
+function srBadge(lv,curto){const[bg,fg,ic]=SR_LVC[lv.k]||SR_LVC['?'];
+ const dica=lv.k==='L2'?' Não é preciso aplicar a subtração do pixel escuro.':lv.k==='L1'?' Para índices e comparações entre datas, prefira a coleção de nível 2 ou use Raster › Correção atmosférica simples (DOS).':'';
+ return `<div class="srLvl" style="background:${bg};color:${fg};border:1px solid ${fg}44;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px"><b>${ic}</b> ${esc(lv.t)}.${curto?'':esc(dica)}</div>`}
+// carregar uma cena: guarda o nível na camada e o mostra no rodapé da busca
+{const o=stacLoad;stacLoad=async function(cat,it){const r=await o.apply(this,arguments);
+ try{const p=it.properties||{},lv=srLevel([it.collection,p['processing:level'],p['s2:product_type'],p['landsat:correction']].filter(Boolean).join(' '));
+  if(r&&r.L&&lv){r.L.stac.level=lv.k;setTimeout(()=>{const s=document.querySelector('#stS');if(s)s.insertAdjacentHTML('beforeend',srBadge(lv))},0)}}catch(e){console.warn(e)}
+ return r}}
+// na janela de busca STAC: o nível da coleção escolhida, logo abaixo da lista de coleções
+function srStacHook(m){const sel=m.querySelector('#stCol');if(!sel||sel._sr)return;sel._sr=1;const d=document.createElement('div');d.id='stLvl';sel.closest('.row').after(d);
+ const up=()=>{const o=sel.selectedOptions[0],lv=o?srLevel(sel.value+' '+o.textContent):null;d.innerHTML=lv?srBadge(lv,lv.k==='L2'):''};
+ sel.addEventListener('change',up);new MutationObserver(up).observe(sel,{childList:true});up()}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList&&n.classList.contains('modal-bg'))srStacHook(n)}).observe(document.body,{childList:true});
+
+/* ================= comprimentos de onda das bandas ================= */
+const WL_CN={COASTAL:443,BLUE:490,GREEN:560,RED:665,REDEDGE1:705,REDEDGE2:740,REDEDGE3:783,NIR:842,'NIR (8A)':865,NIR08:865,NIR09:945,CIRRUS:1375,SWIR16:1610,SWIR22:2190,SWIR1:1610,SWIR2:2190};
+const WL_S2={B01:443,B02:490,B03:560,B04:665,B05:705,B06:740,B07:783,B08:842,B8A:865,B09:945,B10:1375,B11:1610,B12:2190};
+const WL_OLI={B1:443,B2:482,B3:561,B4:655,B5:865,B6:1609,B7:2201,B8:590,B9:1373};
+const OLI_CN={BLUE:482,GREEN:561,RED:655,NIR:865,NIR08:865,SWIR16:1609,SWIR22:2201,SWIR1:1609,SWIR2:2201};
+const WL_TM={B1:485,B2:560,B3:660,B4:830,B5:1650,B7:2215};
+const SR_NAOREFL=/^(scl|qa|qa_pixel|cena|lwir|lwir11|tir|st_b\d+|thermal)$/i;
+function srSensor(L){const s=norm(L.name+' '+((L.stac&&L.stac.collection)||'')).replace(/[_\-.]/g,' ');
+ if(/landsat ?[89]\b|\blc0?[89]\b|\boli\b/.test(s))return'oli';if(/landsat ?[457]\b|\blt0?[45]\b|\ble0?7\b|\betm\b|\btm\b/.test(s))return'tm';if(/landsat/.test(s))return'oli';return's2'}
+// devolve as bandas de reflectância da camada, com o comprimento de onda central (nm) quando dá para saber
+function srCols(L){const R=L.ras,sen=srSensor(L),out=[];
+ R.names.forEach((nm,b)=>{const n=String(nm||'').trim(),u=n.toUpperCase();if(SR_NAOREFL.test(n)||/\b(lwir|thermal|térmica|termal)\b/i.test(n))return;
+  let wl=(sen==='oli'&&OLI_CN[u])||WL_CN[u]||null;
+  if(!wl){const m=u.match(/^(?:SR_|ST_)?B(?:AND)?[ _]?0*(\d{1,2}A?)$/);if(m){const k=m[1];
+   if(sen==='oli'){if(k==='10'||k==='11')return;wl=WL_OLI['B'+k]||null}else if(sen==='tm'){if(k==='6')return;wl=WL_TM['B'+k]||null}else wl=WL_S2['B'+(k.endsWith('A')?k:k.padStart(2,'0'))]||null}}
+  out.push({b,name:n||('Banda '+(b+1)),wl})});
+ if(out.length&&out.every(c=>c.wl))out.sort((a,b)=>a.wl-b.wl);else out.forEach(c=>c.wl=null);
+ return out}
+SRF.cols=srCols;
+
+/* ================= gráfico espectral (SVG) ================= */
+function srTicks(a,b,n=5){const r=b-a||1,st0=Math.pow(10,Math.floor(Math.log10(r/n))),st=[1,2,5,10].map(k=>k*st0).find(s=>r/s<=n)||st0*10,out=[];for(let v=Math.ceil(a/st)*st;v<=b+st*1e-9;v+=st)out.push(+v.toFixed(10));return out}
+function srChart(cols,series,opt={}){const W=opt.w||640,H=opt.h||300,ml=58,mr=14,mt=opt.regions===false?12:26,mb=44,pw=W-ml-mr,ph=H-mt-mb,useWL=cols.length>1&&cols.every(c=>c.wl);
+ const x0=400,x1=2300,X=useWL?(wl=>ml+(wl-x0)/(x1-x0)*pw):null,xs=cols.map((c,i)=>useWL?X(c.wl):ml+(cols.length===1?pw/2:(i+0.5)/cols.length*pw));
+ const all=series.flatMap(s=>s.vals).filter(v=>v===v&&isFinite(v));let y0=Math.min(0,...all),y1=all.length?Math.max(...all):1;if(!(y1>y0))y1=y0+1;y1+=(y1-y0)*0.06;
+ const Y=v=>mt+ph-(v-y0)/(y1-y0)*ph,yt=srTicks(y0,y1),dd=Math.max(0,-Math.floor(Math.log10((yt[1]-yt[0])||1)));let g='';
+ if(useWL&&opt.regions!==false){
+  g+=`<defs><linearGradient id="srVis" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".2" stop-color="#3b82f6"/><stop offset=".45" stop-color="#22c55e"/><stop offset=".65" stop-color="#eab308"/><stop offset=".8" stop-color="#f97316"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>`;
+  g+=`<rect x="${X(400)}" y="${mt}" width="${X(700)-X(400)}" height="${ph}" fill="url(#srVis)" opacity=".10"/><rect x="${X(400)}" y="${mt-12}" width="${X(700)-X(400)}" height="5" fill="url(#srVis)"/>`;
+  g+=`<rect x="${X(700)}" y="${mt}" width="${X(1300)-X(700)}" height="${ph}" fill="#b91c1c" opacity=".045"/><rect x="${X(1300)}" y="${mt}" width="${X(2300)-X(1300)}" height="${ph}" fill="#7c2d12" opacity=".07"/>`;
+  for(const[a,b]of[[1340,1460],[1790,1960]])g+=`<rect x="${X(a)}" y="${mt}" width="${X(b)-X(a)}" height="${ph}" fill="#8c959f" opacity=".22"><title>Absorção pelo vapor d’água: nenhum sensor óptico tem banda aqui</title></rect>`;
+  g+=`<g font-size="10.5" fill="#57606a" text-anchor="middle"><text x="${(X(400)+X(700))/2}" y="${mt-16}">visível</text><text x="${(X(700)+X(1300))/2}" y="${mt-6}">infravermelho próximo (NIR)</text><text x="${(X(1300)+X(2300))/2}" y="${mt-6}">infravermelho de ondas curtas (SWIR)</text></g>`}
+ g+=`<g font-size="11" fill="#57606a">`;for(const t of yt){const y=Y(t);g+=`<line x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}" stroke="#d0d7de" stroke-width=".6"/><text x="${ml-6}" y="${y+3.5}" text-anchor="end">${fmt(t,dd)}</text>`}
+ if(useWL)for(const t of[400,700,1000,1300,1600,1900,2200])g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt+ph}" y2="${mt+ph+4}" stroke="#57606a"/><text x="${X(t)}" y="${mt+ph+16}" text-anchor="middle">${t}</text>`;
+ else cols.forEach((c,i)=>{g+=`<text x="${xs[i]}" y="${mt+ph+16}" text-anchor="middle">${esc(c.name.length>9?c.name.slice(0,8)+'…':c.name)}</text>`});
+ g+=`<text x="${ml+pw/2}" y="${H-6}" text-anchor="middle">${useWL?'comprimento de onda (nm)':'banda'}</text><text transform="translate(13 ${mt+ph/2}) rotate(-90)" text-anchor="middle">${esc(opt.ylab||'valor')}</text></g>`;
+ g+=`<line x1="${ml}" x2="${W-mr}" y1="${mt+ph}" y2="${mt+ph}" stroke="#57606a"/><line x1="${ml}" x2="${ml}" y1="${mt}" y2="${mt+ph}" stroke="#57606a"/>`;
+ for(const s of series){let d='',pen=false;s.vals.forEach((v,i)=>{if(!(v===v&&isFinite(v))){pen=false;return}d+=(pen?'L':'M')+xs[i].toFixed(1)+' '+Y(v).toFixed(1);pen=true});
+  if(s.bar){s.vals.forEach((v,i)=>{if(v===v)g+=`<rect x="${xs[i]-5}" y="${Math.min(Y(v),Y(0))}" width="10" height="${Math.abs(Y(0)-Y(v))}" fill="${s.color}" opacity=".85"><title>${esc(cols[i].name)}: ${fmt(v,4)}</title></rect>`});continue}
+  g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.2" stroke-linejoin="round"${s.dash?' stroke-dasharray="5 4"':''}/>`;
+  s.vals.forEach((v,i)=>{if(v===v&&isFinite(v))g+=`<circle cx="${xs[i].toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.4" fill="#fff" stroke="${s.color}" stroke-width="2"><title>${esc(s.name)} · ${esc(cols[i].name)}${cols[i].wl?' ('+cols[i].wl+' nm)':''}: ${fmt(v,4)}</title></circle>`})}
+ if(useWL&&opt.bandMarks!==false)cols.forEach((c,i)=>{g+=`<line x1="${xs[i]}" x2="${xs[i]}" y1="${mt+ph-5}" y2="${mt+ph}" stroke="#24292f" stroke-width="1.4"><title>${esc(c.name)}: ${c.wl} nm</title></line>`});
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;font-family:system-ui,sans-serif" role="img" aria-label="${esc(opt.aria||'Gráfico espectral')}">${g}</svg>`}
+SRF.chart=srChart;
+const srYlab=vals=>{const v=vals.filter(x=>x===x);return v.length&&Math.max(...v)<=1.6&&Math.min(...v)>=-0.3?'reflectância':'valor do pixel (ND)'};
+
+/* ================= 1b. subtração do pixel escuro (DOS) ================= */
+function srQuantile(A,p,zeroNA){const n=A.length,step=Math.max(1,Math.floor(n/2e6)),tmp=[];for(let i=0;i<n;i+=step){const v=A[i];if(v===v&&isFinite(v)&&!(zeroNA&&v===0))tmp.push(v)}
+ if(!tmp.length)return NaN;const f=Float64Array.from(tmp).sort();return p<=0?f[0]:f[Math.min(f.length-1,Math.floor(p*(f.length-1)))]}
+async function srDosDialog(){if(!needRaster())return;
+ const Ls=rasters().filter(L=>!L.ras.emb&&!L.ras.ts&&srCols(L).length>=2);if(!Ls.length)return toast('A subtração do pixel escuro precisa de uma imagem com várias bandas (ex.: Sentinel-2 ou Landsat).',6000);
+ let L=Ls.find(x=>x.id===S.active)||Ls[0];
+ const body=`<p style="margin-top:0">A <b>subtração do pixel escuro</b> (DOS, Chavez, 1988) supõe que os pixels mais escuros da cena (água limpa e profunda, sombra de relevo) deveriam refletir quase nada. O valor que eles registram é luz espalhada pela atmosfera, e esse valor é descontado de todos os pixels da banda.</p>
+ <div class="row"><label>Imagem</label><select id="dsL" style="flex:1">${Ls.map(x=>`<option value="${x.id}" ${x===L?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div id="dsLv"></div>
+ <div class="row"><label>Pixel escuro</label><select id="dsP" style="flex:1"><option value="0.0001">0,01 % mais escuros</option><option value="0.001" selected>0,1 % mais escuros (recomendado)</option><option value="0.01">1 % mais escuros</option><option value="0">valor mínimo da banda</option></select></div>
+ <label style="display:flex;gap:6px;align-items:flex-start;margin:6px 0"><input type="checkbox" id="ds1" style="margin-top:3px"> <span>DOS1: supor que o objeto escuro reflete 1 % (só para imagem já em reflectância, de 0 a 1)</span></label>
+ <div class="row"><label>Nome</label><input id="dsN" type="text" style="flex:1"></div>
+ <p class="muted">Usar o percentil, e não o mínimo, evita que um pixel com defeito defina o desconto. Na correção de verdade (Sen2Cor, LaSRC) entram ainda o vapor d’água, os aerossóis e a geometria do Sol: por isso a DOS é uma aproximação.</p>`;
+ const v=await modal('Correção atmosférica simples (subtração do pixel escuro)',body,[{t:'Cancelar',v:null},{t:'Aplicar',primary:true,v:m=>({L:layerById(m.querySelector('#dsL').value),p:+m.querySelector('#dsP').value,dos1:m.querySelector('#ds1').checked,name:m.querySelector('#dsN').value.trim()})}],m=>{
+  m.querySelector('.modal').style.maxWidth='620px';const up=()=>{const X=layerById(m.querySelector('#dsL').value),lv=srLevelOfLayer(X);m.querySelector('#dsLv').innerHTML=lv?srBadge(lv,true):'';m.querySelector('#dsN').value=X.name+' (DOS)';
+   const mx=Math.max(...srCols(X).map(c=>rasStats(X,c.b).max)),c1=m.querySelector('#ds1');c1.disabled=!(mx<=1.6);if(c1.disabled)c1.checked=false};m.querySelector('#dsL').onchange=up;up()});
+ if(!v||!v.L)return;L=v.L;const lv=srLevelOfLayer(L);
+ if(lv&&(lv.k==='L2'||lv.k==='dos')){const ok=await modal('Esta imagem já tem correção',`<p>${esc(lv.t)}.</p><p>Aplicar a subtração de novo desconta uma segunda vez a luz espalhada que a correção já retirou. Só continue se for para comparar os resultados em aula.</p>`,[{t:'Cancelar',v:false},{t:'Aplicar assim mesmo',primary:true,v:true}]);if(!ok)return}
+ const R=L.ras,cols=srCols(L),zna=!!L.style.zeroNA,rho=v.dos1?0.01:0,G=gridOf(L);
+ const res=await rasBusy('Subtraindo o pixel escuro…',async prog=>{const bands=[],dark=new Array(R.bands.length).fill(null);let k=0;
+  for(let b=0;b<R.bands.length;b++){const A=R.bands[b];if(!cols.some(c=>c.b===b)){bands.push(A.slice());continue}
+   const d=srQuantile(A,v.p,zna);dark[b]=d;const out=new Float32Array(A.length);for(let i=0;i<A.length;i++){const x=A[i];out[i]=x!==x||(zna&&x===0)?NaN:Math.max(0,x-d+rho)}bands.push(out);prog(++k/cols.length);await new Promise(r=>setTimeout(r,0))}
+  return{bands,dark}});
+ const N=addRasterLayer(v.name||L.name+' (DOS)',{...G,bands:res.bands},R.names.slice(),L.srcCrs,{});
+ for(const k of['mode','rgb','band','stretch','ramp','srcRes'])if(L.style[k]!==undefined)N.style[k]=JSON.parse(JSON.stringify(L.style[k]));
+ N.dos={from:L.name,p:v.p,dos1:v.dos1,dark:res.dark};hist('dos',{L:L.name,out:N.name,p:v.p,dos1:v.dos1,dark:res.dark});S.styleVer++;renderLayers();renderStyle();redraw();invalidateLayout();
+ // relatório: quanto foi descontado em cada banda
+ const rows=cols.map(c=>{const st=rasStats(L,c.b),d=res.dark[c.b];return{...c,d,mean:st.mean,pct:st.mean?d/st.mean*100:NaN}}),dd=srYlab(rows.map(r=>r.mean))==='reflectância'?4:0;
+ const ray=rows.length>=3&&rows.every(r=>r.wl)&&rows.every((r,i)=>i===0||r.d<=rows[0].d)&&rows.every((r,i)=>i===rows.length-1||r.d>=rows.at(-1).d);
+ await modal('Subtração do pixel escuro: resultado',`<p style="margin-top:0">Camada criada: <b>${esc(N.name)}</b>. O valor descontado de cada banda:</p>
+  ${srChart(rows,[{name:'valor descontado',color:'#0969da',vals:rows.map(r=>r.d),bar:true}],{ylab:'valor descontado',h:230,bandMarks:false,aria:'Valor do pixel escuro por banda'})}
+  <table class="clt" style="width:100%;margin-top:6px"><thead><tr><th>Banda</th><th>λ (nm)</th><th>Pixel escuro</th><th>Média da banda</th><th>% da média</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td style="text-align:right">${r.wl||'—'}</td><td style="text-align:right">${srNum(r.d,dd)}</td><td style="text-align:right">${srNum(r.mean,dd)}</td><td style="text-align:right">${srNum(r.pct,1)} %</td></tr>`).join('')}</tbody></table>
+  <p class="muted">${ray?'Repare que o desconto é maior no azul e diminui em direção ao infravermelho: é o espalhamento de Rayleigh (proporcional a 1/λ⁴) visto na aula 2.':'Em geral o desconto é maior no azul e menor no infravermelho, por causa do espalhamento de Rayleigh (1/λ⁴). Se aqui não for assim, a cena pode ter pouca água ou sombra, ou bruma e fumaça (espalhamento de Mie).'} Compare as duas camadas com o Identificar ou com o perfil espectral.</p>`,[{t:'Fechar',v:true,primary:true}],m=>{m.querySelector('.modal').style.minWidth='min(620px,94vw)'});
+ return N}
+SRF.dos=srDosDialog;
+
+/* ================= 2. perfil espectral do pixel ================= */
+async function srSpecOpen(L,first){
+ const ok=x=>x&&x.gtype==='raster'&&!x.ras.emb&&srCols(x).length>=2;
+ if(!ok(L)){const Ls=rasters().filter(ok);if(!Ls.length)return toast('O perfil espectral precisa de uma imagem com várias bandas (ex.: uma cena Sentinel-2 ou Landsat).',6000);
+  L=Ls.find(x=>x.id===S.active)||Ls[0];
+  if(Ls.length>1){const id=await modal('Perfil espectral',`<div class="row"><label>Imagem</label><select id="spL" style="flex:1">${Ls.map(x=>`<option value="${x.id}" ${x===L?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`,[{t:'Cancelar',v:null},{t:'Continuar',primary:true,v:m=>m.querySelector('#spL').value}]);if(!id)return;L=layerById(id)}}
+ const cols=srCols(L),pts=[],MAX=8,ss=[];
+ const add=(x,y)=>{const v=rasValueAt(L,x,y);if(!v||cols.every(c=>!(v[c.b]===v[c.b]))){toast('Ponto fora da imagem ou sem dado.',2500);return false}pts.push({x,y,vals:cols.map(c=>v[c.b]),name:'Ponto '+(pts.length+1)});return true};
+ if(first)add(first[0],first[1]);let pick=!pts.length;
+ for(;;){
+  if(pick&&pts.length<MAX){const p=await pickPoint(`Perfil espectral: clique um pixel de “${L.name}” (${pts.length?'Esc volta ao gráfico':'Esc cancela'}).`);if(p)add(p[0],p[1]);else if(!pts.length)return}
+  pick=false;if(!pts.length)return;
+  const col=k=>DISTINCT[k%DISTINCT.length],useWL=cols.every(c=>c.wl),all=pts.flatMap(p=>p.vals),ylab=srYlab(all);
+  const legend=pts.map((p,k)=>`<div style="display:flex;align-items:center;gap:6px;margin:2px 0"><span style="display:inline-block;width:18px;border-top:3px solid ${col(k)}"></span><input data-pn="${k}" type="text" value="${esc(p.name)}" style="width:150px" aria-label="Nome do ponto ${k+1}"><span class="muted" style="font-size:11px">E ${fmt(p.x,0)} · N ${fmt(p.y,0)}</span><button class="sm" data-pdel="${k}" title="Remover este ponto" aria-label="Remover ${esc(p.name)}">✕</button></div>`).join('');
+  const nota=useWL?'':`<p class="muted">Os nomes das bandas não dizem o comprimento de onda; o gráfico segue a ordem das bandas. Com cenas do STAC ou bandas nomeadas como B02…B12 (Sentinel-2) e B1…B7 (Landsat), o eixo passa a ser o comprimento de onda.</p>`;
+  const save=m=>m.querySelectorAll('[data-pn]').forEach(i=>{const k=+i.dataset.pn;if(pts[k])pts[k].name=i.value.trim()||('Ponto '+(k+1))});
+  let del=null;
+  const a=await modal(`Perfil espectral — ${esc(L.name)}`,`${srChart(cols,pts.map((p,k)=>({name:p.name,color:col(k),vals:p.vals})),{ylab,aria:'Perfil espectral dos pontos escolhidos'})}
+   <div style="display:flex;flex-wrap:wrap;gap:4px 18px;align-items:flex-start;margin-top:6px"><div>${legend}</div><p class="muted" style="flex:1;min-width:220px;margin:2px 0;font-size:12px">Dê nome a cada ponto (soja, solo exposto, água…). Compare: a vegetação sadia reflete pouco no vermelho e muito no infravermelho próximo; o solo sobe devagar; a água reflete pouco e cai a quase zero no infravermelho.</p></div>${nota}`,
+   [{t:'Fechar',v:m=>{save(m);return null}},{t:'Tabela (CSV)',v:m=>{save(m);return'csv'}},{t:'Limpar',v:'clr'},{t:'+ Outro ponto',primary:true,v:m=>{save(m);return'add'}}],
+   m=>{m.querySelector('.modal').style.minWidth='min(700px,96vw)';m.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{save(m);del=+b.dataset.pdel;m.querySelector('.mf button[data-i="0"]').click()})});
+  if(del!=null){pts.splice(del,1);if(!pts.length)pick=true;continue}
+  if(a==='csv'){const n=v=>v===v?String(Math.round(v*1e5)/1e5).replace('.',','):'';
+   download(`perfil_espectral_${safeName(L.name)}.csv`,new Blob(['﻿banda;comprimento_onda_nm;'+pts.map(p=>`${p.name} (E ${Math.round(p.x)} N ${Math.round(p.y)})`).join(';')+'\r\n'+cols.map((c,i)=>[c.name,c.wl||'',...pts.map(p=>n(p.vals[i]))].join(';')).join('\r\n')+'\r\n'],{type:'text/csv'}));continue}
+  if(a==='clr'){pts.length=0;pick=true;continue}
+  if(a!=='add')return;if(pts.length>=MAX){toast(`Até ${MAX} pontos por gráfico.`,2500);continue}pick=true}}
+SRF.spec=srSpecOpen;
+// botão no Identificar: abre o perfil do pixel clicado
+{const o=rasIdentify;rasIdentify=function(X,Y){let h=o.apply(this,arguments);
+ for(const L of S.layers){if(L.gtype!=='raster'||!L.visible||L.ras.emb)continue;if(srCols(L).length<3||!rasValueAt(L,X,Y))continue;
+  h+=`<p style="margin:4px 0"><button class="sm" data-spx="${L.id}" data-x="${X}" data-y="${Y}">📈 Perfil espectral${S.layers.filter(l=>l.gtype==='raster'&&l.visible).length>1?' — '+esc(L.name):''}</button></p>`}
+ return h}}
+$('#idPop').addEventListener('click',e=>{const b=e.target.closest('[data-spx]');if(!b)return;$('#idPop').style.display='none';srSpecOpen(layerById(b.dataset.spx),[+b.dataset.x,+b.dataset.y])});
+
+/* ================= serviços brasileiros (Arquivo › Serviços web) ================= */
+// Endereços tirados dos catálogos de metadados oficiais. O acesso direto do navegador depende de o servidor liberar o CORS.
+for(const p of[['https://cnuc-mapserv.mma.gov.br/cgi-bin/mapserv','MMA — Cadastro Nacional de Unidades de Conservação (CNUC)'],
+ ['https://www.snirh.gov.br/arcgis/services/SPR/Massa_dagua/MapServer/WMSServer','ANA — Massas d’água (SNIRH)']])if(!OGC_PRESETS.some(q=>q[0]===p[0]))OGC_PRESETS.push(p);
+
+/* ================= 4. filtragem espacial (semana 11) ================= */
+const BIN={3:[1,2,1],5:[1,4,6,4,1],7:[1,6,15,20,15,6,1]};
+const SR_FILT={
+ mean:{n:'Média (passa-baixa)',k:[3,5,7],q:'r.neighbors (average)',d:'Cada pixel vira a média da janela. Suaviza o ruído e os detalhes finos, mas também borra as bordas.',K:k=>Array(k*k).fill(1),norm:true},
+ gauss:{n:'Gaussiano',k:[3,5,7],q:'Gaussian filter (SAGA)',d:'Média ponderada: os vizinhos mais próximos pesam mais. Suaviza borrando menos que a média simples.',K:k=>{const b=BIN[k];return b.flatMap(a=>b.map(c=>a*c))},norm:true},
+ median:{n:'Mediana',k:[3,5,7],q:'r.neighbors (median)',d:'Cada pixel vira o valor do meio dos vizinhos ordenados. Remove ruído do tipo “sal e pimenta” e preserva as bordas melhor que a média.',ord:'median'},
+ mode:{n:'Moda (maioria)',k:[3,5,7],q:'r.neighbors (mode), Majority filter (SAGA)',d:'Cada pixel vira o valor mais frequente da janela. Usado depois da classificação para limpar pixels isolados (efeito “sal e pimenta”) sem criar valores novos.',ord:'mode'},
+ high:{n:'Passa-alta (realce de detalhes)',k:[3,5,7],q:'r.mfilter (GRASS)',d:'O centro recebe peso positivo e os vizinhos, negativo. Remove o “fundo” uniforme e deixa os detalhes e as bordas. A soma dos pesos é zero.',K:k=>{const a=Array(k*k).fill(-1);a[(k*k-1)/2]=k*k-1;return a}},
+ lap:{n:'Laplaciano (bordas em todas as direções)',k:[3],q:'r.mfilter (GRASS), Laplacian filter (SAGA)',d:'Segunda derivada: responde às mudanças bruscas de valor em qualquer direção. Valores longe de zero marcam bordas.',K:()=>[0,-1,0,-1,4,-1,0,-1,0]},
+ sobel:{n:'Sobel (intensidade de borda)',k:[3],q:'Edge detection, Sobel (SAGA)',d:'Combina dois núcleos, um para as bordas verticais (Gx) e outro para as horizontais (Gy). O resultado é √(Gx² + Gy²): quanto maior, mais forte a borda.',K:()=>[-1,0,1,-2,0,2,-1,0,1],K2:[-1,-2,-1,0,0,0,1,2,1]},
+ custom:{n:'Núcleo personalizado',k:[3,5,7],q:'r.mfilter (GRASS)',d:'Digite os pesos. Se a soma não for zero, o resultado é dividido pela soma (como na média).',K:k=>{const a=Array(k*k).fill(0);a[(k*k-1)/2]=1;return a},edit:true}};
+// filtra a matriz A (W×H). NaN é ignorado nos filtros que normalizam; nos de borda, um vizinho sem dado anula o pixel.
+async function srFilter(A,W,H,f,k,K,prog){const r=(k-1)/2,out=new Float32Array(W*H).fill(NaN),buf=new Float64Array(k*k),F=SR_FILT[f];
+ const sum=K?K.reduce((a,b)=>a+b,0):0,norm=F.norm||(f==='custom'&&Math.abs(sum)>1e-12),K2=F.K2||null;let last=performance.now();
+ for(let y=0;y<H;y++){
+  for(let x=0;x<W;x++){const c=A[y*W+x];if(c!==c)continue;
+   if(F.ord){let n=0;for(let dy=-r;dy<=r;dy++){const yy=y+dy;if(yy<0||yy>=H)continue;for(let dx=-r;dx<=r;dx++){const xx=x+dx;if(xx<0||xx>=W)continue;const v=A[yy*W+xx];if(v===v)buf[n++]=v}}
+    if(F.ord==='median'){const s=buf.subarray(0,n).sort();out[y*W+x]=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+    else{const m=new Map();let best=c,bn=0;for(let i=0;i<n;i++)m.set(buf[i],(m.get(buf[i])||0)+1);for(const[v,q]of m)if(q>bn||(q===bn&&v===c)){best=v;bn=q}out[y*W+x]=best}continue}
+   let s1=0,s2=0,ws=0,bad=false,i=0;
+   for(let dy=-r;dy<=r;dy++){const yy=Math.min(H-1,Math.max(0,y+dy));for(let dx=-r;dx<=r;dx++,i++){const xx=Math.min(W-1,Math.max(0,x+dx)),v=A[yy*W+xx],w=K[i];
+     if(v!==v){if(norm)continue;bad=true;break}s1+=w*v;ws+=w;if(K2)s2+=K2[i]*v}if(bad)break}
+   out[y*W+x]=bad?NaN:K2?Math.hypot(s1,s2):norm?(ws?s1/ws:NaN):s1}
+  if((y&15)===0&&performance.now()-last>100){last=performance.now();prog(y/H);await new Promise(res=>setTimeout(res,0))}}
+ return out}
+SRF.filter=srFilter;
+function srKernelHTML(f,k,K){const F=SR_FILT[f];
+ if(F.ord)return `<div class="muted" style="font-size:12px">Não usa pesos: ordena os ${k*k} valores da janela ${k} × ${k} e escolhe ${F.ord==='median'?'o do meio':'o mais frequente'}.</div>`;
+ const g=(M,lab)=>`<div><div class="muted" style="font-size:11px">${lab}</div><table class="srK" style="border-collapse:collapse;font:12px ui-monospace,monospace">${Array.from({length:k},(_,y)=>`<tr>${Array.from({length:k},(_,x)=>{const i=y*k+x,v=M[i];return`<td style="border:1px solid #d0d7de;padding:0;text-align:center;background:${v>0?'#ddf4ff':v<0?'#ffebe9':'#fff'}">${F.edit?`<input data-kw="${i}" value="${v}" style="width:38px;border:0;text-align:center;background:transparent;font:inherit" aria-label="peso linha ${y+1} coluna ${x+1}">`:`<span style="display:inline-block;min-width:30px;padding:3px 2px">${v}</span>`}</td>`}).join('')}</tr>`).join('')}</table></div>`;
+ const sum=K.reduce((a,b)=>a+b,0);
+ return `<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">${g(K,F.K2?'Gx (bordas verticais)':'Pesos')}${F.K2?g(F.K2,'Gy (bordas horizontais)'):''}<div class="muted" style="font-size:12px;max-width:220px">Soma dos pesos: <b>${fmt(sum,2)}</b>${F.norm||(f==='custom'&&sum)?` · o resultado é dividido por ${fmt(sum,2)}`:''}.</div></div>`}
+async function srFilterDialog(){if(!needRaster())return;
+ const Ls=rasters().filter(L=>!L.ras.emb);let L=Ls.find(x=>x.id===S.active)||Ls[0];
+ let f=L.style.mode==='class'?'mode':'mean',k=3,K=SR_FILT[f].K?SR_FILT[f].K(k):null;
+ const body=`<div class="row"><label>Imagem</label><select id="sfL" style="flex:1">${Ls.map(x=>`<option value="${x.id}" ${x===L?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+ <div class="row"><label>Banda</label><select id="sfB" style="flex:1"></select></div>
+ <div class="row"><label>Filtro</label><select id="sfF" style="flex:1">${Object.entries(SR_FILT).map(([key,v])=>`<option value="${key}">${v.n}</option>`).join('')}</select><label style="min-width:0;margin-left:8px">Janela</label><select id="sfK"></select></div>
+ <p id="sfD" style="margin:4px 0 8px"></p><div id="sfKer"></div>
+ <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><figure style="margin:0"><canvas id="sfP0" width="192" height="192" style="border:1px solid #d0d7de;image-rendering:pixelated;display:block"></canvas><figcaption class="muted" style="font-size:11px">original (centro da vista)</figcaption></figure><figure style="margin:0"><canvas id="sfP1" width="192" height="192" style="border:1px solid #d0d7de;image-rendering:pixelated;display:block"></canvas><figcaption class="muted" style="font-size:11px">filtrada (prévia)</figcaption></figure></div>
+ <div class="row" style="margin-top:8px"><label>Nome</label><input id="sfN" type="text" style="flex:1"></div>`;
+ const v=await modal('Filtragem espacial',body,[{t:'Cancelar',v:null},{t:'Aplicar',primary:true,v:m=>({L:layerById(m.querySelector('#sfL').value),b:m.querySelector('#sfB').value,f,k,K:K&&K.slice(),name:m.querySelector('#sfN').value.trim()})}],m=>{
+  m.querySelector('.modal').style.minWidth='min(620px,96vw)';const q=s=>m.querySelector(s);let pv=0;
+  const bands=()=>{const X=layerById(q('#sfL').value),n=X.ras.names;q('#sfB').innerHTML=(n.length>1?`<option value="all">todas as bandas (${n.length})</option>`:'')+n.map((nm,b)=>`<option value="${b}">${esc(nm)}</option>`).join('');
+   if(n.length>1&&X.style.mode==='rgb')q('#sfB').value='all';else q('#sfB').value=String(X.style.band||0)};
+  const prev=()=>{const my=++pv;setTimeout(async()=>{if(my!==pv)return;const X=layerById(q('#sfL').value),R=X.ras,bv=q('#sfB').value,b=bv==='all'?(X.style.mode==='rgb'?X.style.rgb[0]:0):+bv;
+   const[cx,cy]=s2w(CW/2,CH/2);let c0=Math.floor((cx-R.x0)/R.rx)-48,r0=Math.floor((R.y0-cy)/R.ry)-48;c0=Math.max(0,Math.min(R.W-96,c0));r0=Math.max(0,Math.min(R.H-96,r0));const w=Math.min(96,R.W),h=Math.min(96,R.H);
+   const A=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)A[y*w+x]=R.bands[b][(r0+y)*R.W+c0+x];
+   const B=await srFilter(A,w,h,f,k,K,()=>{});if(my!==pv||!document.body.contains(m))return;
+   const cls=X.style.mode==='class'&&(f==='mode'||f==='median')?X.style:null;
+   for(const[id,M]of[['#sfP0',A],['#sfP1',B]]){const C=q(id),x=C.getContext('2d'),im=x.createImageData(w,h),vs=[...M].filter(t=>t===t).sort((a,b)=>a-b),lo=vs[Math.floor(vs.length*0.02)]??0,hi=vs[Math.floor(vs.length*0.98)]??1,ci=cls?rasClassIndex(cls):null;
+    for(let i=0;i<w*h;i++){const t=M[i];let rgb=[255,255,255];if(t===t){if(ci){const j=ci(t);const hx=j>=0?cls.classes[j].color:'#ffffff';rgb=[1,3,5].map(o=>parseInt(hx.slice(o,o+2),16))}else{const g=Math.max(0,Math.min(255,Math.round((t-lo)/((hi-lo)||1)*255)));rgb=[g,g,g]}}im.data.set([...rgb,255],i*4)}
+    C.width=w;C.height=h;C.style.width=Math.round(192*w/96)+'px';C.style.height=Math.round(192*h/96)+'px';x.putImageData(im,0,0)}},120)};
+  const upF=()=>{const F=SR_FILT[f];q('#sfK').innerHTML=F.k.map(n=>`<option value="${n}" ${n===k?'selected':''}>${n} × ${n}</option>`).join('');if(!F.k.includes(k)){k=F.k[0];q('#sfK').value=String(k)}
+   K=F.K?F.K(k):null;q('#sfD').textContent=F.d;q('#sfKer').innerHTML=srKernelHTML(f,k,K);const X=layerById(q('#sfL').value);q('#sfN').value=`${X.name} — ${F.n.replace(/ \(.*\)$/,'')} ${k}×${k}`;
+   q('#sfKer').querySelectorAll('[data-kw]').forEach(i=>i.oninput=()=>{const t=parseFloat(i.value.replace(',','.'));K[+i.dataset.kw]=isFinite(t)?t:0;const sum=K.reduce((a,b)=>a+b,0),el=q('#sfKer .muted:last-child');if(el)el.innerHTML=`Soma dos pesos: <b>${fmt(sum,2)}</b>${Math.abs(sum)>1e-12?` · o resultado é dividido por ${fmt(sum,2)}`:''}.`;prev()});prev()};
+  q('#sfF').value=f;q('#sfF').onchange=()=>{f=q('#sfF').value;upF()};q('#sfK').onchange=()=>{k=+q('#sfK').value;upF()};q('#sfL').onchange=()=>{bands();upF()};q('#sfB').onchange=prev;bands();upF()});
+ if(!v||!v.L)return;L=v.L;const R=L.ras,idx=v.b==='all'?R.names.map((_,b)=>b):[+v.b],F=SR_FILT[v.f];
+ const out=await rasBusy(`Filtrando (${F.n.toLowerCase()}, ${v.k} × ${v.k})…`,async prog=>{const o=[];for(let j=0;j<idx.length;j++)o.push(await srFilter(R.bands[idx[j]],R.W,R.H,v.f,v.k,v.K,p=>prog((j+p)/idx.length)));return o});
+ const N=addRasterLayer(v.name||L.name+' (filtrada)',{...gridOf(L),bands:out},idx.map(b=>R.names[b]),L.srcCrs,{});
+ const keep=(v.f==='mode'||v.f==='median'||v.f==='mean'||v.f==='gauss');
+ if(keep&&idx.length===R.names.length)for(const key of['mode','rgb','band','stretch','ramp','classes','method','srcRes','zeroNA'])if(L.style[key]!==undefined)N.style[key]=JSON.parse(JSON.stringify(L.style[key]));
+ if(!keep||idx.length===1&&L.style.mode!=='class'){N.style.mode='gray';N.style.band=0;N.style.stretch='p2'}
+ hist('filtro',{L:L.name,out:N.name,filtro:v.f,janela:v.k,pesos:v.K,bandas:idx.map(b=>R.names[b])});S.styleVer++;renderLayers();renderStyle();redraw();invalidateLayout();
+ toast(`Camada “${N.name}” criada. Compare com a original ligando e desligando as camadas.`,5000);return N}
+SRF.filterDialog=srFilterDialog;
+
+/* ================= 5. comparar classificadores e gama do SVM (semana 13) ================= */
+// Cada classificação supervisionada entra num quadro com método, parâmetros, amostras, exatidão e Kappa,
+// para comparar Random Forest, SVM e MaxVer sem anotar à mão. O quadro vive enquanto a página estiver aberta.
+const CMP=CL.cmp=CL.cmp||[];let cmpS=null,cmpA=null,cmpP=null;if(CL.svG===undefined)CL.svG=null;
+{const o=supChange;supChange=function(c,t){if(c==='svG'){const v=parseFloat(String(t.value).replace(',','.'));CL.svG=v>0?v:null;return true}return o.apply(this,arguments)}}
+{const o=supRunW;supRunW=function(fn,args){if(fn==='supRun'){args=args.slice();const m=args[0],d=args[7];if(m==='svm'&&CL.svG>0)args[9]={...args[9],gamma:CL.svG};
+  cmpP={m,trees:CL.trees,C:CL.svC,g:m==='svm'?(CL.svG>0?CL.svG:1/d):null,gdef:!(CL.svG>0),d}}return o.call(this,fn,args,...[].slice.call(arguments,2))}}
+{const o=supStep3;supStep3=function(){let h=o.apply(this,arguments);if(CL.smethod!=='svm')return h;
+ const obj=CL.unit==='obj',def=obj?'1 ÷ número de atributos':`1 ÷ ${CL.d} bandas = ${fmt(1/CL.d,3)}`;
+ return h.replace('maior = fronteiras mais ajustadas às amostras</span></div>',m=>m+`<div class="row"><label>Gama (γ) do núcleo</label><input type="number" data-c="svG" min="0" step="any" value="${CL.svG??''}" placeholder="${obj?'padrão':fmt(1/CL.d,3)}" style="width:70px" aria-label="Gama do núcleo RBF"><span class="muted">vazio = padrão (${def}). Maior = núcleo mais estreito: fronteiras mais sinuosas e risco de decorar as amostras. Menor = fronteiras mais suaves.</span></div>`)}}
+{const o=clsRender;clsRender=function(){
+ if(CL.sres&&CL.sres!==cmpS){cmpS=CL.sres;const r=CL.sres,p=cmpP||{};
+  CMP.push({n:CMP.length+1,m:r.name,unit:r.obj?'objeto':'pixel',par:p.m==='rf'?`${p.trees} árvores`:p.m==='svm'?`C = ${fmt(p.C,2)} · γ = ${fmt(p.g,3)}${p.gdef?' (padrão)':''}`:'—',nt:r.nt,nv:r.nv,oob:r.oob,oa:r.acc?r.acc.oa:null,k:r.acc?r.acc.kappa:null,oaP:null,kP:null,np:null,ms:r.ms});cmpA=CL.acc}
+ if(CL.acc&&CL.acc!==cmpA){cmpA=CL.acc;if(CL.acc.src!=='hold'&&CMP.length){const x=CMP.at(-1);x.oaP=CL.acc.a.oa;x.kP=CL.acc.a.kappa;x.np=CL.acc.a.n}}
+ return o.apply(this,arguments)}}
+const srLK=k=>k==null?'':k<0?'pior que o acaso':k<=0.2?'leve':k<=0.4?'razoável':k<=0.6?'moderada':k<=0.8?'substancial':'quase perfeita';
+function srCmpHTML(){if(!CMP.length)return'';const kk=x=>x.kP!=null?x.kP:x.k,best=CMP.reduce((b,x)=>kk(x)!=null&&(b==null||kk(x)>kk(b))?x:b,null),pc=v=>v==null?'—':fmt(v*100,1)+'%',kf=v=>v==null?'—':fmt(v,3);
+ const curto=m=>m.replace(/ \(núcleo RBF\)/,'').replace(/Máxima Verossimilhança \(MaxVer\)/,'MaxVer').replace(/Distância mínima.*/,'Dist. mínima'),hasO=CMP.some(x=>x.oob!=null),hasP=CMP.some(x=>x.kP!=null),R='text-align:right;white-space:nowrap';
+ return `<h5>Quadro de comparação (${CMP.length} ${CMP.length===1?'rodada':'rodadas'})</h5><table class="clt" style="width:100%;font-size:12px"><thead><tr><th>#</th><th>Classificador</th>${hasO?'<th title="Random Forest: exatidão fora da bolsa">OOB</th>':''}<th title="Validação com as amostras reservadas">Exatidão</th><th>Kappa</th>${hasP?'<th title="Avaliação com pontos de validação (passo 4)">Kappa pontos</th>':''}</tr></thead><tbody>${CMP.map(x=>`<tr${x===best&&CMP.length>1?' style="font-weight:600;background:#dafbe1"':''} title="${esc(`${x.par} · treino ${x.nt}, validação ${x.nv} · ${fmt(x.ms/1000,1)} s`)}"><td>${x.n}</td><td>${esc(curto(x.m))}${x.unit==='objeto'?' (obj.)':''}<div class="muted" style="font-size:11px;font-weight:400">${esc(x.par)}</div></td>${hasO?`<td style="${R}">${pc(x.oob)}</td>`:''}<td style="${R}">${pc(x.oa)}</td><td style="${R}" title="${srLK(x.k)}">${kf(x.k)}</td>${hasP?`<td style="${R}" title="${srLK(x.kP)}">${kf(x.kP)}</td>`:''}</tr>`).join('')}</tbody></table>
+ <p class="cltx muted" style="font-size:11px">Compare rodadas com as mesmas amostras e a mesma validação. ${best&&CMP.length>1?`Maior Kappa: rodada ${best.n} (${esc(curto(best.m))}), concordância ${srLK(kk(best))} (Landis e Koch, 1977). `:''}O CSV traz também amostras e tempo.</p>
+ <div class="clact"><button class="sm" data-srcmp="csv">Quadro (CSV)</button><button class="sm" data-srcmp="clr">Limpar o quadro</button></div>`}
+{const o=supResHTML;supResHTML=function(){return o.apply(this,arguments)+srCmpHTML()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-srcmp]');if(!b)return;
+ if(b.dataset.srcmp==='clr'){CMP.length=0;cmpS=CL.sres;clsRender();return}
+ const n=v=>v==null?'':String(Math.round(v*1e4)/1e4).replace('.',',');
+ download('comparacao_classificadores.csv',new Blob(['﻿rodada;classificador;unidade;parametros;treino;validacao;oob;exatidao_global;kappa;exatidao_pontos;kappa_pontos;n_pontos;tempo_s\r\n'+CMP.map(x=>[x.n,x.m,x.unit,x.par,x.nt,x.nv,n(x.oob),n(x.oa),n(x.k),n(x.oaP),n(x.kP),x.np||'',n(x.ms/1000)].join(';')).join('\r\n')+'\r\n'],{type:'text/csv'}))});
+
+/* ================= 6. detecção de mudanças entre duas datas e NBR (semana 14) ================= */
+// NBR na calculadora de índices (antes do item “Fórmula livre”)
+{const livre=IDX.LIVRE;delete IDX.LIVRE;IDX.NBR={f:'(NIR − SWIR2) / (NIR + SWIR2) — Razão Normalizada de Queimada (Key e Benson, 2006)',r:['NIR','SWIR2'],fn:(n,w)=>(n-w)/(n+w),ramp:'NDVI (vermelho–verde)'};IDX.LIVRE=livre}
+{const o=guessBand;guessBand=function(role){if(role==='SWIR2'){for(const L of rasters()){const c=srCols(L).find(c=>c.wl>=2000&&c.wl<=2400);if(c)return L.id+':'+c.b;
+  for(let b=0;b<L.ras.names.length;b++)if(/swir ?2|swir22|\bb12\b/i.test(L.ras.names[b]))return L.id+':'+b}return null}return o.apply(this,arguments)}}
+// classes de severidade do dNBR (USGS/FIREMON, Key e Benson, 2006) e limiares sugeridos para o dNDVI
+const DNBR_CL=[[-2,-0.25,'Rebrota alta (< −0,25)','#1a9850'],[-0.25,-0.1,'Rebrota baixa (−0,25 a −0,10)','#91cf60'],[-0.1,0.1,'Não queimado (−0,10 a 0,10)','#e0e0e0'],[0.1,0.27,'Severidade baixa (0,10 a 0,27)','#fee08b'],[0.27,0.44,'Severidade moderada-baixa (0,27 a 0,44)','#fdae61'],[0.44,0.66,'Severidade moderada-alta (0,44 a 0,66)','#f46d43'],[0.66,2.0001,'Severidade alta (> 0,66)','#a50026']];
+const DNDVI_CL=[[-2,-0.2,'Ganho forte de vegetação (< −0,20)','#1a9850'],[-0.2,-0.05,'Ganho de vegetação (−0,20 a −0,05)','#a6d96a'],[-0.05,0.05,'Sem mudança (−0,05 a 0,05)','#e0e0e0'],[0.05,0.2,'Perda de vegetação (0,05 a 0,20)','#fdae61'],[0.2,2.0001,'Perda forte de vegetação (> 0,20)','#d7191c']];
+const SR_CHG={dnbr:{n:'dNBR — queimadas',ix:'NBR',r2:'SWIR2',cl:DNBR_CL,fonte:'Classes de severidade do USGS (Key e Benson, 2006). Ajuste os limiares ao seu caso com dados de campo.'},
+ dndvi:{n:'dNDVI — perda ou ganho de vegetação',ix:'NDVI',r2:'Vermelho',cl:DNDVI_CL,fonte:'Limiares sugeridos para a aula, sem norma oficial: ajuste ao caso olhando as duas imagens.'}};
+{const o=rasClassify;rasClassify=function(L,s){s=s||L.style;const t=s.method==='dnbr'?DNBR_CL:s.method==='dndvi'?DNDVI_CL:null;if(!t)return o.apply(this,arguments);s.classes=t.map(([min,max,label,color])=>({min,max,label,color}));return s.classes}}
+function srBandFor(L,role){const cs=srCols(L),rng={NIR:[780,880],Vermelho:[620,700],SWIR2:[2000,2400]}[role];
+ if(cs.length&&cs.every(c=>c.wl)){const hit=cs.filter(c=>c.wl>=rng[0]&&c.wl<=rng[1]);if(hit.length)return(hit.find(c=>c.wl===842)||hit[0]).b}
+ const re={NIR:/nir|infra|\biv\b/i,Vermelho:/red|verm/i,SWIR2:/swir ?2|swir22|\bb12\b/i}[role];const i=L.ras.names.findIndex(n=>re.test(n));return i>=0?i:null}
+async function srChangeDialog(){const Ls=rasters().filter(L=>!L.ras.emb&&L.ras.names.length>=2);
+ if(Ls.length<2)return toast('A detecção de mudanças precisa de duas imagens com várias bandas, de datas diferentes (ex.: duas cenas Sentinel-2 do STAC).',7000);
+ const byDate=[...Ls].sort((a,b)=>String((a.stac&&a.stac.datetime)||'').localeCompare(String((b.stac&&b.stac.datetime)||'')));let ix='dnbr';
+ const sel=(id,L)=>`<select id="${id}" style="flex:1">${Ls.map(x=>`<option value="${x.id}" ${x===L?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
+ const body=`<p style="margin-top:0">Calcula o índice em cada data e a diferença <b>antes − depois</b>. Valores positivos indicam perda de vegetação ou área queimada; negativos, rebrota ou ganho.</p>
+ <div class="row"><label>Índice</label><select id="chI" style="flex:1">${Object.entries(SR_CHG).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></div>
+ <fieldset style="border:1px solid #d0d7de;border-radius:6px;padding:4px 10px;margin:6px 0"><legend>Antes</legend><div class="row"><label>Imagem</label>${sel('chA',byDate[0])}</div><div class="row"><label>NIR</label><select id="chA1" style="flex:1"></select><label id="chAl" style="min-width:0;margin-left:8px"></label><select id="chA2" style="flex:1"></select></div></fieldset>
+ <fieldset style="border:1px solid #d0d7de;border-radius:6px;padding:4px 10px;margin:6px 0"><legend>Depois</legend><div class="row"><label>Imagem</label>${sel('chB',byDate.at(-1))}</div><div class="row"><label>NIR</label><select id="chB1" style="flex:1"></select><label id="chBl" style="min-width:0;margin-left:8px"></label><select id="chB2" style="flex:1"></select></div></fieldset>
+ <div class="row"><label>Fator de escala</label><select id="chS" style="flex:1">${Object.entries(SCALES_SR).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div>
+ <p class="muted" id="chF" style="font-size:12px"></p><div class="row"><label>Nome</label><input id="chN" type="text" style="flex:1"></div>`;
+ const v=await modal('Detecção de mudanças entre duas datas',body,[{t:'Cancelar',v:null},{t:'Calcular',primary:true,v:m=>{const q=s=>m.querySelector(s).value;return{ix,A:layerById(q('#chA')),B:layerById(q('#chB')),a1:+q('#chA1'),a2:+q('#chA2'),b1:+q('#chB1'),b2:+q('#chB2'),sc:SCALES_SR[q('#chS')],name:q('#chN').trim()}}}],m=>{
+  m.querySelector('.modal').style.minWidth='min(600px,96vw)';const q=s=>m.querySelector(s);
+  const opts=(L,b)=>L.ras.names.map((n,i)=>`<option value="${i}" ${i===b?'selected':''}>${esc(n)}</option>`).join('');
+  const up=()=>{const C=SR_CHG[ix],A=layerById(q('#chA').value),B=layerById(q('#chB').value);q('#chAl').textContent=q('#chBl').textContent=C.r2;
+   q('#chA1').innerHTML=opts(A,srBandFor(A,'NIR'));q('#chA2').innerHTML=opts(A,srBandFor(A,C.r2));q('#chB1').innerHTML=opts(B,srBandFor(B,'NIR'));q('#chB2').innerHTML=opts(B,srBandFor(B,C.r2));
+   q('#chF').textContent=`${C.ix} = ${IDX[C.ix].f.split(' — ')[0]}. ${C.fonte}`;q('#chN').value=`d${C.ix} ${(A.stac&&A.stac.datetime||'').slice(0,10)||A.name} → ${(B.stac&&B.stac.datetime||'').slice(0,10)||B.name}`;
+   q('#chS').value='none'};
+  q('#chI').onchange=()=>{ix=q('#chI').value;up()};q('#chA').onchange=up;q('#chB').onchange=up;up()});
+ if(!v||!v.A||!v.B)return;if(v.A===v.B&&v.a1===v.b1&&v.a2===v.b2)return toast('Escolha imagens (ou bandas) diferentes para antes e depois.',5000);
+ const C=SR_CHG[v.ix],fn=IDX[C.ix].fn,[,k,off]=v.sc,G=gridOf(v.A),n=G.W*G.H;
+ const out=await rasBusy(`Calculando ${C.ix} nas duas datas…`,async prog=>{const a1=rasSampler(v.A,v.a1,G),a2=rasSampler(v.A,v.a2,G),b1=rasSampler(v.B,v.b1,G),b2=rasSampler(v.B,v.b2,G),zA=!!v.A.style.zeroNA,zB=!!v.B.style.zeroNA,d=new Float32Array(n);let last=performance.now();
+  const val=(x,z)=>x!==x||(z&&x===0)?NaN:x*k+off;
+  for(let i=0;i<n;i++){const p=fn(val(a1[i],zA),val(a2[i],zA)),q=fn(val(b1[i],zB),val(b2[i],zB)),r=p-q;d[i]=isFinite(r)?r:NaN;if((i&65535)===0&&performance.now()-last>120){last=performance.now();prog(i/n);await new Promise(res=>setTimeout(res,0))}}return d});
+ const N=addRasterLayer(v.name||'d'+C.ix,{...G,bands:[out]},['d'+C.ix],v.A.srcCrs,{});N.style.mode='class';N.style.band=0;N.style.method=v.ix;rasClassify(N);N.chg={ix:v.ix,antes:v.A.name,depois:v.B.name};
+ hist('mudanca',{indice:'d'+C.ix,antes:{L:v.A.name,nir:v.a1,b2:v.a2},depois:{L:v.B.name,nir:v.b1,b2:v.b2},escala:v.sc[0],out:N.name});S.styleVer++;renderLayers();renderStyle();redraw();invalidateLayout();
+ // quadro de áreas por classe
+ const ha=G.rx*G.ry/1e4,cnt=new Array(N.style.classes.length).fill(0),ci=rasClassIndex(N.style);let tot=0,sum=0;for(let i=0;i<n;i++){const x=out[i];if(x!==x)continue;tot++;sum+=x;const j=ci(x);if(j>=0)cnt[j]++}
+ await modal(`${esc('d'+C.ix)}: área por classe`,`<p style="margin-top:0">Camada criada: <b>${esc(N.name)}</b>. Média de d${C.ix}: <b>${fmt(tot?sum/tot:NaN,3)}</b> · ${fmt(tot)} pixels com dado (${fmt(tot*ha,1)} ha).</p>
+  <table class="clt" style="width:100%"><thead><tr><th></th><th>Classe</th><th>Área (ha)</th><th>%</th></tr></thead><tbody>${N.style.classes.map((c,j)=>`<tr><td><span style="display:inline-block;width:14px;height:14px;background:${c.color};border:1px solid #8c959f"></span></td><td>${esc(c.label)}</td><td style="text-align:right">${fmt(cnt[j]*ha,2)}</td><td style="text-align:right">${fmt(tot?cnt[j]/tot*100:0,1)} %</td></tr>`).join('')}</tbody></table>
+  <p class="muted" style="font-size:12px">${esc(C.fonte)} Nuvens e sombras numa das datas aparecem como falsa mudança: use cenas sem nuvem ou a máscara de nuvens da busca STAC. Para separar as áreas, use Raster › Vetorizar e a Estatística zonal.</p>`,[{t:'Quadro (CSV)',v:'csv'},{t:'Fechar',primary:true,v:null}],m=>{m.querySelector('.modal').style.minWidth='min(560px,94vw)'}).then(a=>{if(a==='csv')download(`${safeName(N.name)}_areas.csv`,new Blob(['﻿classe;area_ha;percentual\r\n'+N.style.classes.map((c,j)=>[c.label,String((cnt[j]*ha).toFixed(4)).replace('.',','),String((tot?cnt[j]/tot*100:0).toFixed(2)).replace('.',',')].join(';')).join('\r\n')+'\r\n'],{type:'text/csv'}))});
+ return N}
+SRF.change=srChangeDialog;
+
+/* ================= 7. atividades: prazo de entrega ================= */
+// O professor define o prazo ao criar a atividade; o aluno vê quanto falta; a entrega registra se foi no prazo;
+// a correção em lote mostra a situação de cada entrega e a leva para o CSV de notas.
+const srDt=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})};
+function srFalta(ms){const a=Math.abs(ms),h=a/36e5,txt=h<1?`${Math.max(1,Math.round(a/6e4))} min`:h<48?`${Math.round(h)} h`:`${Math.round(h/24)} dias`;return txt}
+function srSit(sub,due){if(!due||!sub||!sub.at)return null;const late=new Date(sub.at)-new Date(due);return late>0?{ok:false,t:`atrasada (${srFalta(late)})`}:{ok:true,t:'no prazo'}}
+let srDuePend;
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||!n.classList||!n.classList.contains('modal-bg'))continue;
+ // editor do professor: campo Prazo logo abaixo do nome do professor
+ const aeA=n.querySelector('#aeA');if(aeA&&!n.querySelector('#aeDue')){const A=S.activity||{},v=A.due?new Date(new Date(A.due)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
+  aeA.closest('.row').insertAdjacentHTML('afterend',`<div class="row"><label>Prazo de entrega</label><input id="aeDue" type="datetime-local" value="${v}" style="flex:1"><span class="muted" style="font-size:11px">opcional</span></div>`);
+  srDuePend=undefined;n.querySelector('.mf').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const t=b.textContent;if(/Aplicar|Salvar arquivo/.test(t)){const x=n.querySelector('#aeDue').value;srDuePend=x?new Date(x).toISOString():null}},true)}
+ // entrega do aluno: mostra o prazo e a situação
+ const acN=n.querySelector('#acN');if(acN&&S.activity&&S.activity.due){const late=new Date()-new Date(S.activity.due);
+  n.querySelector('.mb').insertAdjacentHTML('afterbegin',`<p class="${late>0?'':'clok'}" style="margin-top:0;${late>0?'color:#cf222e':''}">Prazo: <b>${esc(srDt(S.activity.due))}</b> · ${late>0?`encerrado há ${srFalta(late)}: a entrega será registrada como atrasada`:`faltam ${srFalta(-late)}`}.</p>`)}
+ // correção em lote: situação de cada entrega ao lado da data
+ if(/^Correção:/.test((n.querySelector('h3')||{}).textContent||'')&&typeof actGrades!=='undefined')n.querySelectorAll('.agD').forEach(b=>{const g=actGrades[+b.dataset.i];if(!g||!g.sub)return;const due=(S.activity&&S.activity.due)||g.sub.prazo||(g.o&&g.o.activity&&g.o.activity.due),st=srSit(g.sub,due);
+  if(st){const td=b.closest('tr').children[2];td.insertAdjacentHTML('beforeend',`<br><span style="color:${st.ok?'#1a7f37':'#cf222e'};font-weight:600">${st.t}</span>`)}})}}).observe(document.body,{childList:true});
+{const o=actRender;actRender=function(){if(srDuePend!==undefined&&S.activity){if(srDuePend)S.activity.due=srDuePend;else delete S.activity.due;srDuePend=undefined}
+ const r=o.apply(this,arguments),A=S.activity,sec=document.getElementById('actSec');
+ if(A&&A.due&&sec){const late=new Date()-new Date(A.due),sub=S.submission,st=srSit(sub,A.due);
+  sec.querySelector('.clact')?.insertAdjacentHTML('beforebegin',`<div style="font-size:12px;${!sub&&late>0?'color:#cf222e':''}">Prazo: ${esc(srDt(A.due))}${sub?(st?` · <b style="color:${st.ok?'#1a7f37':'#cf222e'}">entregue ${st.t}</b>`:''):late>0?' · encerrado':` · faltam ${srFalta(-late)}`}</div>`)}
+ return r}}
+// a entrega leva o prazo e a situação dentro do arquivo
+{const o=projPack;projPack=function(){const d=o.apply(this,arguments);if(d&&d.submission&&S.activity&&S.activity.due){d.submission={...d.submission,prazo:S.activity.due};const st=srSit(d.submission,S.activity.due);if(st){d.submission.no_prazo=st.ok;S.submission&&(S.submission.prazo=S.activity.due,S.submission.no_prazo=st.ok)}}return d}}
+// CSV de notas com prazo, situação e estado do arquivo da atividade (assinatura)
+{const o=download;download=function(name,blob){if(/_notas\.csv$/.test(name)&&typeof actGrades!=='undefined'&&actGrades.length){const G=actGrades.filter(g=>!g.err),crit=(G.find(g=>g.sc)||{}).sc,q=x=>`"${String(x??'').replace(/"/g,'""')}"`;
+  const hd=['aluno','matricula','turma','entrega','prazo','situacao',...(crit?crit.res.map((c,i)=>'C'+(i+1)):[]),'nota','arquivo','atividade'];
+  const rows=G.map(g=>{const due=(S.activity&&S.activity.due)||g.sub.prazo||(g.o&&g.o.activity&&g.o.activity.due),st=srSit(g.sub,due);return[q(g.sub.aluno||''),q(g.sub.matricula||''),q(g.sub.turma||''),q(g.sub.at?new Date(g.sub.at).toLocaleString('pt-BR'):''),q(due?srDt(due):''),q(st?st.t:''),...g.sc.res.map(x=>x.ok?mgN(x.pts,1):'0'),mgN(g.sc.nota,1),q(g.f),q(g.atv?g.atv.t:'')].join(';')});
+  blob=new Blob(['\ufeff'+hd.join(';')+'\r\n'+rows.join('\r\n')+'\r\n'],{type:'text/csv'})}
+ return o.call(this,name,blob)}}
+
+/* ================= 8. roteiros da disciplina ================= */
+// Passo a passo das práticas de cada semana num painel flutuante sobre o mapa, com atalho para a ferramenta de cada passo.
+// A configuração institucional (cartolab.config.json) pode trocar os roteiros: chave "roteiros", no mesmo formato.
+const ROT_PADRAO={titulo:'Sensoriamento Remoto e SIG — Agronomia',semanas:[
+ {s:1,t:'Atividade CAR — Etapa A: conhecendo o imóvel',p:[['Abrir o projeto-base ou o limite do imóvel','#bOpen'],['Acrescentar uma imagem de fundo: cena Sentinel-2 recente','#bStac'],['Conferir o SRC das camadas e anotar o datum (SIRGAS 2000) e a projeção','#mSrc'],['Medir área e perímetro do imóvel','#mMeasA'],['Comparar com a área declarada no CAR e anotar a diferença']]},
+ {s:2,t:'Atividade CAR — Etapa B: o CAR sobre a imagem',p:[['Abrir as camadas de APP, Reserva Legal, vegetação nativa e hidrografia','#bOpen'],['Dar a cada camada uma simbologia adequada (Propriedades › Simbologia)'],['Comparar as camadas declaradas com a imagem'],['Gerar as faixas de APP a partir da hidrografia','vec:cflo'],['Montar o quadro de áreas e conferir o percentual de Reserva Legal (art. 12)']]},
+ {s:3,t:'Atividade CAR — Etapa C: a planta',p:[['Ver o nível de processamento da cena (Propriedades › Informações)'],['Abrir o editor de layout','tab:lay'],['Incluir título, mapa, localização, legenda, escalas, norte, grade, SRC, quadro de áreas, fonte e autoria'],['Escolher escala e folha (A4 ou A3) e justificar'],['Verificar o mapa e corrigir as pendências','#bCheck2'],['Exportar em PDF','#bPDF'],['Entregar pela atividade do CartoLab']]},
+ {s:4,t:'Comportamento espectral',p:[['Carregar uma cena Sentinel-2 da área','#bStac'],['Abrir o perfil espectral','ras:spec'],['Marcar e nomear um ponto de soja, um de solo exposto e um de água'],['Comparar com o experimento da câmera e exportar o CSV']]},
+ {s:6,t:'Imagem digital e busca de cenas',p:[['Buscar cenas via STAC e ler os metadados (data, nuvens, nível)','#bStac'],['Ver o histograma e testar os realces (Propriedades › Simbologia)'],['Comparar cor natural e falsa cor','ras:compose'],['Fazer a Atividade CartoLab 1']]},
+ {s:7,t:'Escalas e sistemas de referência',p:[['Conferir o SRC do projeto (barra de status)','#mSrc'],['Medir distâncias e áreas','#mMeasD'],['Reprojetar e comparar áreas em fusos UTM diferentes']]},
+ {s:8,t:'Plano de amostragem',p:[['Pontos aleatórios dentro da área','vec:rndpoly'],['Ou uma grade regular','vec:grid'],['Preparar o mapa offline para o campo','#bCampo']]},
+ {s:9,t:'Aula de campo',p:[['Abrir a coleta de campo (GPS)','#bCampo'],['Registrar cada ponto com a classe observada e a foto'],['Enviar a coleta (.zip ou .cartolab)']]},
+ {s:10,t:'Projeto SIG da equipe',p:[['Abrir o limite da área e os pontos de campo','#bOpen'],['Juntar a coleta da equipe','#bMergeProj'],['Acrescentar a imagem e serviços web','#bWeb'],['Fazer a Atividade CartoLab 2']]},
+ {s:11,t:'Pré-processamento, realce e filtros',p:[['Recortar a imagem pela área','ras:clip'],['Montar composições falsa cor','ras:compose'],['Aplicar média, mediana e Sobel e comparar','ras:filt'],['Correção atmosférica simples, se a cena for de nível 1','ras:dos'],['Fazer a Atividade CartoLab 3']]},
+ {s:12,t:'Interpretação e índices',p:[['Calcular NDVI e SAVI','ras:index'],['Fatiar o NDVI em classes','ras:slice'],['Montar a chave de interpretação com o perfil espectral','ras:spec']]},
+ {s:13,t:'Classificação e exatidão',p:[['Abrir a classificação supervisionada','ras:cls'],['Coletar amostras (quadrados de um clique)'],['Classificar com Random Forest, SVM e MaxVer e comparar no quadro'],['Validar com os pontos de campo da semana 9 (passo 4)'],['Ligar o modo QGIS','#mQgisMode'],['Fazer a Atividade CartoLab 4']]},
+ {s:14,t:'Séries temporais, mudanças e queimadas',p:[['Montar a série temporal da safra','ras:ts'],['Ver o perfil temporal de pontos','ras:tsprof'],['Detectar mudanças ou queimadas (dNBR, dNDVI)','ras:chg']]},
+ {s:15,t:'Terreno, hidrologia, APP e Reserva Legal',p:[['Baixar ou abrir o MDE e analisar o terreno','ras:ter'],['Delimitar as microbacias','ras:hyd'],['APP e Reserva Legal','vec:cflo'],['Retomar a planta do CAR da semana 3','tab:lay'],['Fazer a Atividade CartoLab 5']]},
+ {s:16,t:'AHP, álgebra de mapas e interpolação',p:[['Análise multicritério (AHP)','ras:ahp'],['Calculadora raster','ras:calc'],['Interpolar os dados de solo (IDW)','ras:interp']]},
+ {s:17,t:'Cartografia temática e comunicação',p:[['Montar os mapas no layout','tab:lay'],['Verificar o mapa','#bCheck2'],['Gerar o mapa web interativo','#bWebMap'],['Exportar o projeto para o QGIS','#bQgz']]}]};
+const ROT_KEY='cartolab.roteiros';
+const rotState=()=>{try{return JSON.parse(localStorage.getItem(ROT_KEY)||'{}')}catch(e){return{}}},rotSave=o=>{try{localStorage.setItem(ROT_KEY,JSON.stringify(o))}catch(e){}};
+const rotData=()=>(typeof INST!=='undefined'&&INST&&INST.roteiros&&Array.isArray(INST.roteiros.semanas))?INST.roteiros:ROT_PADRAO;
+function rotGo(a){if(!a)return;document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));
+ if(a.startsWith('#')){const el=document.querySelector(a);if(el)el.click();return}const[k,v]=a.split(':');
+ if(k==='tab')return $(v==='lay'?'#tabLay':'#tabMap').click();const el=document.querySelector(`header [data-${k}="${v}"]`);if(el)el.click()}
+// painel flutuante sobre o mapa: arrasta pela barra de título, recolhe e lembra a posição; no celular vira uma faixa no rodapé
+{const st=document.createElement('style');st.textContent=`#rotPanel{position:fixed;z-index:61;width:310px;max-height:min(70vh,560px);display:flex;flex-direction:column;background:#fff;border:1px solid #d0d7de;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.22);font-size:13px}
+#rotPanel .rpH{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#f6f8fa;border-bottom:1px solid #eaeef2;border-radius:8px 8px 0 0;cursor:move;user-select:none;touch-action:none}
+#rotPanel .rpH b{flex:1;font-size:13px}#rotPanel .rpB{overflow:auto;padding:8px 10px}#rotPanel.min .rpB{display:none}#rotPanel.min .rpH{border-bottom:0;border-radius:8px}
+#rotPanel .rpH button{padding:1px 7px}
+@media (max-width:900px){#rotPanel{left:6px!important;right:6px;top:auto!important;bottom:40px;width:auto;max-height:45vh}#rotPanel .rpH{cursor:default}}`;document.head.append(st)}
+function rotPlace(el,st){if(innerWidth<900)return;const W=el.offsetWidth||310,H=el.offsetHeight||60,mt=$('#maptools'),cv0=$('#cv').getBoundingClientRect(),top0=mt?mt.getBoundingClientRect().bottom+8:cv0.top+8;
+ let x=st.x,y=st.y;if(x==null||y==null){x=cv0.left+12;y=top0}x=Math.max(0,Math.min(innerWidth-W,x));y=Math.max(0,Math.min(innerHeight-Math.min(H,60),y));el.style.left=x+'px';el.style.top=y+'px'}
+function rotRender(){let el=document.getElementById('rotPanel');const st=rotState();if(!st.open){if(el)el.remove();return}
+ const D=rotData(),W=D.semanas,cur=W.find(w=>w.s===st.w)||W[0],done=(st.d||{})[cur.s]||[],k=cur.p.filter((_,i)=>done[i]).length;
+ if(!el){el=document.createElement('section');el.id='rotPanel';el.setAttribute('aria-label','Roteiro da semana');document.body.append(el)}
+ el.classList.toggle('min',!!st.min);
+ el.innerHTML=`<div class="rpH" title="Arraste para mover"><b>Roteiro · semana ${cur.s} <span class="muted" style="font-weight:400">(${k}/${cur.p.length})</span></b><button class="sm" data-rot="m" title="${st.min?'Expandir':'Recolher'}" aria-label="${st.min?'Expandir o roteiro':'Recolher o roteiro'}">${st.min?'▢':'–'}</button><button class="sm" data-rot="x" title="Fechar o roteiro" aria-label="Fechar o roteiro">✕</button></div>
+  <div class="rpB"><select data-rot="w" style="width:100%" aria-label="Semana">${W.map(w=>`<option value="${w.s}" ${w===cur?'selected':''}>Semana ${w.s} — ${esc(w.t)}</option>`).join('')}</select>
+  <div class="muted" style="font-size:12px;margin:4px 0">${k} de ${cur.p.length} passos</div>
+  <ol style="margin:0;padding-left:0;list-style:none">${cur.p.map(([t,a],i)=>`<li style="display:flex;gap:6px;align-items:flex-start;padding:3px 0"><input type="checkbox" data-rot="c" data-i="${i}" ${done[i]?'checked':''} aria-label="Passo ${i+1} feito" style="margin-top:3px"><span style="flex:1${done[i]?';color:#57606a;text-decoration:line-through':''}">${i+1}. ${esc(t)}</span>${a?`<button class="sm" data-rot="go" data-a="${esc(a)}" title="Abrir a ferramenta">Abrir</button>`:''}</li>`).join('')}</ol>
+  <div class="muted" style="font-size:11px;margin-top:6px">${esc(D.titulo||'')}</div></div>`;
+ rotPlace(el,st)}
+// arrastar pela barra de título (mouse ou toque); a posição fica guardada
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('#rotPanel .rpH');if(!h||e.target.closest('button')||innerWidth<900)return;const el=h.parentElement,r=el.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+ h.setPointerCapture(e.pointerId);const mv=ev=>{const st={x:ev.clientX-dx,y:ev.clientY-dy};rotPlace(el,st)},up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);const st=rotState();st.x=parseFloat(el.style.left);st.y=parseFloat(el.style.top);rotSave(st)};
+ h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)});
+addEventListener('resize',()=>{const el=document.getElementById('rotPanel');if(el)rotPlace(el,rotState())});
+document.addEventListener('click',e=>{const b=e.target.closest('#rotPanel [data-rot]');if(!b)return;const st=rotState(),r=b.dataset.rot;
+ if(r==='x'){st.open=false;rotSave(st);rotRender()}else if(r==='m'){st.min=!st.min;rotSave(st);rotRender()}else if(r==='go'){rotGo(b.dataset.a);if(innerWidth<900){st.min=true;rotSave(st);rotRender()}}});
+document.addEventListener('change',e=>{const b=e.target.closest('#rotPanel [data-rot]');if(!b)return;const st=rotState();
+ if(b.dataset.rot==='w'){st.w=+b.value}else if(b.dataset.rot==='c'){const w=st.w||rotData().semanas[0].s;st.d=st.d||{};st.d[w]=st.d[w]||[];st.d[w][+b.dataset.i]=b.checked}rotSave(st);rotRender()});
+function rotOpen(){const st=rotState();st.open=true;st.min=false;rotSave(st);rotRender()}
+SRF.roteiros=rotOpen;
+{const h=$('#bHelp');if(h){const b=document.createElement('button');b.id='mRot';b.textContent='Roteiros da disciplina';h.after(b);b.onclick=()=>{document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));rotOpen()}}}
+rotRender();
+
+/* ================= 9. temperatura de superfície do Landsat (semanas 2 e 16) ================= */
+// Landsat Coleção 2 nível 2, banda ST_B10 (lwir11): K = ND × 0,00341802 + 149,0; °C = K − 273,15.
+// Pelo STAC o fator já vem aplicado (valores em kelvin); de arquivo, a banda vem em números digitais.
+const srIsTerm=n=>/lwir|st_b10|\bb10\b|therm|termal|térmica|^st$/i.test(String(n));
+async function srLstDialog(){if(!needRaster())return;
+ const opts=[];for(const L of rasters())L.ras.names.forEach((n,b)=>opts.push({L,b,n,t:srIsTerm(n)||srIsTerm(L.name)&&L.ras.names.length===1}));
+ const def=opts.find(o=>o.t)||opts[0];
+ const v=await modal('Temperatura de superfície (Landsat)',`<p style="margin-top:0">Converte a banda térmica do Landsat 8 ou 9 (Coleção 2, nível 2: banda <b>ST_B10</b>, ou <b>LWIR11</b> pelo STAC) em temperatura da superfície, em graus Celsius.</p>
+  <div class="row"><label>Banda térmica</label><select id="lsB" style="flex:1">${opts.map(o=>`<option value="${o.L.id}:${o.b}" ${o===def?'selected':''}>${esc(o.L.name)}${o.L.ras.names.length>1?' — '+esc(o.n):''}</option>`).join('')}</select></div>
+  <div class="row"><label>Valores da banda</label><select id="lsU" style="flex:1"><option value="auto">detectar</option><option value="dn">números digitais (arquivo ST_B10)</option><option value="k">kelvin (cena do STAC)</option></select></div><p id="lsI" class="muted" style="font-size:12px"></p>
+  <p class="muted" style="font-size:12px">É a temperatura da superfície (telhado, asfalto, solo, dossel), não a do ar. Nuvens aparecem muito frias: use cenas sem nuvem. Serve para comparar áreas da mesma cena, como ilhas de calor na cidade ou o solo exposto contra a lavoura.</p>`,
+  [{t:'Cancelar',v:null},{t:'Converter',primary:true,v:m=>({...bandOf(m.querySelector('#lsB').value),u:m.querySelector('#lsU').value})}],m=>{m.querySelector('.modal').style.maxWidth='600px';
+   const up=()=>{const x=bandOf(m.querySelector('#lsB').value),st=rasStats(x.L,x.b),u=st.mean>1000?'dn':st.mean>150&&st.mean<400?'k':st.mean>-60&&st.mean<90?'c':'?';
+    m.querySelector('#lsI').textContent=`Média da banda: ${fmt(st.mean,1)} → ${u==='dn'?'parecem números digitais do produto de nível 2.':u==='k'?'parecem valores em kelvin.':u==='c'?'parecem já estar em °C: confira antes de converter.':'não parecem temperatura: confira a banda.'}`};m.querySelector('#lsB').onchange=up;up()});
+ if(!v||!v.L)return;const st=rasStats(v.L,v.b),u=v.u==='auto'?(st.mean>1000?'dn':st.mean>150&&st.mean<400?'k':null):v.u;
+ if(!u)return toast('Os valores não parecem de uma banda térmica (nem números digitais, nem kelvin). Escolha a unidade à mão.',7000);
+ const A=v.L.ras.bands[v.b],out=new Float32Array(A.length),z=!!v.L.style.zeroNA;
+ for(let i=0;i<A.length;i++){const x=A[i];if(x!==x||(u==='dn'&&x===0)||(z&&x===0)){out[i]=NaN;continue}const K=u==='dn'?x*0.00341802+149.0:x;out[i]=K>150&&K<400?K-273.15:NaN}
+ const N=addRasterLayer(`Temperatura de superfície (°C) — ${v.L.name}`,{...gridOf(v.L),bands:[out]},['TST (°C)'],v.L.srcCrs,{});N.style.mode='gray';N.style.band=0;N.style.ramp='Térmica';N.style.stretch='p2';
+ hist('lst',{L:v.L.name,banda:v.L.ras.names[v.b],unidade:u,out:N.name});S.styleVer++;renderLayers();renderStyle();redraw();invalidateLayout();
+ const s2=rasStats(N,0);toast(`Temperatura de superfície: mínima ${fmt(s2.min,1)} °C, média ${fmt(s2.mean,1)} °C, máxima ${fmt(s2.max,1)} °C. Use o Identificar ou a Estatística zonal para comparar áreas.`,8000);return N}
+SRF.lst=srLstDialog;
+
+/* ================= 10. radar Sentinel-1 pelo STAC (semanas 2 e 14) ================= */
+// Coleção sentinel-1-rtc do Planetary Computer: retroespalhamento (gama zero) já corrigido do relevo.
+// A busca não filtra nuvens (o radar atravessa nuvens); ao carregar, VV e VH passam para decibéis
+// e uma composição VV, VH, VV − VH é montada para a visualização.
+if(STAC_CATS.pc&&!STAC_CATS.pc.pref.includes('sentinel-1-rtc'))STAC_CATS.pc.pref.push('sentinel-1-rtc');
+{const o=stacSearch;stacSearch=function(cat,col,bbg,d0,d1,cloud,max){if(/sentinel-1/i.test(col))cloud=100;return o.call(this,cat,col,bbg,d0,d1,cloud,max)}}
+function srS1Post(L){const R=L.ras,iv=R.names.findIndex(n=>/^vv$/i.test(n)),ih=R.names.findIndex(n=>/^vh$/i.test(n));if(iv<0&&ih<0)return false;
+ const dB=A=>{for(let i=0;i<A.length;i++){const x=A[i];A[i]=x>0?10*Math.log10(x):NaN}};
+ if(iv>=0){dB(R.bands[iv]);R.names[iv]='VV (dB)'}if(ih>=0){dB(R.bands[ih]);R.names[ih]='VH (dB)'}
+ if(iv>=0&&ih>=0){const a=R.bands[iv],b=R.bands[ih],d=new Float32Array(a.length);for(let i=0;i<a.length;i++)d[i]=a[i]-b[i];R.bands.push(d);R.names.push('VV − VH (dB)');L.style.mode='rgb';L.style.rgb=[iv,ih,R.bands.length-1];L.style.stretch='p2'}
+ else{L.style.mode='gray';L.style.band=iv>=0?iv:ih;L.style.stretch='p2'}
+ R.ver=rasNew();L._st=null;S.styleVer++;renderStyle();redraw();return true}
+SRF.s1=srS1Post;
+{const o=stacLoad;stacLoad=async function(cat,it){const r=await o.apply(this,arguments);
+ try{if(r&&r.L&&/sentinel-1/i.test(it.collection)&&srS1Post(r.L))setTimeout(()=>{const s=document.querySelector('#stS');if(s)s.insertAdjacentHTML('beforeend',`<div class="srLvl" style="background:#ddf4ff;color:#0969da;border:1px solid #0969da44;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px">◉ Radar: VV e VH convertidos para decibéis. Na composição, vermelho = VV, verde = VH, azul = VV − VH. Água lisa fica escura; vegetação densa reflete mais em VH; áreas urbanas ficam claras. As nuvens não aparecem.</div>`)},0);
+  if(r&&r.L&&r.L.ras.names.some(n=>/lwir/i.test(n)))setTimeout(()=>{const s=document.querySelector('#stS');if(s)s.insertAdjacentHTML('beforeend',`<div class="srLvl" style="background:#fff1e5;color:#bc4c00;border:1px solid #bc4c0044;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px">🌡 A banda térmica (LWIR11) está em kelvin. Use Raster › Temperatura de superfície para ter °C.</div>`)},0)}catch(e){console.warn(e)}
+ return r}}
+
+/* ================= 11. acesso do professor (ID e senha), atividade assinada e correção protegida ================= */
+// Sem servidor: a senha nunca é guardada. Dela se deriva (PBKDF2-SHA-256, 150 mil iterações, sal tirado do ID) uma chave
+// que (a) gera o verificador gravado na atividade, para provar quem é o dono, e (b) assina a atividade (HMAC-SHA-256).
+// Só o dono abre o editor e corrige; a correção exige a atividade do professor aberta e marca entregas com atividade alterada.
+const PRF_SS='cartolab.professor',PRF_LS='cartolab.professores',PRF_IT=150000;
+const prfEnc=t=>new TextEncoder().encode(t),prfHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),prfUnhex=h=>new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16)));
+const prfNid=id=>String(id||'').trim().toLowerCase();
+let PRF=(()=>{try{const o=JSON.parse(sessionStorage.getItem(PRF_SS)||'null');return o&&o.id&&o.bits?{id:o.id,bits:prfUnhex(o.bits)}:null}catch(e){return null}})();
+async function prfDerive(id,pw){const salt=await crypto.subtle.digest('SHA-256',prfEnc('cartolab-professor:'+prfNid(id))),km=await crypto.subtle.importKey('raw',prfEnc(pw),'PBKDF2',false,['deriveBits']);
+ return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:PRF_IT,hash:'SHA-256'},km,256))}
+async function prfVer(bits){const b=new Uint8Array(bits.length+11);b.set(bits);b.set(prfEnc('verificador'),bits.length);return prfHex(await crypto.subtle.digest('SHA-256',b))}
+const prfCanon=A=>JSON.stringify([A.v||1,A.title||'',A.author||'',A.text||'',A.steps||[],!!A.show,A.k||'',A.due||null,A.pid||'',A.created||''],null,0);
+async function prfSign(bits,A){const k=await crypto.subtle.importKey('raw',bits,{name:'HMAC',hash:'SHA-256'},false,['sign']);return prfHex(await crypto.subtle.sign('HMAC',k,prfEnc(prfCanon(A))))}
+const prfProfiles=()=>{try{return JSON.parse(localStorage.getItem(PRF_LS)||'{}')}catch(e){return{}}};
+async function prfOwns(A){if(!PRF||!A||!A.pid)return false;return prfNid(A.pid)===prfNid(PRF.id)&&A.ver===await prfVer(PRF.bits)}
+async function prfStamp(A){if(!PRF||!A)return;A.pid=PRF.id;A.ver=await prfVer(PRF.bits);A.sig=await prfSign(PRF.bits,A)}
+async function prfCheckSig(A){if(!A||!A.sig||!PRF)return null;return A.sig===await prfSign(PRF.bits,A)}
+function prfMenu(){const ed=$('#mActEdit'),gr=$('#mActGrade');let b=$('#mProf');
+ if(!b&&ed){b=document.createElement('button');b.id='mProf';ed.before(b);b.onclick=()=>{document.querySelectorAll('.menu.open').forEach(m=>m.classList.remove('open'));PRF?prfLogout():prfLogin()}}
+ if(b)b.textContent=PRF?`Professor: ${PRF.id} — sair`:'Entrar como professor…';if(ed)ed.style.display=PRF?'':'none';if(gr)gr.style.display=PRF?'':'none'}
+function prfLogout(){PRF=null;try{sessionStorage.removeItem(PRF_SS)}catch(e){}prfMenu();toast('Sessão de professor encerrada neste navegador.',3500)}
+async function prfLogin(motivo){if(!window.crypto||!crypto.subtle){toast('O acesso de professor precisa do CartoLab aberto por https (ou instalado).',6000);return false}
+ let o={id:'',pw:'',pw2:''};const P=prfProfiles();
+ const r=await modal('Entrar como professor',`${motivo?`<p style="margin-top:0">${esc(motivo)}</p>`:''}<div class="row"><label>ID do professor</label><input id="pfI" type="text" autocomplete="username" style="flex:1" placeholder="ex.: e-mail institucional ou SIAPE"></div>
+  <div class="row"><label>Senha</label><input id="pfP" type="password" autocomplete="current-password" style="flex:1"></div><div class="row" id="pfR2" style="display:none"><label>Repita a senha</label><input id="pfP2" type="password" autocomplete="new-password" style="flex:1"></div>
+  <p class="muted" id="pfN" style="font-size:12px">Use o mesmo ID e a mesma senha em qualquer computador: as atividades que você criar ficam ligadas a eles. A senha não é guardada e não pode ser recuperada; anote-a num lugar seguro.</p>`,
+  [{t:'Cancelar',v:null},{t:'Entrar',primary:true,v:'ok'}],m=>{const q=s=>m.querySelector(s),u=()=>{o={id:q('#pfI').value.trim(),pw:q('#pfP').value,pw2:q('#pfP2').value};const novo=o.id&&!P[prfNid(o.id)];q('#pfR2').style.display=novo?'':'none';
+   q('#pfN').innerHTML=novo?'<b>Primeiro acesso deste ID neste navegador.</b> Se você já criou atividades em outro computador, use exatamente o mesmo ID e a mesma senha. A senha precisa de pelo menos 8 caracteres e não pode ser recuperada.':'Use o mesmo ID e a mesma senha em qualquer computador. A senha não é guardada e não pode ser recuperada.'};m.addEventListener('input',u);u();setTimeout(()=>q('#pfI').focus(),50)});
+ if(!r)return false;if(!o.id||!o.pw){toast('Informe o ID e a senha.',4000);return false}
+ const nid=prfNid(o.id),novo=!P[nid];if(novo){if(o.pw.length<8){toast('A senha precisa de pelo menos 8 caracteres.',5000);return false}if(o.pw!==o.pw2){toast('As senhas não conferem.',4000);return false}}
+ geoBusy('Conferindo a senha…',0);let bits;try{bits=await prfDerive(o.id,o.pw)}finally{geoBusy(false)}const ver=await prfVer(bits);
+ if(!novo&&P[nid]!==ver){toast('Senha incorreta para este ID.',5000);return false}
+ if(novo){P[nid]=ver;try{localStorage.setItem(PRF_LS,JSON.stringify(P))}catch(e){}}
+ PRF={id:o.id,bits};try{sessionStorage.setItem(PRF_SS,JSON.stringify({id:o.id,bits:prfHex(bits)}))}catch(e){}prfMenu();toast(`Entrou como professor (${o.id}). A sessão vale até fechar esta aba.`,4500);return true}
+SRF.prof={login:prfLogin,logout:prfLogout,owns:prfOwns,state:()=>PRF&&PRF.id};
+// editor: só com professor logado, e só o dono edita uma atividade já criada
+{const o=actEditor;actEditor=async function(){if(!PRF&&!(await prfLogin('Criar e editar atividades é restrito ao professor.')))return;
+ const A=S.activity;if(A&&A.pid&&!(await prfOwns(A))){await modal('Atividade de outro professor',`<p>Esta atividade foi criada por <b>${esc(A.pid)}</b>. Só quem a criou pode editá-la, ver os valores esperados ou removê-la.</p><p class="muted">Se a atividade é sua, saia e entre de novo com o mesmo ID e a mesma senha usados para criá-la.</p>`,[{t:'Fechar',v:null,primary:true}]);return}
+ const r=await o.apply(this,arguments);if(S.activity&&S.activity!==A||S.activity&&!S.activity.sig){await prfStamp(S.activity);S.dirty=true}return r}}
+{const o=actExport;actExport=async function(){if(S.activity)await prfStamp(S.activity);return o.apply(this,arguments)}}
+// Novo projeto também fecha a atividade e a entrega (antes elas passavam para o projeto novo)
+{const o=newProject;newProject=async function(){const r=await o.apply(this,arguments);if(!S.layers.length&&(S.activity||S.submission)){S.activity=null;S.submission=null;actRender()}return r}}
+$('#mNew').onclick=newProject;
+// correção: professor logado, com a SUA atividade aberta; a assinatura de cada entrega é conferida
+{const o=actGrade;actGrade=async function(){if(!PRF&&!(await prfLogin('Corrigir entregas é restrito ao professor.')))return;const A=S.activity;
+ if(!A){const r=await modal('Abra a sua atividade antes de corrigir',`<p>A correção usa os critérios e o prazo da <b>sua</b> cópia da atividade, nunca os que vêm dentro das entregas. Abra o arquivo da atividade (ou o projeto com a solução) e depois escolha de novo <i>Atividade: corrigir entregas</i>.</p>`,[{t:'Cancelar',v:null},{t:'Abrir a atividade…',primary:true,v:'open'}]);if(r==='open')$('#bOpenProj').click();return}
+ if(A.pid&&!(await prfOwns(A)))return modal('Atividade de outro professor',`<p>A atividade aberta foi criada por <b>${esc(A.pid)}</b>. Entre com o ID e a senha de quem a criou para corrigir.</p>`,[{t:'Fechar',v:null,primary:true}]);
+ if(A.pid&&A.sig&&!(await prfCheckSig(A)))return modal('Atividade alterada',`<p>A atividade aberta neste projeto não confere com a assinatura: foi modificada fora do editor (por exemplo, é a cópia que veio dentro de uma entrega).</p><p>Abra o seu arquivo original da atividade, ou abra o editor e aplique de novo para assiná-la, e depois corrija.</p>`,[{t:'Fechar',v:null,primary:true}]);
+ if(!A.pid){const ok=await modal('Atividade sem dono',`<p>A atividade aberta foi criada antes do acesso de professor e não está assinada. Assinar agora com o seu ID (${esc(PRF.id)})?</p><p class="muted">As entregas feitas a partir do arquivo antigo aparecem como “sem assinatura”, mas são corrigidas normalmente com os seus critérios.</p>`,[{t:'Cancelar',v:false},{t:'Assinar e corrigir',primary:true,v:true}]);if(!ok)return;await prfStamp(A);S.dirty=true}
+ return o.apply(this,arguments)}}
+const prfSitAtv=async(g,A)=>{const a=g.o&&g.o.activity;if(!a)return{t:'sem atividade',c:'#9a6700'};if(!a.sig)return{t:'sem assinatura',c:'#9a6700'};
+ const same=a.pid&&prfNid(a.pid)===prfNid(A.pid);if(!same)return{t:'de outro professor',c:'#cf222e'};const ok=await prfCheckSig(a);return ok?{t:'original',c:'#1a7f37'}:{t:'alterada pelo aluno',c:'#cf222e'}};
+{const o=actGradeUI;actGradeUI=async function(){const A=S.activity;if(A)for(const g of actGrades){if(g.err)continue;try{g.atv=await prfSitAtv(g,A)}catch(e){g.atv=null}}return o.apply(this,arguments)}}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||!n.classList||!n.classList.contains('modal-bg'))continue;
+ if(!/^Correção:/.test((n.querySelector('h3')||{}).textContent||''))continue;const bad=actGrades.filter(g=>g.atv&&g.atv.c==='#cf222e').length;
+ n.querySelectorAll('.agD').forEach(b=>{const g=actGrades[+b.dataset.i];if(!g||!g.atv)return;b.closest('tr').children[0].insertAdjacentHTML('beforeend',`<br><span style="font-size:11px;color:${g.atv.c}" title="Situação do arquivo da atividade dentro da entrega">atividade ${esc(g.atv.t)}</span>`)});
+ const p=n.querySelector('.mb > p.muted');if(p)p.insertAdjacentHTML('afterend',`<p style="margin:4px 0;font-size:12px">Critérios e prazo da sua atividade aberta (${esc(S.activity?S.activity.title||'':'')}).${bad?` <b style="color:#cf222e">${bad} entrega(s) com a atividade alterada ou de outro professor</b>: a nota já usa os seus critérios, mas vale conversar com o aluno.`:''}</p>`)}}).observe(document.body,{childList:true});
+prfMenu();
+
+/* ================= menus ================= */
+srMenu('mosaic','dos','Correção atmosférica simples (DOS)…','DOS1 (complemento Semi-Automatic Classification)',srDosDialog);
+srMenu('compose','filt','Filtragem espacial (média, mediana, bordas)…','r.neighbors, r.mfilter (GRASS); filtros do SAGA',srFilterDialog);
+srMenu('tsprof','chg','Detecção de mudanças entre duas datas (dNDVI, dNBR)…','Raster calculator (dNBR); plugin Semi-Automatic Classification',srChangeDialog);
+srMenu('dos','lst','Temperatura de superfície (Landsat)…','Calculadora raster (ST_B10 × 0,00341802 + 149 − 273,15)',srLstDialog);
+srMenu('index','spec','Perfil espectral de pixels…','Perfil espectral (complementos Value Tool, Profile Tool)',()=>srSpecOpen(null));
+}
 </script>
 </body>
 </html>

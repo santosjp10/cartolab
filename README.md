@@ -35,6 +35,87 @@ Versão atual: **3.0.14**
 - Histórico de processamento exportável como script em Python ou R
 - Interface em português, com tradução parcial para espanhol e inglês (Ajuda › Idioma)
 
+## Novidades da versão 3.1
+
+### Ponte para o QGIS
+
+Recursos para o aluno passar do CartoLab ao QGIS com menos estranhamento.
+
+**1. Menu de contexto da camada.** Clique direito (ou toque longo no celular) numa camada do painel Camadas:
+Zoom para a camada · Abrir tabela de atributos (F6) · Alternar edição · Salvar edições ·
+Exportar › Salvar feições como… (GeoPackage, Shapefile, GeoJSON, KML) · Propriedades… · Renomear camada… · Remover camada.
+Os nomes são os do QGIS em português. Clique duplo na camada leva às Propriedades (painel Estilo da camada), como no QGIS.
+
+**2. Edição explícita, como no QGIS.** Botões **Alternar edição** (lápis) e **Salvar edições** na barra do mapa e no menu Editar.
+A camada em edição fica destacada em amarelo, com um lápis ao lado do nome.
+Ao desligar a edição com alterações, o programa pergunta: *Salvar edições*, *Descartar* ou *Cancelar*.
+*Descartar* devolve a camada ao estado da última vez em que foi salva.
+Desenhar, Editar geometria e editar uma célula da tabela ligam a edição sozinhos, com um aviso que explica o passo do QGIS.
+Só uma camada fica em edição por vez. Para editar outra com alterações pendentes, é preciso salvar ou descartar antes.
+
+**3. Janela Propriedades da camada, com as abas do QGIS.** Abre com clique duplo na camada ou pelo menu de contexto › Propriedades…
+- *Informações*: tipo, número de feições ou tamanho da imagem, campos, SRC de origem e do projeto, extensão.
+- *Fonte*: nome da camada, SRC de origem e do projeto, com o botão Conferir o SRC.
+- *Simbologia* e *Rótulos*: o mesmo painel Estilo da camada, dividido em duas abas. As alterações valem na hora.
+- *Campos*: lista de campos com Novo campo, Remover campo, Calculadora de campo e Calcular área.
+O painel lateral continua funcionando como antes. Criar, remover ou calcular campos, também pela tabela de atributos, liga a edição da camada, como no QGIS.
+
+**4. Caixa de ferramentas de processamento** (Ferramentas › Caixa de ferramentas, botão na barra do mapa ou Ctrl+Alt+T, como no QGIS).
+Lista os 75 algoritmos dos menus Geoprocessamento, Vetor e Raster, em grupos, com busca. A busca aceita o nome do CartoLab ou o nome do algoritmo no QGIS em inglês, como aparece nos tutoriais (ex.: *convex hull*, *clip*, *zonal statistics*). Guarda os 5 usados recentemente. A lista é montada a partir dos menus: um algoritmo novo num menu aparece sozinho na caixa.
+
+**5. SRC na barra de status.** Mostra o código EPSG e, com um clique, abre a conferência do SRC do projeto, como o botão do canto inferior direito do QGIS.
+
+**6. Modo QGIS** (Ferramentas › Modo QGIS; desligado por padrão, a escolha fica guardada no navegador).
+- Edição estrita: desenhar, editar vértices, mudar a tabela ou os campos só com a edição ligada antes em *Alternar edição*. No modo normal, a edição liga sozinha.
+- Caixa de ferramentas aberta ao lado do mapa (em telas largas).
+- Dicas “No QGIS:” nos botões principais, ao parar o mouse.
+- Etiqueta azul “Modo QGIS” no cabeçalho; um clique nela desliga o modo.
+
+**7. Classificação supervisionada: amostra com um clique.** Na etapa Amostras, a opção *Forma da amostra* oferece, além do polígono livre, quadrados de 2 × 2 (4), 3 × 3 (9), 4 × 4 (16), 5 × 5 (25) ou 6 × 6 (36) pixels. Um clique cria o quadrado centrado no ponto, alinhado à grade de pixels da imagem (sem pixels cortados) e empurrado para dentro junto às bordas. Uma prévia tracejada acompanha o cursor. Ctrl+Z desfaz a última amostra. No modo QGIS, a camada de amostras não exige ligar a edição antes, para não travar o passo a passo da classificação.
+
+Também: ao abrir um painel de ferramenta sobre o mapa (Classificação, Terreno, Hidrologia, Interpolação), a caixa de ferramentas se recolhe para não cobri-lo.
+
+**8. Atalho F6** abre a tabela de atributos da camada ativa, como no QGIS.
+
+**Correção:** cancelar com Esc a edição de uma célula da tabela gerava um erro interno (presente até a 3.0.14).
+
+### Ferramentas de sensoriamento remoto e da disciplina
+
+Pedidas pelo plano da disciplina Sensoriamento Remoto e SIG (2027/01), na ordem das semanas em que são usadas.
+
+**9. Nível de processamento das cenas** (semana 3). Na busca STAC, abaixo da coleção, aparece se ela é de nível 2 (reflectância de superfície, já corrigida), de nível 1 (topo da atmosfera, sem correção), radar ou cubo de dados. Ao carregar a cena, o aviso se repete e o nível fica nas Propriedades da camada › Informações. Para arquivos, o nível é reconhecido pelo nome (ex.: `MSIL1C`, `MSIL2A`, `L1TP`, `L2SP`).
+
+**10. Raster › Correção atmosférica simples (DOS)** (semana 3). Subtração do pixel escuro (Chavez, 1988): em cada banda, desconta o valor dos 0,01 %, 0,1 % ou 1 % pixels mais escuros, ou o mínimo; opção DOS1 (1 % de reflectância no objeto escuro). Cria uma camada nova e mostra, num gráfico por comprimento de onda, quanto foi descontado de cada banda, para ligar ao espalhamento de Rayleigh. Avisa quando a imagem já é de nível 2.
+
+**11. Perfil espectral do pixel** (semanas 4, 12 e 13). Raster › Perfil espectral de pixels, ou o botão *Perfil espectral* no Identificar. Gráfico do valor de cada banda pelo comprimento de onda, com as faixas do visível, do NIR e do SWIR e as bandas de absorção do vapor d’água; até 8 pontos com nome (soja, solo, água…); exporta CSV. O comprimento de onda é reconhecido nos nomes das bandas do STAC (BLUE, NIR, SWIR16…) e nos nomes B02…B12 (Sentinel-2) ou B1…B7 (Landsat).
+
+**12. Serviços web brasileiros.** Na lista de Serviços web entram o CNUC do MMA (unidades de conservação) e as massas d’água da ANA, além de IBGE, Embrapa, INPE e CAR, que já estavam. O acesso pelo navegador depende de o servidor liberar o CORS: teste cada um antes da aula.
+
+**13. Raster › Filtragem espacial** (semana 11). Média, gaussiano, mediana, moda (maioria, para limpar a classificação), passa-alta, Laplaciano, Sobel e núcleo personalizado, em janelas de 3 × 3, 5 × 5 ou 7 × 7. A janela mostra a matriz de pesos e uma prévia lado a lado (original e filtrada) do centro da vista. Filtra uma banda ou todas.
+
+**14. Classificação: quadro de comparação e gama do SVM** (semana 13). Cada classificação supervisionada entra num quadro com método, parâmetros, exatidão, Kappa e Kappa nos pontos de validação; a melhor rodada fica destacada; exporta CSV. No SVM, o gama (γ) do núcleo RBF pode ser ajustado; vazio usa o padrão 1 ÷ número de bandas.
+
+**15. Raster › Detecção de mudanças entre duas datas** (semana 14). dNBR (queimadas, com as classes de severidade do USGS) ou dNDVI (perda e ganho de vegetação): escolhe as bandas de cada data, calcula antes − depois, classifica e dá a área de cada classe em hectares (CSV). O NBR entrou também na calculadora de índices.
+
+**16. Atividades: prazo de entrega.** Ao criar a atividade, o professor pode definir o prazo. O aluno vê no painel da atividade quanto falta e, ao entregar, se a entrega será registrada como atrasada. O arquivo de entrega leva o prazo e a situação. Na correção em lote, cada entrega mostra *no prazo* ou *atrasada (tempo)*, e o CSV de notas ganha as colunas prazo e situação.
+
+**17. Ajuda › Roteiros da disciplina.** Painel flutuante sobre o mapa (arrasta pela barra de título, recolhe com –, lembra a posição; no celular fica numa faixa no rodapé) com o passo a passo das práticas de cada semana do plano (Atividade CAR, Atividades CartoLab 1 a 5, campo, classificação, mudanças…), com caixa para marcar o passo feito e um botão *Abrir* que leva à ferramenta. O progresso fica guardado no navegador. A configuração institucional (`cartolab.config.json`) pode trocar os roteiros pela chave `roteiros` (`{"titulo": "...", "semanas": [{"s": 1, "t": "...", "p": [["passo", "ação"], ...]}]}`; ação: `#idDoBotao`, `ras:chave`, `vec:chave` ou `tab:lay`).
+
+**18. Raster › Temperatura de superfície (Landsat)** (semanas 2 e 16). Converte a banda térmica do Landsat 8/9 Coleção 2 nível 2 em °C: ST_B10 de arquivo (números digitais × 0,00341802 + 149 − 273,15) ou LWIR11 do STAC (já em kelvin). Detecta a unidade pela média da banda.
+
+**19. Radar Sentinel-1 na busca STAC** (semanas 2 e 14). A coleção `sentinel-1-rtc` do Planetary Computer entra na lista; a busca não filtra nuvens; ao carregar, VV e VH passam para decibéis e a camada abre como composição VV, VH, VV − VH.
+
+**20. Acesso do professor (ID e senha).** Ferramentas › Entrar como professor. Só com o professor conectado aparecem *Atividade: criar ou editar* e *Atividade: corrigir entregas*. A senha não é guardada: dela se deriva uma chave (PBKDF2-SHA-256, 150 mil iterações, sal tirado do ID) que fica só na sessão da aba. O mesmo ID e a mesma senha valem em qualquer computador; no primeiro acesso de um ID num navegador, a senha é pedida duas vezes (mínimo de 8 caracteres). Não há recuperação de senha.
+- Toda atividade criada leva o ID do professor, um verificador da senha e uma assinatura (HMAC-SHA-256) do enunciado, das etapas, dos critérios e do prazo. Só o dono abre o editor de uma atividade já criada; outro professor, ou um aluno que crie o próprio acesso, recebe a mensagem “Atividade de outro professor”.
+- **Correção protegida:** só corrige com a atividade do professor aberta (sem ela, o CartoLab pede para abri-la) e recusa uma atividade aberta cuja assinatura não confere. A nota usa sempre os critérios e o prazo da cópia do professor.
+- **Atividade alterada:** cada entrega mostra se a atividade dentro dela está *original*, *alterada pelo aluno*, *sem assinatura* (arquivo antigo) ou *de outro professor*; o CSV de notas ganha a coluna `atividade`.
+- Limite: sem servidor, os critérios continuam dentro do arquivo da atividade (para o aluno poder usar *Conferir*); um aluno com conhecimento técnico consegue lê-los, mas não consegue alterá-los sem que a correção perceba.
+- Correção: *Novo projeto* agora também fecha a atividade e a entrega do projeto anterior.
+
+Todas as ferramentas novas aparecem na Caixa de ferramentas, com o nome equivalente no QGIS.
+
+O código novo está no fim do `index.html`, nos blocos `<script id="qgisPonte">` e `<script id="srFerramentas">` (cópias legíveis em `tools/qgis_ponte.js` e `tools/sr_ferramentas.js`). Depois de editar uma cópia legível, rode `python3 tools/montar.py` para atualizar o `index.html`.
+
 ## Instalar
 
 **No computador:** abra o endereço no Google Chrome ou no Microsoft Edge e clique em **Instalar** (no CartoLab ou no ícone da barra de endereço). O CartoLab ganha ícone na área de trabalho, abre em janela própria e funciona sem internet. Depois de instalado, arquivos `.cartolab`, `.geojson`, `.gpkg`, `.kml`, `.kmz`, `.gpx`, `.tif`, `.zip` e `.dxf` podem ser abertos com ele pelo menu *Abrir com* do sistema.
@@ -72,6 +153,8 @@ Para personalizar o CartoLab para uma instituição (nome e logotipo no layout, 
 | `index.html` | O aplicativo completo |
 | `manifest.webmanifest` | Nome, ícones e associações de arquivo para a instalação |
 | `sw.js` | Cópia offline e atualizações |
+| `tools/qgis_ponte.js`, `tools/sr_ferramentas.js` | Cópias legíveis dos blocos de código no fim do `index.html` |
+| `tools/montar.py` | Copia as cópias legíveis de `tools/` para dentro do `index.html` |
 | `malha_municipal_CartoLab.json` | Malha municipal do IBGE para os quadros de localização do layout (carregada automaticamente) |
 | `cartolab.config.json` | Opcional: configuração institucional |
 | `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Ícones do aplicativo |
