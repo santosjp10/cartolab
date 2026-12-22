@@ -1189,7 +1189,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='3.2.1';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.1.0';
+const APP_VERSION='3.2.2';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.1.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -4837,7 +4837,9 @@ const STAC_CATS={
 /* nomes comuns das bandas usadas no ensino, na ordem em que entram na camada */
 const STAC_ORDER=['coastal','blue','green','red','rededge','rededge1','rededge2','rededge3','nir','nir08','nir09','swir16','swir22','scl','qa_pixel'];
 const STAC_DEF=new Set(['blue','green','red','nir','nir08']);
-function stacBand(k,a){const eb=(a['eo:bands']||[])[0]||((a.bands||[])[0])||{},cn=(eb.common_name||eb['eo:common_name']||'').toLowerCase(),key=k.toLowerCase();
+function stacBand(k,a){const ebs=a['eo:bands']||a.bands||[],eb=ebs[0]||{},key=k.toLowerCase();let cn=(eb.common_name||eb['eo:common_name']||'').toLowerCase();
+ if(ebs.length>1)cn='rgb'; // imagem colorida pronta (visual/TCI): não é a banda do vermelho
+ if(cn==='quality')cn=''; // Brazil Data Cube: SCL e qa_pixel vêm com o nome comum "quality"; vale o nome do arquivo
  const map={b01:'coastal',b02:'blue',b03:'green',b04:'red',b05:'rededge1',b06:'rededge2',b07:'rededge3',b08:'nir',b8a:'nir08',b09:'nir09',b11:'swir16',b12:'swir22',scl:'scl',qa_pixel:'qa_pixel',coastal:'coastal',blue:'blue',green:'green',red:'red',nir:'nir',nir08:'nir08',swir16:'swir16',swir22:'swir22'};
  const c=cn||map[key]||map[key.replace(/^band_?/,'b')]||'';const gsd=a.gsd||eb.gsd||((a['raster:bands']||[])[0]||{}).spatial_resolution||null;return{cn:c==='nir'&&/8a/i.test(key)?'nir08':c,gsd,label:(eb.name&&eb.name!==k?eb.name+' · ':'')+(eb.description||a.title||k)}}
 const stacIsCOG=a=>a&&a.href&&(/image\/tiff|geotiff/i.test(a.type||'')||/\.tiff?($|\?)/i.test(a.href))&&!(a.roles||[]).some(r=>/thumbnail|overview|metadata/.test(r));
@@ -4860,7 +4862,7 @@ function stacBaseline(it){const p=it.properties||{},v=p['s2:processing_baseline'
  const m=[it.id,p['s2:product_uri'],p.Name].filter(Boolean).join(' ').match(/_N(\d{2})(\d{2})_/);return m?+(m[1]+'.'+m[2]):null}
 function stacCal(it,k,a){const rb=(a['raster:bands']||[])[0]||null,eb=(a['eo:bands']||[])[0]||{},p=it.properties||{},id=[it.id,it.collection].join(' ');
  let sc=rb&&rb.scale!=null?rb.scale:eb.scale??1,of=rb&&rb.offset!=null?rb.offset:eb.scale_add??0,nd=(rb&&rb.nodata)??eb.nodata,how='';
- const refl=/^B(0?[1-9]|8A|1[0-2])$/i.test(eb.name||k),cena=/l2a/i.test(id)&&/s2|sentinel-2/i.test(id)&&!/16d/i.test(id);
+ const refl=(a['eo:bands']||[]).length<2&&/^B(0?[1-9]|8A|1[0-2])$/i.test(eb.name||k),cena=/l2a/i.test(id)&&/s2|sentinel-2/i.test(id)&&!/16d/i.test(id);
  if(refl&&cena){const bl=stacBaseline(it);
   if(p['earthsearch:boa_offset_applied']===true){of=0;how='já descontado pelo catálogo'}
   else if(rb&&rb.offset!=null)how=of?'descontado, conforme o catálogo':'não se aplica, conforme o catálogo';
