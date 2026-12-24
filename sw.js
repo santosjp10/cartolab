@@ -1,7 +1,7 @@
 /* CartoLab — service worker
    Guarda uma cópia do aplicativo para uso offline e busca atualizações quando há internet.
    Ao publicar uma nova versão, altere VERSION (e APP_VERSION no index.html). */
-const VERSION = '4.1.0';
+const VERSION = '4.1.1';
 const CACHE = 'cartolab-' + VERSION + '-id2'; // -id2: renova o manifesto guardado
 const SHELL = [
   './',

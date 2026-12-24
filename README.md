@@ -6,7 +6,7 @@ Roda no navegador, inclusive em computadores antigos e no celular, e funciona se
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **4.1.0**
+Versão atual: **4.1.1**
 
 ## Funcionalidades
 
@@ -45,6 +45,7 @@ Versão atual: **4.1.0**
 - **Zero deixa de ser apagado em altitude, classes e índices.** Sem declaração do catálogo ou do arquivo, 0 só é "sem dado" em bandas ópticas, termais e de radar.
 - **STAC 1.1**: escala, deslocamento e sem dado lidos no novo formato. Antes, uma cena Landsat nesse formato entrava sem conversão para reflectância.
 - **Imagens com várias bandas** (cor verdadeira, NAIP) entram completas.
+- **GeoTIFF com 1 a 31 bits por pixel** (4.1.1): cenas Sentinel-2 do Planetary Computer gravadas com 15 bits, câmeras de 12 bits e máscaras de 1 bit.
 - **Avisos de lista cortada**: 400 camadas por vez nos serviços web e 300 cenas na busca STAC.
 - **Abrir pasta** aceita também GeoTIFF, JPEG 2000, HGT e GeoPackage. Arquivos de mesmo nome em subpastas diferentes, ou `area.shp` ao lado de `area.tif`, não se misturam mais.
 - **Chave de acesso** do catálogo só fica gravada se você marcar *lembrar neste computador*. A chave gravada por versões anteriores é apagada ao abrir a janela.
@@ -188,6 +189,7 @@ Antes de publicar uma versão que mexa na classificação ou na leitura de image
 ```
 node tools/testes/rodar.js
 node tools/testes/fontes.js
+node tools/testes/bits.js
 node tools/testes/cog.js
 node tools/testes/jp2.js PASTA
 ```
@@ -208,6 +210,7 @@ Depois de mudar `tools/wasm/nucleos.c`, recompile com `python3 tools/wasm/compil
 | `tools/testes/rodar.js` | Testes de regressão dos algoritmos de classificação, com cenas sintéticas de verdade conhecida |
 | `tools/testes/cog.js` | Teste da exportação COG (conferida pelo GDAL, se houver Python com rasterio e rio-cogeo) |
 | `tools/testes/fontes.js` | Testes das fontes de dados (WFS, OGC API, STAC e abertura de pastas), com servidores simulados |
+| `tools/testes/bits.js` | Teste da leitura de GeoTIFF com amostras compactadas, comparada ao GDAL |
 | `tools/testes/jp2.js` | Teste do georreferenciamento JPEG 2000, comparado ao do GDAL |
 | `tools/wasm/nucleos.c`, `tools/wasm/compilar.py` | Núcleos de classificação em C e o script que os compila para WebAssembly e os embute no `index.html` |
 | `malha_municipal_CartoLab.json` | Malha municipal do IBGE para os quadros de localização do layout (carregada automaticamente) |
