@@ -6,7 +6,7 @@ Roda no navegador, inclusive em computadores antigos e no celular, e funciona se
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **4.0.1**
+Versão atual: **4.1.0**
 
 ## Funcionalidades
 
@@ -35,6 +35,19 @@ Versão atual: **4.0.1**
 - Coleta de campo no celular: GPS, formulário por camada, fotos, trilha, mapa de fundo offline e envio para o computador
 - Histórico de processamento exportável como script em Python ou R
 - Interface em português, com tradução parcial para espanhol e inglês (Ajuda › Idioma)
+
+## Novidades da versão 4.1: fontes confiáveis
+
+- **WFS e OGC API Features completos.** Muitos servidores limitam cada resposta (por exemplo, a 1.000 feições). O CartoLab pede as páginas seguintes até o total ou o máximo escolhido. Quando falta alguma feição, mostra "recebidas X de Y", explica o motivo e acrescenta "(parcial)" ao nome da camada. Uma camada parcial não serve para somar áreas nem contar feições.
+- **Uma conexão por vez.** Uma resposta atrasada não aparece mais sob o endereço de outro servidor. A janela mostra os segundos de espera e permite cancelar. Trocar de catálogo STAC limpa as cenas do anterior.
+- **Cancelar interrompe a rede**, inclusive no meio de uma cena, de um mosaico ou de uma camada em páginas.
+- **Bandas do red edge com nomes próprios** (REDEDGE1, REDEDGE2 e REDEDGE3), também quando o catálogo usa um só nome para as três. A B8A do Planetary Computer passa a ser NIR (8A).
+- **Zero deixa de ser apagado em altitude, classes e índices.** Sem declaração do catálogo ou do arquivo, 0 só é "sem dado" em bandas ópticas, termais e de radar.
+- **STAC 1.1**: escala, deslocamento e sem dado lidos no novo formato. Antes, uma cena Landsat nesse formato entrava sem conversão para reflectância.
+- **Imagens com várias bandas** (cor verdadeira, NAIP) entram completas.
+- **Avisos de lista cortada**: 400 camadas por vez nos serviços web e 300 cenas na busca STAC.
+- **Abrir pasta** aceita também GeoTIFF, JPEG 2000, HGT e GeoPackage. Arquivos de mesmo nome em subpastas diferentes, ou `area.shp` ao lado de `area.tif`, não se misturam mais.
+- **Chave de acesso** do catálogo só fica gravada se você marcar *lembrar neste computador*. A chave gravada por versões anteriores é apagada ao abrir a janela.
 
 ## Novidades da versão 4.0: escala e novos recursos
 
@@ -174,6 +187,7 @@ Antes de publicar uma versão que mexa na classificação ou na leitura de image
 
 ```
 node tools/testes/rodar.js
+node tools/testes/fontes.js
 node tools/testes/cog.js
 node tools/testes/jp2.js PASTA
 ```
@@ -193,6 +207,7 @@ Depois de mudar `tools/wasm/nucleos.c`, recompile com `python3 tools/wasm/compil
 | `tools/montar.py` | Copia as cópias legíveis de `tools/` para dentro do `index.html` |
 | `tools/testes/rodar.js` | Testes de regressão dos algoritmos de classificação, com cenas sintéticas de verdade conhecida |
 | `tools/testes/cog.js` | Teste da exportação COG (conferida pelo GDAL, se houver Python com rasterio e rio-cogeo) |
+| `tools/testes/fontes.js` | Testes das fontes de dados (WFS, OGC API, STAC e abertura de pastas), com servidores simulados |
 | `tools/testes/jp2.js` | Teste do georreferenciamento JPEG 2000, comparado ao do GDAL |
 | `tools/wasm/nucleos.c`, `tools/wasm/compilar.py` | Núcleos de classificação em C e o script que os compila para WebAssembly e os embute no `index.html` |
 | `malha_municipal_CartoLab.json` | Malha municipal do IBGE para os quadros de localização do layout (carregada automaticamente) |

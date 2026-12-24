@@ -503,7 +503,7 @@ function parseDxf(text){const L=text.split(/\r?\n/),pr=[];for(let i=0;i+1<L.leng
   else if(e.t!=='SEQEND'&&e.t!=='VERTEX')skipped++}
  return{out,skipped}}
 
-function fileEntry(f){return{name:f.name,buf:null,file:f,async ab(){return this.buf||(this.buf=await this.file.arrayBuffer())},async text(){return this.file?await this.file.text():new TextDecoder().decode(this.buf)}}}
+function fileEntry(f){return{name:f.name,path:f.webkitRelativePath||f.name,buf:null,file:f,async ab(){return this.buf||(this.buf=await this.file.arrayBuffer())},async text(){return this.file?await this.file.text():new TextDecoder().decode(this.buf)}}}
 let missingDbf=[];
 function attachDbf(L,d){histProps(L,()=>{L.fields=d.fields;for(const f of L.feats)f.p=d.recs[f._i]||{}});S.dirty=true;S.dataVer++;S.styleVer++;
  const nUniq=fl=>new Set(L.feats.map(x=>x.p[fl.name])).size;const cf=autoClassField(L.fields,nUniq);if(cf&&L.gtype==='polygon'&&nUniq(cf)<=40){L.style.mode='cat';L.style.field=cf.name;L.style.palette='Uso da terra (sugestão)';L.style.classes=[];classifyCat(L)}
@@ -513,8 +513,14 @@ async function warnMissingDbf(){if(!missingDbf.length)return;const list=missingD
  const r=await modal('Tabela de atributos não encontrada',`<p>O shapefile <b>${esc(list.join(', '))}</b> foi aberto <b>sem o arquivo .dbf</b>, que guarda a tabela de atributos (as classes). Por isso o campo de classes aparece vazio.</p><p>O navegador só lê os arquivos que você seleciona; ele não busca sozinho os arquivos vizinhos, como faz o QGIS.</p><p>Para corrigir:</p><ul><li><b>Selecionar o .dbf agora</b>: escolha <code>${esc(list[0])}.dbf</code> (e o .cpg, se houver). A tabela é anexada à camada já aberta.</li><li>Da próxima vez, use <b>Abrir pasta</b>, ou selecione todos os arquivos do shapefile juntos (Ctrl+clique ou Ctrl+A), ou abra o .zip.</li></ul>`,[{t:'Agora não',v:false},{t:'Selecionar o .dbf agora',primary:true,v:true}]);
  if(r)$('#fDbf').click()}
 async function handleFiles(list){await handleFiles0(list);await warnMissingDbf()}
+/* junta os arquivos por pasta e nome (area.shp + area.dbf + area.prj). Quando o mesmo nome traz dois dados (area.tif e area.shp),
+   cada um vira um grupo, com os auxiliares. Um .json ou .txt ao lado de outro dado é metadado, não uma camada. */
+const FG_MAIN=['cartolab','tif','tiff','jp2','j2k','hgt','shp','geojson','dxf','kml','kmz','gpx','csv','gpkg'],FG_TXT=['json','txt'];
+function fileGroups(exp){const by={};for(const e of exp){const m=e.name.match(/^(.*)\.([^.]+)$/);if(!m)continue;const b=m[1],x=m[2].toLowerCase(),d=(e.path||e.name).replace(/[^\/]*$/,''),k=(d+'|'+b).toLowerCase();(by[k]=by[k]||{base:b})[x]=e}
+ const out={};let n=0;for(const g of Object.values(by)){const ps=FG_MAIN.filter(x=>g[x]);if(ps.length<2&&!(ps.length&&FG_TXT.some(x=>g[x]))){out[n++]=g;continue}
+  for(const x of ps){const h={base:g.base};for(const k in g)if(k!=='base'&&(k===x||!FG_MAIN.includes(k)&&!FG_TXT.includes(k)))h[k]=g[k];out[n++]=h}}return out}
 async function handleFiles0(list){let ents=[...list].map(fileEntry);const exp=[];const zx=async(buf,depth)=>{const z=await unzip(buf);for(const x of z){if(/\.zip$/i.test(x.name)&&depth<3){try{await zx(x.buf,depth+1)}catch(err){toast('Erro no ZIP interno '+x.name+': '+err.message,5000)}}else exp.push({name:x.name,buf:x.buf,async ab(){return this.buf},async text(){return new TextDecoder().decode(this.buf)}})}};for(const e of ents){if(/\.zip$/i.test(e.name)){try{await zx(await e.ab(),0)}catch(err){toast('Erro no ZIP: '+err.message,5000)}}else exp.push(e)}
- const groups={};for(const e of exp){const m=e.name.match(/^(.*)\.([^.]+)$/);if(!m)continue;const b=m[1],x=m[2].toLowerCase();(groups[b.toLowerCase()]=groups[b.toLowerCase()]||{base:b})[x]=e}
+ const groups=fileGroups(exp);
  for(const g of (typeof jp2Pick==='function'?await jp2Pick(Object.values(groups)):Object.values(groups))){try{histOpen(g);
   if(g.cartolab){loadProject(await projRead(g.cartolab));continue}
   if(g.tif||g.tiff){await openRaster(g);continue}
@@ -1066,7 +1072,9 @@ $('#selCrs').addEventListener('change',e=>{markStep('src');const v=e.target.valu
 function setTab(t){S.tab=t;$('#tabMap').classList.toggle('on',t==='map');$('#tabLay').classList.toggle('on',t==='layout');$('#mapView').style.display=t==='map'?'block':'none';$('#layoutView').style.display=t==='layout'?'block':'none';$('#main').classList.toggle('lay',t==='layout');if(t==='layout'){markStep('lay',true);if(!S.lay.els.length){H.flush();defaultLayout();H.cur=H.snap()}setTimeout(fitLayoutZoom,0);renderProps()}else setTimeout(resizeCanvas,0)}
 $('#tabMap').onclick=()=>setTab('map');$('#tabLay').onclick=()=>setTab('layout');
 $('#bAttr').onclick=()=>toggleAttr(!$('#attr').classList.contains('open'));
-$('#bOpenDir').onclick=()=>$('#fDir').click();$('#fDir').onchange=e=>{const fs=[...e.target.files].filter(f=>/\.(shp|shx|dbf|prj|cpg|geojson|json|kml|kmz|gpx|csv|dxf|zip)$/i.test(f.name));e.target.value='';if(!fs.length)toast('Nenhum shapefile, GeoJSON ou DXF nessa pasta.',4000);else handleFiles(fs)};
+$('#bOpenDir').onclick=()=>$('#fDir').click();$('#fDir').onchange=async e=>{const all=[...e.target.files];e.target.value='';const fs=all.filter(f=>!/^\./.test(f.name)&&/\.(shp|shx|dbf|prj|cpg|geojson|json|kml|kmz|gpx|csv|dxf|zip|gpkg|tif|tiff|tfw|jp2|j2k|j2w|hgt)$/i.test(f.name));if(!fs.length)return toast('Nenhum dado geográfico reconhecido nessa pasta.',5000);
+ const im=fs.filter(f=>/\.(tif|tiff|hgt)$/i.test(f.name)); // JP2: a janela do pacote Sentinel-2 já deixa escolher as bandas
+ if(im.length>8&&!await modal('Muitas imagens na pasta',`<p>A pasta tem <b>${im.length} imagens</b> (${fmt(im.reduce((a,f)=>a+f.size,0)/1048576,0)} MB) e ${fs.length-im.length} outro(s) arquivo(s). Abrir todas pode esgotar a memória do navegador.</p><p>Para escolher só algumas, use Arquivo › Abrir dados.</p>`,[{t:'Cancelar',v:false},{t:'Abrir todas',primary:true,v:true}]))return;handleFiles(fs)};
 $('#fDbf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const L=activeLayer();const dbf=fs.find(f=>/\.dbf$/i.test(f.name)),cpg=fs.find(f=>/\.cpg$/i.test(f.name));if(!dbf||!L)return toast('Selecione um arquivo .dbf.');if(!L.feats.length||L.feats[0]._i==null)return toast('Esta camada não veio de um shapefile.');
  try{const d=parseDbf(await dbf.arrayBuffer(),cpg?cpgEnc(await cpg.text()):null);const maxI=Math.max(...L.feats.map(f=>f._i));if(d.recs.length<=maxI&&!await modal('Conferir arquivo',`O .dbf tem ${d.recs.length} registros, mas a camada tem ${maxI+1} geometrias. Pode ser o arquivo errado. Anexar mesmo assim?`,[{t:'Cancelar',v:false},{t:'Anexar',primary:true,v:true}]))return;attachDbf(L,d)}catch(err){toast('Erro ao ler o .dbf: '+err.message,6000)}};
 $('#bOpen').onclick=()=>$('#fIn').click();$('#fIn').onchange=e=>{handleFiles(e.target.files);e.target.value=''};
@@ -1190,7 +1198,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='4.0.1';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.1.0';
+const APP_VERSION='4.1.0';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.1.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -1680,7 +1688,7 @@ function geoRun(d,prog){const PC=polygonClipping,o=d.opts||{},A=d.A||[],B=d.B||[
 let geoW=null,geoCur=null;
 function geoWorker(){if(geoW!==null)return geoW;try{const fns=[pip,ringProbe,depths,groupRings,dpRing,gcClean,gcMP,gcRings,gcArea,gcBB,gcCircle,gcCaps,gcUnion,gcBuffer,gcInside,gcEdges,gcSplit,gcArea2,geoRun].map(f=>f.toString()).join('\n');const src=document.getElementById('pclib').textContent+'\nconst gcOv='+gcOv.toString()+';\n'+fns+'\nonmessage=e=>{const d=e.data;try{const r=geoRun(d,p=>postMessage({id:d.id,prog:p}));postMessage({id:d.id,done:true,r})}catch(err){postMessage({id:d.id,err:String(err&&err.message||err)})}}';geoW=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){geoW=false}return geoW}
 function geoBusy(t,p){const b=$('#geoBusy');if(t===false){b.style.display='none';return}b.style.display='block';if(t)$('#gbT').textContent=t;$('#gbI').style.width=(p||0)+'%';$('#gbP').textContent=(p||0)+'%'}
-$('#gbC').onclick=()=>{if(geoW){geoW.terminate();geoW=null}if(geoCur){geoCur.rej(new Error('cancelada'));geoCur=null}geoBusy(false)};
+$('#gbC').onclick=()=>{if(geoW){geoW.terminate();geoW=null}if(geoCur){geoCur.rej(new Error('cancelada'));geoCur=null}NET.cancel();geoBusy(false)};
 function runGeo(title,op,A,B,gtA,opts){const strip=L=>L?L.map(f=>({g:f.g,p:f.p})):[];return new Promise((res,rej)=>{geoBusy(title,0);const d={id:Math.random(),op,A:strip(A),B:strip(B),gtA,opts};geoCur={rej};const w=geoWorker();
  const fin=()=>{geoBusy(false);geoCur=null};
  if(!w){setTimeout(()=>{try{res(geoRun(d,p=>geoBusy(null,p)))}catch(e){rej(e)}finally{fin()}},40);return}
@@ -5398,10 +5406,21 @@ const OGC_PRESETS=[
  ['https://geoserver.car.gov.br/geoserver/sicar/wfs','CAR — SICAR (limites dos imóveis, uma camada por estado)']];
 const ogcLS=k=>{try{return JSON.parse(localStorage.getItem('cartolab_'+k)||'null')}catch(e){return null}},ogcSS=(k,v)=>{try{localStorage.setItem('cartolab_'+k,JSON.stringify(v))}catch(e){}};
 /* acesso à rede com mensagem clara quando o servidor recusa o acesso direto do navegador (CORS) */
-async function ogcFetch(url,opt={}){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),opt.timeout||45000);let r;
- try{r=await fetch(url,{...opt,signal:ctl.signal})}catch(e){clearTimeout(t);if(e.name==='AbortError')throw new Error('o servidor demorou demais para responder');
-  throw new Error(location.protocol!=='https:'&&/^http:/.test(url)===false&&!navigator.onLine?'sem conexão com a internet':'não foi possível acessar o servidor. Ele pode estar fora do ar ou não permitir acesso direto pelo navegador (CORS). Nesse caso, abra o serviço no QGIS ou peça ao administrador para liberar o CORS')}
- clearTimeout(t);if(!r.ok)throw new Error(`o servidor respondeu com erro ${r.status}${r.statusText?' ('+r.statusText+')':''}`);return r}
+const NET={act:new Set(),gen:0,cancel(){this.gen++;for(const c of[...this.act]){c._why='cancel';c.abort()}}};
+/* para operações de várias etapas: guarda NET.gen no início e confere entre as etapas se o usuário cancelou */
+const netCheck=g=>{if(g!==NET.gen)throw new Error('operação cancelada')};
+/* opções além das do fetch: timeout (até o cabeçalho), corpo (até o fim da leitura), signal (troca de conexão) */
+async function ogcFetch(url,opt={}){const{timeout=45000,corpo=300000,signal=null,...rest}=opt,ctl=new AbortController();let t=setTimeout(()=>ctl.abort(),timeout),r;NET.act.add(ctl);
+ const sub=()=>{ctl._why='sub';ctl.abort()},fim=()=>{clearTimeout(t);NET.act.delete(ctl);if(signal)signal.removeEventListener('abort',sub)};if(signal){if(signal.aborted)sub();else signal.addEventListener('abort',sub)}
+ const err=e=>{if(ctl.signal.aborted||e.name==='AbortError')return new Error(ctl._why==='cancel'?'operação cancelada':ctl._why==='sub'?'conexão substituída por outra':'o servidor demorou demais para responder');
+  if(!navigator.onLine)return new Error('sem conexão com a internet');
+  if(location.protocol==='https:'&&/^http:/i.test(url))return new Error('o endereço usa http, e o navegador só permite https nesta página. Tente o mesmo endereço com https');
+  return new Error('não foi possível acessar o servidor. Ele pode estar fora do ar ou não permitir acesso direto pelo navegador (CORS). Nesse caso, abra o serviço no QGIS ou peça ao administrador para liberar o CORS')};
+ try{r=await fetch(url,{...rest,signal:ctl.signal})}catch(e){fim();throw err(e)}
+ clearTimeout(t);t=setTimeout(()=>{ctl.abort();fim()},corpo);
+ if(!r.ok){let x='';try{const m=(await r.text()).match(/<(?:\w+:)?(?:ExceptionText|ServiceException)[^>]*>([\s\S]*?)</);if(m)x=': '+m[1].trim().slice(0,200)}catch(e){}fim();throw new Error(`o servidor respondeu com erro ${r.status}${r.statusText?' ('+r.statusText+')':''}${x}`)}
+ for(const k of['text','json','arrayBuffer','blob']){const f=r[k].bind(r);r[k]=()=>f().catch(e=>{throw e instanceof SyntaxError?e:err(e)}).finally(fim)}
+ return r}
 const ogcKids=(el,n)=>el?[...el.children].filter(c=>c.localName===n):[],ogcKid=(el,n)=>ogcKids(el,n)[0]||null,ogcTxt=(el,n)=>{const k=n?ogcKid(el,n):el;return k?k.textContent.trim():''};
 const ogcAll=(el,n)=>el?[...el.getElementsByTagNameNS('*',n)]:[];
 function ogcBase(u){u=u.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;const U=new URL(u);for(const k of[...U.searchParams.keys()])if(/^(service|request|version|layers?|typenames?|typename|outputformat|f)$/i.test(k))U.searchParams.delete(k);return U.toString()}
@@ -5434,12 +5453,14 @@ function ogcParseWMTS(d,base){const root=d.documentElement,C=ogcKid(root,'Conten
   return{kind:'wmts',name:id,title:ogcTxt(l,'Title')||id,abs:ogcTxt(l,'Abstract'),bb,tpl,sets:links}});return{type:'WMTS',ver:'1.0.0',title:ogcTxt(ogcAll(root,'ServiceIdentification')[0],'Title'),layers}}
 function ogcZ(s,m,i){return Math.round(Math.log2(559082264.0287178/m.sd))}
 function ogcPrefix(s){const m=s.tms[0].id.match(/^(.*?)(\d+)$/);if(!m)return{ok:false};const p=m[1];return{ok:s.tms.every(t=>{const q=t.id.match(/^(.*?)(\d+)$/);return q&&q[1]===p&&+q[2]===ogcZ(s,t)}),p}}
-async function ogcOAPI(base){const b=base.replace(/\?.*$/,'').replace(/\/+$/,''),r=await ogcFetch(b+'/collections?f=json',{headers:{Accept:'application/json'}}),j=await r.json();if(!j.collections)throw new Error('a resposta não é uma OGC API Features');
- return{type:'OGC API',ver:'1.0',title:j.title||'',base:b,layers:j.collections.map(c=>({kind:'oapi',name:c.id,title:c.title||c.id,abs:c.description||'',bb:c.extent&&c.extent.spatial&&c.extent.spatial.bbox?c.extent.spatial.bbox[0]:null,items:((c.links||[]).find(l=>l.rel==='items'&&/json/.test(l.type||'json'))||{}).href||`${b}/collections/${encodeURIComponent(c.id)}/items`}))}}
-async function ogcConnect(url,type){const base=ogcBase(url),tries=type==='auto'?(/\/wfs\b/i.test(base)?['WFS','WMS','WMTS','OAPI']:/\/wmts\b/i.test(base)?['WMTS','WMS','WFS','OAPI']:['WMS','WFS','WMTS','OAPI']):[type];let last=null;
- for(const t of tries){try{if(t==='OAPI')return await ogcOAPI(base);const r=await ogcFetch(ogcURL(base,{SERVICE:t,REQUEST:'GetCapabilities'})),txt=await r.text(),d=ogcXml(txt),rn=d.documentElement.localName;
+/* endereço de um recurso da OGC API: resolve o relativo e repõe os parâmetros do endereço original (chave de acesso), só no mesmo servidor */
+function ogcOAURL(base,href,params={}){const B=new URL(base),U=new URL(href,base);if(U.origin===B.origin)for(const[k,v]of B.searchParams)if(!U.searchParams.has(k))U.searchParams.set(k,v);for(const[k,v]of Object.entries(params))if(v!=null)U.searchParams.set(k,v);return U.toString()}
+async function ogcOAPI(base,signal){const B=new URL(base);B.pathname=B.pathname.replace(/\/+$/,'').replace(/\/collections$/,'');const b=B.origin+B.pathname.replace(/\/+$/,''),root=b+'/'+B.search,r=await ogcFetch(ogcOAURL(root,b+'/collections',{f:'json'}),{headers:{Accept:'application/json'},signal}),j=await r.json();if(!j.collections)throw new Error('a resposta não é uma OGC API Features');
+ return{type:'OGC API',ver:'1.0',title:j.title||'',base:root,layers:j.collections.map(c=>({kind:'oapi',name:c.id,title:c.title||c.id,abs:c.description||'',bb:c.extent&&c.extent.spatial&&c.extent.spatial.bbox?c.extent.spatial.bbox[0]:null,items:ogcOAURL(root,((c.links||[]).find(l=>l.rel==='items'&&/json/.test(l.type||'json'))||{}).href||`${b}/collections/${encodeURIComponent(c.id)}/items`)}))}}
+async function ogcConnect(url,type,signal){const base=ogcBase(url),tries=type==='auto'?(/\/wfs\b/i.test(base)?['WFS','WMS','WMTS','OAPI']:/\/wmts\b/i.test(base)?['WMTS','WMS','WFS','OAPI']:['WMS','WFS','WMTS','OAPI']):[type];let last=null;
+ for(const t of tries){try{if(t==='OAPI')return await ogcOAPI(base,signal);const r=await ogcFetch(ogcURL(base,{SERVICE:t,REQUEST:'GetCapabilities'}),{signal}),txt=await r.text(),d=ogcXml(txt),rn=d.documentElement.localName;
    if(/WMS_Capabilities|WMT_MS_Capabilities/.test(rn))return ogcParseWMS(d,base);if(rn==='WFS_Capabilities')return ogcParseWFS(d,base);if(rn==='Capabilities'&&ogcAll(d,'TileMatrixSet').length)return ogcParseWMTS(d,base);last=new Error('resposta inesperada do servidor ('+rn+')')}
-  catch(e){last=e;if(/CORS|fora do ar|internet/.test(e.message))break}}throw last||new Error('serviço não reconhecido')}
+  catch(e){last=e;if(/demorou demais/.test(e.message)&&type==='auto')e.message+=`. O pedido foi de ${t}; se o serviço for de outro tipo, escolha-o ao lado do endereço`;if(/CORS|fora do ar|internet|https|demorou demais|cancelada|substituída/.test(e.message))break}}throw last||new Error('serviço não reconhecido')}
 /* ---------- WMS e WMTS como imagem de fundo (ao vivo, em tiles) ---------- */
 function ogcAsBasemap(cap,l,o={}){let url,max=20,attr=(cap.title||'')+' — '+l.title;
  if(l.kind==='wms'){const v13=cap.ver.startsWith('1.3');url=ogcURL(cap.get,{SERVICE:'WMS',VERSION:cap.ver,REQUEST:'GetMap',LAYERS:l.name,STYLES:o.style||'',FORMAT:cap.fmt,TRANSPARENT:'TRUE',[v13?'CRS':'SRS']:'EPSG:3857',WIDTH:256,HEIGHT:256,BBOX:'BBOXX'}).replace('BBOXX','{bbox-epsg-3857}');
@@ -5467,27 +5488,49 @@ function ogcBBgeo(bb){const tf=transformer(S.crs,{kind:'geo',datum:'WGS84'});let
 function ogcAxisFix(o,g){const pts=[];const scan=c=>{if(typeof c[0]==='number'){pts.push(c);return}for(const x of c)scan(x)};for(const f of o.features||[])if(f.geometry&&f.geometry.coordinates){scan(f.geometry.coordinates);if(pts.length>400)break}
  if(!pts.length||!g)return o;const pad=Math.max(g[2]-g[0],g[3]-g[1]),inn=(x,y)=>x>=g[0]-pad&&x<=g[2]+pad&&y>=g[1]-pad&&y<=g[3]+pad,a=pts.filter(p=>inn(p[0],p[1])).length,b=pts.filter(p=>inn(p[1],p[0])).length;
  if(b>a*2){const sw=c=>typeof c[0]==='number'?[c[1],c[0],...c.slice(2)]:c.map(sw);for(const f of o.features)if(f.geometry&&f.geometry.coordinates)f.geometry.coordinates=sw(f.geometry.coordinates)}return o}
-async function ogcFeatures(cap,l,bb,max){const g=bb?ogcBBgeo(bb):null;let all=[],url,pages=0;
+/* Devolve {feats,total,why}. total = feições que o servidor diz ter na área (null se não informa); why = por que faltou alguma.
+   O WFS pode limitar cada resposta (CountDefault): pede as páginas seguintes com STARTINDEX até o total ou o máximo do usuário. */
+async function ogcFeatures(cap,l,bb,max){const g=bb?ogcBBgeo(bb):null,gen=NET.gen;let R;
+ const prog=(n,t)=>geoBusy(`Baixando “${l.title}”: ${fmt(n)}${t?' de '+fmt(Math.min(t,max)):''} feições…`,t?Math.min(99,Math.round(n/Math.min(t,max)*100)):0),fimErr=e=>/cancelada/.test(e.message);
+ const coletor=()=>{const seen=new Set(),out=[];return{out,add(fs){const ks=[];let novas=0;for(const f of fs){const k=f.id!=null?String(f.id):JSON.stringify([f.geometry,f.properties]);ks.push(k);if(!seen.has(k)){out.push(f);novas++}}for(const k of ks)seen.add(k);return novas}}};
+ const num=o=>{const v=o.numberMatched??o.totalFeatures,n=v==null||v===''?NaN:+v;return Number.isFinite(n)&&n>=0?n:null};
  if(l.kind==='wfs'){const v=cap.ver.startsWith('2')?'2.0.0':cap.ver.startsWith('1.1')?'1.1.0':'1.0.0',ofmt=cap.json||'application/json';
-  const P={SERVICE:'WFS',VERSION:v,REQUEST:'GetFeature',[v==='2.0.0'?'TYPENAMES':'TYPENAME']:l.name,OUTPUTFORMAT:ofmt,[v==='2.0.0'?'COUNT':'MAXFEATURES']:max,SRSNAME:v==='1.0.0'?'EPSG:4326':'urn:ogc:def:crs:EPSG::4326'};
-  if(g)P.BBOX=v==='1.0.0'?g.join(','):[g[1],g[0],g[3],g[2],'urn:ogc:def:crs:EPSG::4326'].join(',');url=ogcURL(cap.get,P);
-  const r=await ogcFetch(url,{timeout:120000}),t=await r.text();let o;try{o=JSON.parse(t)}catch(e){throw new Error(/^\s*</.test(t)?'o servidor não devolveu GeoJSON: '+(t.match(/<(?:\w+:)?ExceptionText>([\s\S]*?)</)||[,'formato JSON não suportado por este WFS'])[1].trim():'resposta inválida')}
-  all=ogcAxisFix(o,g||l.bb).features||[]}
- else{url=ogcURL(l.items,{f:'json',limit:Math.min(max,1000),bbox:g?g.map(v=>+v.toFixed(7)).join(','):null});
-  while(url&&all.length<max&&pages<200){const r=await ogcFetch(url,{headers:{Accept:'application/geo+json'},timeout:120000}),o=await r.json();all.push(...(o.features||[]));pages++;geoBusy(`Baixando “${l.title}”: ${fmt(all.length)} feições…`,null);const nx=(o.links||[]).find(k=>k.rel==='next');url=nx&&nx.href&&(o.features||[]).length?nx.href:null}}
- return all.slice(0,max)}
-async function ogcAddVector(cap,l,bb,max){geoBusy(`Baixando “${l.title}”…`,0);let feats;try{feats=await ogcFeatures(cap,l,bb,max)}finally{geoBusy(false)}if(!feats.length)return toast('Nenhuma feição encontrada nesta área.',5000);
- const P=parseGeoJSON({type:'FeatureCollection',features:feats}),made=[];for(const[gt,fs]of Object.entries(P.byType)){await addLayer({name:l.title+(Object.keys(P.byType).length>1?` (${{point:'pontos',line:'linhas',polygon:'polígonos'}[gt]})`:''),gtype:gt,feats:fs,crs:{kind:'geo',datum:'WGS84'},note:`${cap.type} ${cap.title||''}`});const N=S.layers.find(x=>x.feats===fs);if(N){N.web={kind:l.kind,layer:l.name};made.push(N)}}
- toast(`${fmt(feats.length)} ${feats.length===1?'feição':'feições'} de “${l.title}”${feats.length>=max?` (limite de ${fmt(max)} atingido: aproxime o mapa ou aumente o limite)`:''}.`,6000);return made}
+  const P={SERVICE:'WFS',VERSION:v,REQUEST:'GetFeature',[v==='2.0.0'?'TYPENAMES':'TYPENAME']:l.name,OUTPUTFORMAT:ofmt,SRSNAME:v==='1.0.0'?'EPSG:4326':'urn:ogc:def:crs:EPSG::4326'};
+  if(g)P.BBOX=v==='1.0.0'?g.join(','):[g[1],g[0],g[3],g[2],'urn:ogc:def:crs:EPSG::4326'].join(',');
+  const get=async(start,sort)=>{const r=await ogcFetch(ogcURL(cap.get,{...P,[v==='2.0.0'?'COUNT':'MAXFEATURES']:max-start,STARTINDEX:start||null,SORTBY:sort||null}),{timeout:120000}),t=await r.text();
+   try{return JSON.parse(t)}catch(e){throw new Error(/^\s*</.test(t)?'o servidor não devolveu GeoJSON: '+(t.match(/<(?:\w+:)?(?:ExceptionText|ServiceException)[^>]*>([\s\S]*?)</)||[,'formato JSON não suportado por este WFS'])[1].trim():'resposta inválida')}};
+  const run=async sort=>{const C=coletor();let total=null,start=0,why='';
+   for(let p=0;p<1000;p++){let o;try{o=await get(start,sort)}catch(e){if(!start||fimErr(e))throw e;if(total!=null||start%100===0)why=e.message;break}
+    netCheck(gen);const fs=o.features||[],tm=num(o);if(tm!=null)total=Math.max(total||0,tm);const novas=C.add(fs);start+=fs.length;prog(C.out.length,total);
+    if(!fs.length||start>=max)break;if(!novas){if(total!=null||C.out.length%100===0)why='o servidor repete a mesma resposta: não entrega em páginas';break} // quantidade não redonda e sem total: a primeira resposta já era a camada inteira
+    // chegou ao total informado. Número redondo pode ser o limite do servidor, e não o total: confere pedindo mais uma página
+    if(total!=null&&start>=total&&!(start>=500&&start%100===0))break}
+   if(total!=null&&total<C.out.length)total=C.out.length;return{feats:C.out,total,why}};
+  R=await run(null);const falta=x=>x.feats.length<max&&(x.total!=null?x.feats.length<x.total:!!x.why);
+  if(falta(R)&&R.feats.length){// sem chave primária, o servidor só pagina com uma ordem explícita
+   const pr=R.feats[0].properties||{},k=Object.keys(pr).find(k=>pr[k]!=null&&typeof pr[k]!=='object');if(k)try{const r2=await run(k);if(r2.feats.length>R.feats.length)R=r2}catch(e){if(fimErr(e))throw e}}
+  if(!falta(R))R.why='';ogcAxisFix({features:R.feats},g||l.bb)}
+ else{const C=coletor();let total=null,why='',pages=0,url=ogcOAURL(cap.base||l.items,l.items,{f:'json',limit:Math.min(max,1000),bbox:g?g.map(v=>+v.toFixed(7)).join(','):null});
+  while(url&&C.out.length<max&&pages<1000){let o;try{const r=await ogcFetch(url,{headers:{Accept:'application/geo+json'},timeout:120000});o=await r.json()}catch(e){if(!pages||fimErr(e))throw e;why=e.message;break}
+   netCheck(gen);const tm=num(o);if(tm!=null)total=Math.max(total||0,tm);const novas=C.add(o.features||[]);pages++;prog(C.out.length,total);const nx=(o.links||[]).find(k=>k.rel==='next');url=nx&&nx.href&&novas?ogcOAURL(cap.base||url,new URL(nx.href,url).toString()):null}
+  R={feats:C.out,total,why}}
+ if(R.feats.length>max)R.feats.length=max;return R}
+/* texto do que chegou: “1.000 feições” ou “recebidas 1.000 de 25.000 feições: motivo” */
+function ogcCount(R,max){const n=R.feats.length,u=n===1?'feição':'feições';if(R.total!=null&&R.total>n)return{ok:false,t:`recebidas ${fmt(n)} de ${fmt(R.total)} feições: ${n>=max?'é o máximo escolhido; aumente-o ou reduza a área':R.why||'o servidor não entregou o restante'}`};
+ if(R.why)return{ok:false,t:`recebidas ${fmt(n)} ${u}, talvez não todas: ${R.why}`};
+ if(R.total==null&&n>=max)return{ok:false,t:`recebidas ${fmt(n)} ${u}, o máximo escolhido; pode haver mais na área`};return{ok:true,t:`${fmt(n)} ${u}`}}
+async function ogcAddVector(cap,l,bb,max){geoBusy(`Baixando “${l.title}”…`,0);let R;try{R=await ogcFeatures(cap,l,bb,max)}finally{geoBusy(false)}const feats=R.feats;if(!feats.length)return toast('Nenhuma feição encontrada nesta área.',5000);const C=ogcCount(R,max);
+ const P=parseGeoJSON({type:'FeatureCollection',features:feats}),made=[];for(const[gt,fs]of Object.entries(P.byType)){await addLayer({name:l.title+(Object.keys(P.byType).length>1?` (${{point:'pontos',line:'linhas',polygon:'polígonos'}[gt]})`:'')+(C.ok?'':' (parcial)'),gtype:gt,feats:fs,crs:{kind:'geo',datum:'WGS84'},note:`${cap.type} ${cap.title||''}`});const N=S.layers.find(x=>x.feats===fs);if(N){N.web={kind:l.kind,layer:l.name,ver:cap.ver,recebidas:feats.length,total:R.total,parcial:!C.ok,data:new Date().toISOString()};made.push(N)}}
+ toast(`“${l.title}”: ${C.t}.`,C.ok?6000:12000);made.cont=C;return made}
 /* ---------- diálogo ---------- */
-async function ogcDialog(){const saved=ogcLS('ogc_urls')||[],rec=[...new Set([...saved,...OGC_PRESETS.map(p=>p[0])])];let cap=null,sel=null;
+async function ogcDialog(){const saved=ogcLS('ogc_urls')||[],rec=[...new Set([...saved,...OGC_PRESETS.map(p=>p[0])])];let cap=null,sel=null,con=null;
  const body=`<div class="row"><label>Endereço</label><input id="ogU" type="text" list="ogL" style="flex:1" placeholder="https://servidor/geoserver/ows" value="${esc(saved[0]||'')}"><datalist id="ogL">${rec.map(u=>{const p=OGC_PRESETS.find(q=>q[0]===u);return`<option value="${esc(u)}">${esc(p?p[1]:'')}</option>`}).join('')}</datalist>
   <select id="ogT"><option value="auto">detectar</option><option value="WMS">WMS</option><option value="WMTS">WMTS</option><option value="WFS">WFS</option><option value="OAPI">OGC API Features</option></select><button class="pri" id="ogGo">Conectar</button></div>
   <div class="row muted" style="flex-wrap:wrap;gap:4px">Sugestões: ${OGC_PRESETS.map(p=>`<button class="sm" data-u="${esc(p[0])}" title="${esc(p[0])}">${esc(p[1].split(' — ')[0])}</button>`).join('')}</div>
   <div id="ogS" class="muted"></div><div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px"><div><input id="ogQ" type="text" placeholder="filtrar camadas…" style="width:100%;margin-bottom:4px;display:none"><div id="ogLy" style="max-height:330px;overflow:auto"></div></div><div id="ogD"></div></div>
   <p class="muted" style="margin-top:6px">WMS e WMTS trazem imagens prontas (mapas desenhados pelo servidor); WFS e OGC API Features trazem as feições com atributos, para analisar e exportar. O acesso depende de o servidor permitir requisições diretas do navegador (CORS).</p>`;
  await modal('Serviços web (WMS, WMTS, WFS, OGC API)',body,[{t:'Fechar',v:null}],m=>{m.querySelector('.modal').style.cssText+='min-width:min(980px,96vw);max-width:96vw';const q=s=>m.querySelector(s);
-  const list=()=>{const f=norm(q('#ogQ').value||'');q('#ogLy').innerHTML=cap.layers.length?cap.layers.map((l,i)=>({l,i})).filter(({l})=>!f||norm(l.title+' '+l.name).includes(f)).slice(0,400).map(({l,i})=>`<div class="ogI" data-i="${i}" style="padding:4px 6px;border-bottom:1px solid #eee;cursor:pointer${sel===i?';background:#ddf4ff':''}"><b>${esc(l.title)}</b><br><span class="muted" style="font-size:11px">${esc(l.name)}</span></div>`).join(''):'<p class="muted">O serviço não tem camadas.</p>'};
+  const list=()=>{const f=norm(q('#ogQ').value||'');const F=cap?cap.layers.map((l,i)=>({l,i})).filter(({l})=>!f||norm(l.title+' '+l.name).includes(f)):[];q('#ogLy').innerHTML=!cap?'':cap.layers.length?(F.length>400?`<p class="cltx" style="color:#9a6700;margin:4px 6px">Mostrando 400 de ${fmt(F.length)} camadas. Escreva no filtro acima para achar as demais.</p>`:F.length?'':'<p class="muted">Nenhuma camada com esse texto.</p>')+F.slice(0,400).map(({l,i})=>`<div class="ogI" data-i="${i}" style="padding:4px 6px;border-bottom:1px solid #eee;cursor:pointer${sel===i?';background:#ddf4ff':''}"><b>${esc(l.title)}</b><br><span class="muted" style="font-size:11px">${esc(l.name)}</span></div>`).join(''):'<p class="muted">O serviço não tem camadas.</p>'};
   const area=()=>`<div class="row"><label>Área</label><select id="ogA" style="flex:1"><option value="view">vista atual do mapa</option>${S.layers.filter(x=>x.gtype!=='raster'||x.ras).map(x=>`<option value="${x.id}">extensão de “${esc(x.name)}”</option>`).join('')}<option value="rect">desenhar um retângulo…</option>${sel!=null&&cap.layers[sel].kind!=='wms'?'<option value="all">sem filtro (toda a camada)</option>':''}</select></div>`;
   const detail=()=>{const l=cap.layers[sel];let h=`<h5 style="margin:2px 0">${esc(l.title)}</h5><p class="muted" style="font-size:11px;margin:0 0 6px">${esc(l.name)}${l.bb?` · ${l.bb.map(v=>(+v).toFixed(2)).join(', ')}`:''}</p>${l.abs?`<p style="font-size:12px;max-height:90px;overflow:auto;margin:0 0 6px">${esc(l.abs)}</p>`:''}`;
    if(l.kind==='wms')h+=`${l.styles&&l.styles.length>1?`<div class="row"><label>Estilo</label><select id="ogSt">${l.styles.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>`:''}<div class="clact" style="flex-wrap:wrap"><button class="sm pri" id="ogBM">Usar como imagem de fundo (ao vivo)</button></div><hr>${area()}<div class="row"><label>Largura da imagem</label><input id="ogPx" type="number" value="2048" min="256" max="8192" step="256" style="width:80px"> pixels</div><div class="clact"><button class="sm" id="ogR">Adicionar como camada raster</button></div><p class="muted" style="font-size:11px">A camada raster é uma imagem da área escolhida: entra no layout e no PDF e pode ser recortada, mas não se atualiza ao mover o mapa.</p>`;
@@ -5497,12 +5540,15 @@ async function ogcDialog(){const saved=ogcLS('ogc_urls')||[],rec=[...new Set([..
    const st=()=>q('#ogSt')?q('#ogSt').value:'';const err=e=>{geoBusy(false);q('#ogS').innerHTML=`<span style="color:#9a6700">${esc(e.message)}</span>`};
    if(q('#ogBM'))q('#ogBM').onclick=()=>{try{ogcAsBasemap(cap,l,{style:st()})}catch(e){err(e)}};
    if(q('#ogR'))q('#ogR').onclick=async()=>{try{const bb=await getBB();if(bb===undefined)return;geoBusy(`Baixando “${l.title}”…`,0);let L;try{L=await ogcWmsRaster(cap,l,bb,Math.max(256,Math.min(8192,+q('#ogPx').value||2048)),{style:st()})}finally{geoBusy(false)}q('#ogS').innerHTML=`<span class="clok">✓ Camada “${esc(L.name)}” criada (${L.ras.W} × ${L.ras.H} pixels de ${fmt(L.ras.rx,2)} m).</span>`}catch(e){err(e)}};
-   if(q('#ogV'))q('#ogV').onclick=async()=>{try{const bb=await getBB();if(bb===undefined)return;const r=await ogcAddVector(cap,l,bb,Math.max(1,+q('#ogMax').value||5000));if(r&&r.length)q('#ogS').innerHTML=`<span class="clok">✓ ${r.map(x=>`“${esc(x.name)}”: ${fmt(x.feats.length)} feições`).join('; ')}.</span>`}catch(e){err(e)}}};
+   if(q('#ogV'))q('#ogV').onclick=async()=>{try{const bb=await getBB();if(bb===undefined)return;const r=await ogcAddVector(cap,l,bb,Math.max(1,+q('#ogMax').value||5000));if(r&&r.length)q('#ogS').innerHTML=r.cont.ok?`<span class="clok">✓ ${r.map(x=>`“${esc(x.name)}”: ${fmt(x.feats.length)} feições`).join('; ')}.</span>`:`<span style="color:#9a6700"><b>Camada incompleta</b>: ${esc(r.cont.t)}. Não use para somar áreas ou contar feições.</span>`}catch(e){err(e)}}};
   q('#ogLy').onclick=e=>{const it=e.target.closest('.ogI');if(!it)return;sel=+it.dataset.i;list();detail()};q('#ogQ').oninput=list;
   m.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{q('#ogU').value=b.dataset.u;q('#ogGo').click()});
-  q('#ogGo').onclick=async()=>{const u=q('#ogU').value.trim();if(!u)return;q('#ogS').textContent='Conectando…';q('#ogLy').innerHTML='';q('#ogD').innerHTML='';sel=null;
-   try{cap=await ogcConnect(u,q('#ogT').value);ogcSS('ogc_urls',[u,...saved.filter(x=>x!==u)].slice(0,12));q('#ogS').innerHTML=`<span class="clok">✓ ${cap.type} ${esc(cap.ver)}${cap.title?' — '+esc(cap.title):''}: ${cap.layers.length} camada(s).</span>`;q('#ogQ').style.display=cap.layers.length>8?'':'none';list()}
-   catch(e){q('#ogS').innerHTML=`<span style="color:#9a6700">Não foi possível conectar: ${esc(e.message)}.</span>`}};
+  // uma conexão por vez: a nova interrompe a anterior, e uma resposta atrasada é descartada
+  q('#ogGo').onclick=async()=>{const u=q('#ogU').value.trim();if(!u)return;if(con)con.abort();const my=con=new AbortController(),t0=Date.now();cap=null;sel=null;q('#ogLy').innerHTML='';q('#ogD').innerHTML='';q('#ogQ').value='';q('#ogQ').style.display='none';
+   q('#ogS').innerHTML='Conectando… <span id="ogTm"></span> <button class="sm" id="ogX">Cancelar</button>';q('#ogX').onclick=()=>{my.abort();if(my===con)con=null;q('#ogS').textContent='Conexão cancelada.'};
+   const tk=setInterval(()=>{const e=my===con&&q('#ogTm');if(e&&document.body.contains(e))e.textContent=Math.round((Date.now()-t0)/1000)+' s';else clearInterval(tk)},1000);
+   try{const c=await ogcConnect(u,q('#ogT').value,my.signal);if(my!==con)return;con=null;cap=c;if(!/[?&][^=&]*(token|key|senha|passw|secret)[^=&]*=/i.test(u))ogcSS('ogc_urls',[u,...saved.filter(x=>x!==u)].slice(0,12));q('#ogS').innerHTML=`<span class="clok">✓ ${cap.type} ${esc(cap.ver)}${cap.title?' — '+esc(cap.title):''}: ${fmt(cap.layers.length)} camada(s).</span>`;q('#ogQ').style.display=cap.layers.length>8?'':'none';list()}
+   catch(e){if(my!==con)return;con=null;q('#ogS').innerHTML=`<span style="color:#9a6700">Não foi possível conectar: ${esc(e.message)}.</span>`}finally{clearInterval(tk)}};
   q('#ogU').addEventListener('keydown',e=>{if(e.key==='Enter')q('#ogGo').click()})})}
 
 /* ============ busca de imagens de satélite em catálogos STAC (v2.6) ============ */
@@ -5514,11 +5560,25 @@ const STAC_CATS={
 /* nomes comuns das bandas usadas no ensino, na ordem em que entram na camada */
 const STAC_ORDER=['coastal','blue','green','red','rededge','rededge1','rededge2','rededge3','nir','nir08','nir09','swir16','swir22','scl','qa_pixel'];
 const STAC_DEF=new Set(['blue','green','red','nir','nir08']);
-function stacBand(k,a){const ebs=a['eo:bands']||a.bands||[],eb=ebs[0]||{},key=k.toLowerCase();let cn=(eb.common_name||eb['eo:common_name']||'').toLowerCase();
- if(ebs.length>1)cn='rgb'; // imagem colorida pronta (visual/TCI): não é a banda do vermelho
+/* nome comum da banda. O padrão antigo usa "rededge" para as três bandas do Sentinel-2 (e, em alguns catálogos, também para a B8A):
+   o número vem do nome da banda, da chave do arquivo ou do comprimento de onda. A extensão eo 2.0 usa rededge071, 075 e 078. */
+function stacCN(cn,ks,wl){cn=(cn||'').toLowerCase();const t=ks.map(k=>String(k||'').toLowerCase());
+ const m0=cn.match(/^rededge0?(71|75|78)$/);if(m0)return{71:'rededge1',75:'rededge2',78:'rededge3'}[m0[1]];
+ if((cn==='nir'||cn==='rededge')&&t.some(k=>/^b?8a$/.test(k)||/(^|_)b8a$/.test(k)))return'nir08';
+ if(cn==='rededge'){for(const k of t){const m=k.match(/(?:^|_)b0?([567])$/);if(m)return'rededge'+(m[1]-4);const n=k.match(/red_?edge_?([123])$/);if(n)return'rededge'+n[1]}
+  if(wl>10)wl/=1000;if(wl>=0.69&&wl<0.72)return'rededge1';if(wl>=0.72&&wl<0.76)return'rededge2';if(wl>=0.76&&wl<0.80)return'rededge3'}
+ return cn}
+const stacBs=a=>a['eo:bands']||a.bands||[],stacEbCN=e=>e.common_name||e['eo:common_name']||'';
+function stacBand(k,a){const ebs=stacBs(a),eb=ebs[0]||{},key=k.toLowerCase();let cn=stacEbCN(eb).toLowerCase();
+ if(ebs.length>1)cn='rgb'; // arquivo com várias bandas (imagem colorida pronta, NAIP): não é a banda do vermelho
  if(cn==='quality')cn=''; // Brazil Data Cube: SCL e qa_pixel vêm com o nome comum "quality"; vale o nome do arquivo
  const map={b01:'coastal',b02:'blue',b03:'green',b04:'red',b05:'rededge1',b06:'rededge2',b07:'rededge3',b08:'nir',b8a:'nir08',b09:'nir09',b11:'swir16',b12:'swir22',scl:'scl',qa_pixel:'qa_pixel',coastal:'coastal',blue:'blue',green:'green',red:'red',nir:'nir',nir08:'nir08',swir16:'swir16',swir22:'swir22'};
- const c=cn||map[key]||map[key.replace(/^band_?/,'b')]||'';const gsd=a.gsd||eb.gsd||((a['raster:bands']||[])[0]||{}).spatial_resolution||null;return{cn:c==='nir'&&/8a/i.test(key)?'nir08':c,gsd,label:(eb.name&&eb.name!==k?eb.name+' · ':'')+(eb.description||a.title||k)}}
+ const c=stacCN(cn||map[key]||map[key.replace(/^band_?/,'b')]||'',[eb.name,key],eb.center_wavelength??eb['eo:center_wavelength']);const gsd=a.gsd||eb.gsd||((a['raster:bands']||[])[0]||{}).spatial_resolution||eb['raster:spatial_resolution']||a['raster:spatial_resolution']||null;return{cn:c,gsd,label:(eb.name&&eb.name!==k?eb.name+' · ':'')+(eb.description||a.title||k)}}
+const stacNm=c=>c.toUpperCase().replace(/^NIR08$/,'NIR (8A)');
+/* nomes das bandas de um arquivo com n bandas */
+function stacNames(k,a,n){const b=stacBand(k,a),ebs=stacBs(a);if(n===1)return[b.cn&&b.cn!=='rgb'?stacNm(b.cn):k];
+ if(/visual|tci|true_?color|preview/i.test(k)&&n<=4)return['VISUAL R','VISUAL G','VISUAL B','VISUAL A'].slice(0,n);
+ return Array.from({length:n},(_,j)=>{const e=ebs[j]||{},c=stacCN(stacEbCN(e),[e.name],e.center_wavelength??e['eo:center_wavelength']);return c?stacNm(c):e.name||e.description||`${k} ${j+1}`})}
 const stacIsCOG=a=>a&&a.href&&(/image\/tiff|geotiff/i.test(a.type||'')||/\.tiff?($|\?)/i.test(a.href))&&!(a.roles||[]).some(r=>/thumbnail|overview|metadata/.test(r));
 let stacTok={};
 async function stacSign(cat,col,href,tok){if(cat.sign){const k=col;if(!stacTok[k]||stacTok[k].exp<Date.now()+60000){const r=await ogcFetch(`https://planetarycomputer.microsoft.com/api/sas/v1/token/${encodeURIComponent(col)}`),j=await r.json();stacTok[k]={t:j.token,exp:Date.parse(j['msft:expiry'])||Date.now()+30*60000}}return href+(href.includes('?')?'&':'?')+stacTok[k].t}
@@ -5537,49 +5597,55 @@ function stacResample(g,G){if(g.W===G.W&&g.H===G.H&&Math.abs(g.x0-G.x0)<1e-6&&Ma
    Produtos L2A com linha de base 04.00 ou mais nova somam 1000 ao número digital (BOA_ADD_OFFSET = -1000). */
 function stacBaseline(it){const p=it.properties||{},v=p['s2:processing_baseline']??p['processing:version']??p.processorVersion;let n=parseFloat(v);if(Number.isFinite(n))return n;
  const m=[it.id,p['s2:product_uri'],p.Name].filter(Boolean).join(' ').match(/_N(\d{2})(\d{2})_/);return m?+(m[1]+'.'+m[2]):null}
-function stacCal(it,k,a){const rb=(a['raster:bands']||[])[0]||null,eb=(a['eo:bands']||[])[0]||{},p=it.properties||{},id=[it.id,it.collection].join(' ');
- let sc=rb&&rb.scale!=null?rb.scale:eb.scale??1,of=rb&&rb.offset!=null?rb.offset:eb.scale_add??0,nd=(rb&&rb.nodata)??eb.nodata,how='';
- const refl=(a['eo:bands']||[]).length<2&&/^B(0?[1-9]|8A|1[0-2])$/i.test(eb.name||k),cena=/l2a/i.test(id)&&/s2|sentinel-2/i.test(id)&&!/16d/i.test(id);
+function stacCal(it,k,a,j=0){const rb=(a['raster:bands']||[])[j]||null,eb=(a['eo:bands']||[])[j]||{},b1=(a.bands||[])[j]||{},p=it.properties||{},id=[it.id,it.collection].join(' ');
+ // STAC 1.1: raster:scale e raster:offset na banda, no arquivo ou herdados do item; nodata é campo comum
+ const dc=n=>rb&&rb[n]!=null?rb[n]:b1['raster:'+n]??a['raster:'+n]??p['raster:'+n]??null,scD=dc('scale'),ofD=dc('offset');
+ let sc=scD??eb.scale??1,of=ofD??eb.scale_add??0,nd=(rb&&rb.nodata)??eb.nodata??b1.nodata??a.nodata??p.nodata,how='';if(nd!=null)nd=Number(nd);
+ const refl=stacBs(a).length<2&&/^B(0?[1-9]|8A|1[0-2])$/i.test(eb.name||b1.name||k),cena=/l2a/i.test(id)&&/s2|sentinel-2/i.test(id)&&!/16d/i.test(id);
  if(refl&&cena){const bl=stacBaseline(it);
   if(p['earthsearch:boa_offset_applied']===true){of=0;how='já descontado pelo catálogo'}
-  else if(rb&&rb.offset!=null)how=of?'descontado, conforme o catálogo':'não se aplica, conforme o catálogo';
+  else if(ofD!=null)how=of?'descontado, conforme o catálogo':'não se aplica, conforme o catálogo';
   else{if(sc===1)sc=1e-4;if(bl==null)how='não verificado: a cena não informa a linha de base';else if(bl>=4){of=-1000*sc;how=`descontado pelo CartoLab (linha de base ${bl.toFixed(2).padStart(5,'0')})`}else how=`não se aplica (linha de base ${bl.toFixed(2).padStart(5,'0')})`}}
  return{sc,of,nd,how}}
-async function stacLoad(cat,it,keys,bb,o){const col=it.collection,cal=new Set(),bands=[],names=[],grids=[],tot=keys.length;let i=0;
- for(const k of keys){const a=it.assets[k],b=stacBand(k,a),msg=`Lendo ${b.cn||k} (${++i}/${tot})…`;geoBusy(msg,0);
-  const href=await stacSign(cat,col,a.href,o.tok),src=await stacRemote(href),info=await tiffRead(src,null,{info:true});
-  const ep=info.epsg||(it.properties['proj:epsg'])||((a['proj:code']||it.properties['proj:code']||'').match(/(\d+)$/)||[])[1];const crs=crsFromEPSG2(+ep);if(!crs)throw new Error(`a imagem está em um SRC não reconhecido (EPSG:${ep||'?'})`);
-  const win=rasWin(info.gt,crs,bb,info.W,info.H);if(!win)throw new Error('a cena não cobre a área escolhida');
-  const r=await tiffRead(src,p=>geoBusy(msg,Math.round(p*100)),{win});const C=stacCal(it,k,a),sc=C.sc,of=C.of,nd=C.nd??info.nodata??(b.cn==='scl'||b.cn==='qa_pixel'?null:0);if(C.how)cal.add(C.how);
-  const A=r.bands[0];for(let j=0;j<A.length;j++){const v=A[j];if(v!==v||(nd!=null&&v===nd)){A[j]=NaN;continue}if(sc!==1||of!==0)A[j]=v*sc+of}
-  const g=await rasWarp({W:r.W,H:r.H,bands:[A]},gtWin(info.gt,r),crs,b.cn==='scl'||b.cn==='qa_pixel'?'nearest':'bilinear',p=>geoBusy('Projetando…',Math.round(p*100)));
-  grids.push({g,b,k})}
+/* valor sem dado: o declarado no catálogo, senão o do arquivo. Sem declaração, 0 só é "sem dado" em bandas ópticas e termais;
+   em altitude, classes e índices, 0 é um valor (cota 0 m, classe 0). */
+function stacNoData(C,info,cn){return C.nd??info.nodata??(/^(coastal|blue|green|yellow|red|rededge\d?|nir\d*|swir\d*|cirrus|pan|lwir\d*|rgb|vv|vh|hh|hv)$/i.test(cn||'')?0:null)}
+/* aplica sem dado, escala e deslocamento. Com várias bandas, 0 só é "sem dado" quando todas são 0 (um zero isolado é cor). */
+function stacApply(bands,Cs,nds){const n=bands[0].length,m=bands.length,eq=(v,nd)=>v!==v||(nd!=null&&v===nd);
+ if(m>1&&nds.every(v=>v===0))for(let i=0;i<n;i++){let z=true;for(let b=0;b<m;b++){const v=bands[b][i];if(v===v&&v!==0){z=false;break}}if(z)for(let b=0;b<m;b++)bands[b][i]=NaN}
+ else for(let b=0;b<m;b++){const A=bands[b],nd=nds[b];for(let i=0;i<n;i++)if(eq(A[i],nd))A[i]=NaN}
+ for(let b=0;b<m;b++){const{sc,of}=Cs[b],A=bands[b];if(sc!==1||of!==0)for(let i=0;i<n;i++)A[i]=A[i]*sc+of}}
+async function stacLoad(cat,it,keys,bb,o){const col=it.collection,cal=new Set(),names=[],grids=[],tot=keys.length,gen=NET.gen;let i=0;
+ for(const k of keys){const b=stacBand(k,it.assets[k]),r=await stacReadAsset(cat,it,k,bb,o,`Lendo ${b.cn||k} (${++i}/${tot})…`);netCheck(gen);if(!r)throw new Error('a cena não cobre a área escolhida');if(r.how)cal.add(r.how);
+  r.g.bands.forEach((A,q)=>grids.push({g:{...r.g,bands:[A]},b,k,nm:r.names[q]}))}
  geoBusy(false);
  // grade comum: a de menor pixel; as demais bandas são reamostradas para ela
  const G=grids.reduce((a,x)=>x.g.rx<a.rx?x.g:a,grids[0].g),out=[];let mask=null;
- for(const x of grids){const A=stacResample(x.g,G);if(x.b.cn==='scl'&&o.cloud){mask=A.map(v=>[1,3,8,9,10].includes(v)?1:0)}else if(x.b.cn==='qa_pixel'&&o.cloud){mask=A.map(v=>v===v&&(v&(1|2|4|8|16))?1:0)}if((x.b.cn==='scl'||x.b.cn==='qa_pixel')&&o.cloud)continue;out.push(A);names.push(x.b.cn?x.b.cn.toUpperCase().replace('NIR08','NIR (8A)'):x.k)}
+ for(const x of grids){const A=stacResample(x.g,G);if(x.b.cn==='scl'&&o.cloud){mask=A.map(v=>[1,3,8,9,10].includes(v)?1:0)}else if(x.b.cn==='qa_pixel'&&o.cloud){mask=A.map(v=>v===v&&(v&(1|2|4|8|16))?1:0)}if((x.b.cn==='scl'||x.b.cn==='qa_pixel')&&o.cloud)continue;out.push(A);names.push(names.includes(x.nm)?`${x.nm} (${x.k})`:x.nm)}
+ if(!out.length)throw new Error('marque ao menos uma banda de imagem, além da máscara');
  let masked=0;if(mask)for(const A of out)for(let j=0;j<A.length;j++)if(mask[j]){if(A===out[0])masked++;A[j]=NaN}
  const p=it.properties,dt=(p.datetime||p.start_datetime||'').slice(0,10),tile=p['s2:mgrs_tile']||p['mgrs:utm_zone']&&(p['mgrs:utm_zone']+p['mgrs:latitude_band']+p['mgrs:grid_square'])||(p['landsat:wrs_path']?p['landsat:wrs_path']+'/'+p['landsat:wrs_row']:'')||'';
  const name=`${(p.platform||col).replace(/^sentinel-/i,'Sentinel-').replace(/^landsat-/i,'Landsat ')} ${dt}${tile?' '+tile:''}`;
  const L=addRasterLayer(name,{...G,bands:out},names,crsName(S.crs),{});const ix=n=>names.findIndex(x=>x===n);if(ix('RED')>=0&&ix('GREEN')>=0&&ix('BLUE')>=0){L.style.mode='rgb';L.style.rgb=[ix('RED'),ix('GREEN'),ix('BLUE')];L.style.stretch='p2'}
+ else if(ix('VISUAL R')>=0){const v=ix('VISUAL R');L.style.mode='rgb';L.style.rgb=[v,v+1,v+2];L.style.stretch='manual';L.style.mins=[0,0,0];L.style.maxs=[255,255,255]}
  L.stac={cat:cat.url,collection:col,item:it.id,datetime:p.datetime,cloud:p['eo:cloud_cover'],cal:[...cal].join('; ')};L.style.legendName=name;S.styleVer++;renderStyle();redraw();return{L,masked,n:out[0].length}}
 /* mosaico: várias cenas na mesma grade, preenchendo cada pixel com a primeira cena válida na ordem de prioridade */
-async function stacReadAsset(cat,it,k,bb,o,msg){const a=it.assets[k],b=stacBand(k,a);const href=await stacSign(cat,it.collection,a.href,o.tok),src=await stacRemote(href),info=await tiffRead(src,null,{info:true});
+async function stacReadAsset(cat,it,k,bb,o,msg){const a=it.assets[k],b=stacBand(k,a),qual=b.cn==='scl'||b.cn==='qa_pixel',gen=NET.gen;geoBusy(msg,0);const href=await stacSign(cat,it.collection,a.href,o.tok),src=await stacRemote(href),info=await tiffRead(src,null,{info:true});
  const ep=info.epsg||(it.properties['proj:epsg'])||((a['proj:code']||it.properties['proj:code']||'').match(/(\d+)$/)||[])[1];const crs=crsFromEPSG2(+ep);if(!crs)throw new Error(`a imagem está em um SRC não reconhecido (EPSG:${ep||'?'})`);
- const win=rasWin(info.gt,crs,bb,info.W,info.H);if(!win)return null;const r=await tiffRead(src,p=>geoBusy(msg,Math.round(p*100)),{win});const C=stacCal(it,k,a),sc=C.sc,of=C.of,nd=C.nd??info.nodata??(b.cn==='scl'||b.cn==='qa_pixel'?null:0);
- const A=r.bands[0];for(let j=0;j<A.length;j++){const v=A[j];if(v!==v||(nd!=null&&v===nd)){A[j]=NaN;continue}if(sc!==1||of!==0)A[j]=v*sc+of}
- return{g:await rasWarp({W:r.W,H:r.H,bands:[A]},gtWin(info.gt,r),crs,b.cn==='scl'||b.cn==='qa_pixel'?'nearest':'bilinear',null),b,how:C.how}}
-async function stacMosaic(cat,its,cns,bb,o){const first=its[0],cal=new Set(),keyOf=(it,cn)=>Object.keys(it.assets).find(k=>stacIsCOG(it.assets[k])&&stacBand(k,it.assets[k]).cn===cn);
+ const win=rasWin(info.gt,crs,bb,info.W,info.H);if(!win)return null;const r=await tiffRead(src,p=>{netCheck(gen);geoBusy(msg,Math.round(p*100))},{win});netCheck(gen);
+ const n=r.bands.length,names=stacNames(k,a,n),Cs=r.bands.map((_,j)=>stacCal(it,k,a,j));stacApply(r.bands,Cs,Cs.map(C=>stacNoData(C,info,qual?'':b.cn||k)));
+ return{g:await rasWarp({W:r.W,H:r.H,bands:r.bands},gtWin(info.gt,r),crs,qual||!b.cn&&/class|lulc|cover|map|mask|qa/i.test(k+' '+it.collection)?'nearest':'bilinear',null),b,names,how:Cs[0].how}}
+async function stacMosaic(cat,its,cns,bb,o){const first=its[0],cal=new Set(),gen=NET.gen,keyOf=(it,cn)=>Object.keys(it.assets).find(k=>stacIsCOG(it.assets[k])&&(stacBand(k,it.assets[k]).cn||k)===cn);
  const gs=cns.map(cn=>{const k=keyOf(first,cn);return k?+stacBand(k,first.assets[k]).gsd||10:10}),res=o.res||Math.min(...gs.filter(g=>g>0),30);
  const G={W:Math.max(1,Math.ceil((bb[2]-bb[0])/res)),H:Math.max(1,Math.ceil((bb[3]-bb[1])/res)),x0:bb[0],y0:bb[3],rx:res,ry:res},n=G.W*G.H;if(n>TIFF_MAXV)throw new Error('área grande demais para essa resolução: diminua a área ou aumente o pixel');
  const data=cns.filter(c=>c!=='scl'&&c!=='qa_pixel'),out=data.map(()=>new Float32Array(n).fill(NaN)),orig=new Float32Array(n).fill(NaN),used=[];let step=0;const tot=its.length*cns.length;
- for(let s=0;s<its.length;s++){const it=its[s];let mask=null;
+ for(let s=0;s<its.length;s++){netCheck(gen);const it=its[s];let mask=null;
   if(o.cloud){const mk=keyOf(it,'scl')?'scl':keyOf(it,'qa_pixel')?'qa_pixel':null;if(mk){const r=await stacReadAsset(cat,it,keyOf(it,mk),bb,o,`Cena ${s+1}/${its.length}: máscara de nuvens…`);if(r){const A=stacResample(r.g,G);mask=new Uint8Array(n);for(let j=0;j<n;j++){const v=A[j];mask[j]=v!==v?1:mk==='scl'?([0,1,3,8,9,10].includes(v)?1:0):(v&(1|2|4|8|16)?1:0)}}}}
   let filled=0;const vals=[];for(const cn of data){const k=keyOf(it,cn);step++;if(!k){vals.push(null);continue}const r=await stacReadAsset(cat,it,k,bb,o,`Cena ${s+1}/${its.length}: ${cn} (${step}/${tot})…`);if(r&&r.how)cal.add(r.how);vals.push(r?stacResample(r.g,G):null)}
   for(let j=0;j<n;j++){if(orig[j]===orig[j]||(mask&&mask[j]))continue;if(vals.some(v=>!v||!(v[j]===v[j])))continue;for(let b=0;b<data.length;b++)out[b][j]=vals[b][j];orig[j]=s+1;filled++}
   used.push({it,filled})}
  geoBusy(false);let empty=0;for(let j=0;j<n;j++)if(orig[j]!==orig[j])empty++;
- const names=data.map(c=>c.toUpperCase().replace('NIR08','NIR (8A)'));out.push(orig);names.push('CENA');
+ const names=data.map(stacNm);out.push(orig);names.push('CENA');
  const d0=its.map(i=>(i.properties.datetime||'').slice(0,10)).sort(),name=`Mosaico ${(first.properties.platform||first.collection).replace(/^sentinel-/i,'Sentinel-').replace(/^landsat-/i,'Landsat ')} ${d0[0]} a ${d0.at(-1)}`;
  const L=addRasterLayer(name,{...G,bands:out},names,crsName(S.crs),{});const ix=nm=>names.indexOf(nm);if(ix('RED')>=0&&ix('GREEN')>=0&&ix('BLUE')>=0){L.style.mode='rgb';L.style.rgb=[ix('RED'),ix('GREEN'),ix('BLUE')];L.style.stretch='p2'}
  L.stac={cat:cat.url,collection:first.collection,items:its.map(i=>i.id),cal:[...cal].join('; ')};L.style.legendName=name;S.styleVer++;renderStyle();redraw();return{L,used,empty,n}}
@@ -5592,25 +5658,32 @@ const stacRingA=r=>{let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0
 const stacBBp=bb=>[[[[bb[0],bb[1]],[bb[2],bb[1]],[bb[2],bb[3]],[bb[0],bb[3]],[bb[0],bb[1]]]]];
 function stacCover(fps,bb){const A=(bb[2]-bb[0])*(bb[3]-bb[1]);if(!(A>0))return null;const ok=fps.filter(Boolean);if(!ok.length)return null;try{const u=ok.length>1?polygonClipping.union(...ok):ok[0];return Math.min(1,stacMPA(polygonClipping.intersection(u,stacBBp(bb)))/A)}catch(e){return null}}
 async function stacSearch(cat,col,bbg,d0,d1,cloud,max){const url=cat.url.replace(/\/+$/,'')+'/search',dt=`${d0}T00:00:00Z/${d1}T23:59:59Z`,body={collections:[col],bbox:bbg.map(v=>+v.toFixed(6)),datetime:dt,limit:100};if(cat.query&&cloud<100)body.query={'eo:cloud_cover':{lt:cloud}};
- let items=[],next=null,r;try{r=await ogcFetch(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/geo+json'},body:JSON.stringify(body)})}catch(e){if(/CORS|fora do ar/.test(e.message))throw e;r=await ogcFetch(`${url}?collections=${encodeURIComponent(col)}&bbox=${body.bbox.join(',')}&datetime=${encodeURIComponent(dt)}&limit=100`)}
- for(let pg=0;pg<8;pg++){const j=await r.json();items.push(...(j.features||[]));next=(j.links||[]).find(l=>l.rel==='next');if(!next||items.length>=max||!(j.features||[]).length)break;
+ let items=[],next=null,tot=null,r;try{r=await ogcFetch(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/geo+json'},body:JSON.stringify(body)})}catch(e){if(/CORS|fora do ar|internet|demorou demais|cancelada/.test(e.message))throw e;r=await ogcFetch(`${url}?collections=${encodeURIComponent(col)}&bbox=${body.bbox.join(',')}&datetime=${encodeURIComponent(dt)}&limit=100`)}
+ for(let pg=0;pg<8;pg++){const j=await r.json(),nf=(j.features||[]).length,tm=j.numberMatched??(j.context&&j.context.matched);if(tot==null&&tm!=null&&Number.isFinite(+tm))tot=+tm;items.push(...(j.features||[]));next=(j.links||[]).find(l=>l.rel==='next');if(!nf||tot!=null&&items.length>=tot)next=null;if(!next||items.length>=max)break;
   r=next.method==='POST'?await ogcFetch(next.href,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next.merge?{...body,...next.body}:next.body||body)}):await ogcFetch(next.href)}
- items=items.filter(it=>{const c=it.properties['eo:cloud_cover'];return c==null||c<=cloud});items.sort((a,b)=>String(b.properties.datetime||'').localeCompare(String(a.properties.datetime||'')));return items.slice(0,max)}
-async function stacDialog(){const T0=ogcLS('stac')||{},today=new Date(),iso=d=>d.toISOString().slice(0,10),d0=new Date(today-90*864e5);let cat=null,items=[],cur=null,cols=[],mos=new Set(),sbb=null,hov=null;
+ items=items.filter(it=>{const c=it.properties['eo:cloud_cover'];return c==null||c<=cloud});items.sort((a,b)=>String(b.properties.datetime||'').localeCompare(String(a.properties.datetime||'')));const out=items.slice(0,max);out.cut=items.length>max||!!next;out.total=tot;return out}
+let stacTokMem='';
+async function stacDialog(){const T0=ogcLS('stac')||{},today=new Date(),iso=d=>d.toISOString().slice(0,10),d0=new Date(today-90*864e5);let cat=null,items=[],cur=null,cols=[],mos=new Set(),sbb=null,hov=null,sq=0;
+ // a chave só fica gravada se o usuário pedir; uma chave gravada por versão anterior é apagada (vale até fechar a página)
+ if(T0.tok)stacTokMem=stacTokMem||T0.tok;if(T0.tok&&!T0.mem){delete T0.tok;ogcSS('stac',T0)}
  const body=`<div class="row"><label>Catálogo</label><select id="stC" style="flex:1">${Object.entries(STAC_CATS).map(([k,c])=>`<option value="${k}" ${T0.c===k?'selected':''}>${esc(c.n)}</option>`).join('')}</select><input id="stU" type="text" placeholder="https://…/stac" style="flex:1;display:none" value="${esc(T0.u||'')}"><button id="stK">Conectar</button></div>
-  <div class="row" id="stTokR" style="display:none"><label>Chave de acesso</label><input id="stTok" type="password" style="flex:1" value="${esc(T0.tok||'')}" placeholder="token pessoal (Brazil Data Cube)"></div>
+  <div class="row" id="stTokR" style="display:none"><label>Chave de acesso</label><input id="stTok" type="password" style="flex:1" value="${esc(stacTokMem)}" autocomplete="off" placeholder="token pessoal (Brazil Data Cube)"><label style="min-width:0" title="Grava a chave neste navegador, sem proteção. Não use em computador compartilhado."><input id="stMem" type="checkbox" ${T0.mem?'checked':''}> lembrar neste computador</label></div>
   <div class="row"><label>Coleção</label><select id="stCol" style="flex:1"></select></div>
   <div class="row"><label>Área</label><select id="stA" style="flex:1"><option value="view">vista atual do mapa</option>${S.layers.map(x=>`<option value="${x.id}">extensão de “${esc(x.name)}”</option>`).join('')}<option value="rect">desenhar um retângulo…</option></select></div>
   <div class="row"><label>Período</label><input id="stD0" type="date" value="${T0.d0||iso(d0)}"> a <input id="stD1" type="date" value="${T0.d1||iso(today)}"><label style="min-width:0;margin-left:10px">nuvens até</label><input id="stCl" type="number" value="${T0.cl??20}" min="0" max="100" style="width:56px"> %<button class="pri" id="stGo" style="margin-left:auto">Buscar</button></div>
   <div id="stS" class="muted"></div><div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px"><div id="stR" style="max-height:430px;overflow:auto"></div><div><div id="stMapW" style="display:none;margin-bottom:6px"><canvas id="stMap" style="width:100%;height:210px;display:block;border:1px solid #d0d7de;border-radius:6px;background:#f6f8fa" aria-label="Localização das cenas em relação à área de interesse"></canvas><div class="muted" style="font-size:11px;margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 10px"><span><span style="display:inline-block;width:14px;border-top:2px dashed #d1242f;vertical-align:middle"></span> área de interesse</span><span><span style="display:inline-block;width:12px;height:9px;background:#0969da44;border:2px solid #0969da;vertical-align:middle"></span> cena escolhida</span><span><span style="display:inline-block;width:12px;height:9px;background:#2da44e33;border:1px solid #2da44e;vertical-align:middle"></span> marcadas p/ mosaico</span><span><span style="display:inline-block;width:12px;height:9px;border:1px solid #8c959f;vertical-align:middle"></span> demais cenas</span></div></div><div id="stB"></div></div></div>
   <p class="muted" style="margin-top:6px">Só a área escolhida é baixada, lendo por partes os GeoTIFFs otimizados (COG) da cena. Valores de reflectância já vêm com escala e deslocamento aplicados, prontos para índices como o NDVI. O acesso depende de o catálogo permitir requisições diretas do navegador (CORS).</p>`;
  await modal('Buscar imagens de satélite (STAC)',body,[{t:'Fechar',v:null}],m=>{m.querySelector('.modal').style.cssText+='min-width:min(1040px,96vw);max-width:96vw';const q=s=>m.querySelector(s);
-  const upC=()=>{const k=q('#stC').value;q('#stU').style.display=k==='custom'?'':'none';q('#stTokR').style.display=STAC_CATS[k].token||k==='custom'?'':'none'};q('#stC').onchange=()=>{upC();q('#stCol').innerHTML='';cat=null};upC();
+  const upC=()=>{const k=q('#stC').value;q('#stU').style.display=k==='custom'?'':'none';q('#stTokR').style.display=STAC_CATS[k].token||k==='custom'?'':'none'};// ao trocar de catálogo, as cenas do anterior saem da lista (cada catálogo tem o seu modo de acesso)
+  const limpa=()=>{sq++;cat=null;items=[];cur=null;mos.clear();hov=null;sbb=null;q('#stR').innerHTML='';q('#stB').innerHTML='';q('#stS').textContent='';q('#stMapW').style.display='none'};
+  q('#stC').onchange=()=>{upC();q('#stCol').innerHTML='';limpa()};q('#stU').onchange=()=>{q('#stCol').innerHTML='';limpa()};q('#stTok').oninput=()=>{stacTokMem=q('#stTok').value.trim()};
+  q('#stMem').onchange=()=>{const v=ogcLS('stac')||{};v.mem=q('#stMem').checked;if(v.mem)v.tok=stacTokMem;else delete v.tok;ogcSS('stac',v)};upC();
   const area=async()=>{const v=q('#stA').value;if(v==='view')return viewBB();if(v==='rect'){m.style.display='none';const r=await pickRect('Arraste no mapa a área de interesse. Esc cancela.');m.style.display='';return r}return dataExtentOf(layerById(v))};
-  const connect=async()=>{const k=q('#stC').value;cat={...STAC_CATS[k],key:k};if(k==='custom')cat.url=q('#stU').value.trim().replace(/\/+$/,'');if(!cat.url)throw new Error('informe o endereço do catálogo');q('#stS').textContent='Conectando…';
-   const r=await ogcFetch(cat.url+'/collections'),j=await r.json();cols=(j.collections||[]).map(c=>({id:c.id,t:c.title||c.id}));const pref=cat.pref||[];cols.sort((a,b)=>((pref.indexOf(a.id)+1||99)-(pref.indexOf(b.id)+1||99))||a.t.localeCompare(b.t));
+  const velha=n=>{if(n!==sq){const e=new Error('');e.velha=true;throw e}};// resposta de um pedido já substituído
+  const connect=async()=>{limpa();const my=sq,k=q('#stC').value,c={...STAC_CATS[k],key:k};if(k==='custom')c.url=q('#stU').value.trim().replace(/\/+$/,'');if(!c.url)throw new Error('informe o endereço do catálogo');q('#stS').textContent='Conectando…';
+   let j;try{j=await(await ogcFetch(c.url+'/collections')).json()}catch(e){velha(my);throw e}velha(my);cat=c;cols=(j.collections||[]).map(c=>({id:c.id,t:c.title||c.id}));const pref=cat.pref||[];cols.sort((a,b)=>((pref.indexOf(a.id)+1||99)-(pref.indexOf(b.id)+1||99))||a.t.localeCompare(b.t));
    q('#stCol').innerHTML=cols.map(c=>`<option value="${esc(c.id)}" ${T0.col===c.id?'selected':''}>${esc(c.t)}${c.t!==c.id?' ('+esc(c.id)+')':''}</option>`).join('');q('#stS').innerHTML=`<span class="clok">✓ ${cols.length} coleções.</span>`};
-  q('#stK').onclick=()=>connect().catch(e=>q('#stS').innerHTML=`<span style="color:#9a6700">${esc(e.message)}</span>`);
+  q('#stK').onclick=()=>connect().catch(e=>{if(!e.velha)q('#stS').innerHTML=`<span style="color:#9a6700">${esc(e.message)}</span>`});
   const thumb=it=>{const a=it.assets||{},t=a.thumbnail||a.rendered_preview||a.preview||a.overview;return t&&t.href&&/^https?:/.test(t.href)&&!/\.tiff?$/i.test(t.href)?t.href:''};
   const show=()=>{q('#stR').innerHTML=items.length?`<table class="clt" style="width:100%"><thead><tr><th title="Marque para o mosaico">Mos.</th><th></th><th>Data</th><th>Nuvens</th><th title="Parte da área de interesse coberta pela cena">Cobre</th><th>Cena</th></tr></thead><tbody>${items.map((it,i)=>{const p=it.properties,th=thumb(it);return`<tr data-i="${i}" style="cursor:pointer${cur===i?';background:#ddf4ff':''}"><td><input type="checkbox" class="stMk" data-i="${i}" ${mos.has(i)?'checked':''} aria-label="Usar no mosaico"></td><td>${th?`<img src="${esc(th)}" alt="" style="width:46px;height:46px;object-fit:cover" loading="lazy" onerror="this.style.display='none'">`:''}</td><td>${esc((p.datetime||'').slice(0,10))}</td><td style="text-align:right">${p['eo:cloud_cover']!=null?mgN(p['eo:cloud_cover'],1)+' %':'—'}</td><td style="text-align:right;white-space:nowrap;font-weight:600;color:${it._cv==null?'#57606a':it._cv>=0.995?'#1a7f37':it._cv>=0.5?'#9a6700':'#cf222e'}" title="${it._cv==null?'sem contorno no catálogo':it._cv>=0.995?'cobre toda a área de interesse':'cobre só parte da área: combine com outra cena (mosaico)'}">${it._cv==null?'—':it._cv>=0.995?'100 %':mgN(Math.min(99,it._cv*100),0)+' %'}</td><td style="font-size:11px">${esc(p.platform||'')}<br>${esc(it.id)}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">Nenhuma cena encontrada. Amplie o período ou o limite de nuvens.</p>'};
   q('#stR').onclick=e=>{if(e.target.classList.contains('stMk')){const i=+e.target.dataset.i;e.target.checked?mos.add(i):mos.delete(i);mosInfo();mini();if(cur!=null)bandsUI();return}const tr=e.target.closest('tr[data-i]');if(!tr)return;cur=+tr.dataset.i;show();bandsUI();mini()};
@@ -5637,16 +5710,16 @@ async function stacDialog(){const T0=ogcLS('stac')||{},today=new Date(),iso=d=>d
      const mk=cl?ks.find(x=>x.cn==='scl'||x.cn==='qa_pixel'):null;if(mk&&!keys.includes(mk.k))keys.push(mk.k);const bb=await area();if(!bb)return;
      const r=await stacLoad(cat,it,keys,bb,{tok:q('#stTok').value.trim(),cloud:cl});q('#stS').innerHTML=`<span class="clok">✓ Camada “${esc(r.L.name)}” criada: ${r.L.ras.names.length} banda(s), ${r.L.ras.W} × ${r.L.ras.H} pixels de ${fmt(r.L.ras.rx,1)} m${r.masked?`; ${mgN(r.masked/r.n*100,1)} % da área mascarada como nuvem ou sombra`:''}.</span>`}
     catch(e){geoBusy(false);q('#stS').innerHTML=`<span style="color:#9a6700">Não foi possível carregar: ${esc(e.message)}.</span>`}};
-   q('#stMo').onclick=async()=>{try{const keys=[...q('#stB').querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k),cns=[...new Set(keys.map(k=>stacBand(k,it.assets[k]).cn).filter(Boolean))],cl=q('#stM')&&q('#stM').checked;if(!cns.length)throw new Error('marque bandas com nome comum (blue, red, nir…)');const bb=await area();if(!bb)return;
+   q('#stMo').onclick=async()=>{try{const keys=[...q('#stB').querySelectorAll('input[data-k]:checked')].map(i=>i.dataset.k),cns=[...new Set(keys.map(k=>stacBand(k,it.assets[k]).cn||k))],cl=q('#stM')&&q('#stM').checked;if(cns.includes('rgb'))throw new Error('o mosaico usa bandas separadas: desmarque a imagem colorida pronta e marque, por exemplo, red, green e blue');if(!cns.length)throw new Error('marque ao menos uma banda');const bb=await area();if(!bb)return;
      let its=[...mos].map(i=>items[i]);if(q('#stO').value==='cloud')its.sort((a,b)=>(a.properties['eo:cloud_cover']??100)-(b.properties['eo:cloud_cover']??100));else its.sort((a,b)=>String(b.properties.datetime).localeCompare(String(a.properties.datetime)));
      const r=await stacMosaic(cat,its,cns,bb,{tok:q('#stTok').value.trim(),cloud:cl,res:+q('#stPx').value||0});q('#stS').innerHTML=`<span class="clok">✓ Mosaico “${esc(r.L.name)}”: ${r.used.map((u,i)=>`cena ${i+1} (${esc((u.it.properties.datetime||'').slice(0,10))}) ${mgN(u.filled/r.n*100,1)} %`).join(', ')}${r.empty?`; ${mgN(r.empty/r.n*100,1)} % sem dado`:''}. A banda CENA indica de qual cena veio cada pixel.</span>`}
     catch(e){geoBusy(false);q('#stS').innerHTML=`<span style="color:#9a6700">Não foi possível montar o mosaico: ${esc(e.message)}.</span>`}}};
   q('#stGo').onclick=async()=>{try{if(!cat||!q('#stCol').value)await connect();const bb=await area();if(!bb)return;const bbg=ogcBBgeo(bb),col=q('#stCol').value,cl=Math.max(0,Math.min(100,+q('#stCl').value));
-    ogcSS('stac',{c:q('#stC').value,u:q('#stU').value,col,d0:q('#stD0').value,d1:q('#stD1').value,cl,tok:q('#stTok').value});q('#stS').textContent='Buscando…';cur=null;q('#stB').innerHTML='';
-    items=await stacSearch(cat,col,bbg,q('#stD0').value,q('#stD1').value,cl,120);sbb=bb;mos.clear();hov=null;for(const it of items)it._cv=stacCover([stacFoot(it)],bb);const full=items.filter(it=>it._cv!=null&&it._cv>=0.995).length;
-    q('#stS').innerHTML=`<span class="clok">✓ ${items.length} cena(s), da mais recente para a mais antiga${items.length?`; ${full?`${full} cobre(m) toda a área de interesse`:'<b>nenhuma cobre sozinha toda a área</b>: marque cenas vizinhas na coluna “Mos.” e monte um mosaico'}`:''}. Passe o mouse ou clique em uma cena para ver onde ela fica.</span>${items.length?' <button class="sm" id="stFp">Contornos no mapa</button>':''}`;
+    const mem=q('#stMem').checked;ogcSS('stac',{c:q('#stC').value,u:q('#stU').value,col,d0:q('#stD0').value,d1:q('#stD1').value,cl,mem,...(mem?{tok:q('#stTok').value.trim()}:{})});const my=++sq;q('#stS').textContent='Buscando…';cur=null;q('#stB').innerHTML='';
+    let its;try{its=await stacSearch(cat,col,bbg,q('#stD0').value,q('#stD1').value,cl,300)}catch(e){velha(my);throw e}velha(my);items=its;sbb=bb;mos.clear();hov=null;for(const it of items)it._cv=stacCover([stacFoot(it)],bb);const full=items.filter(it=>it._cv!=null&&it._cv>=0.995).length;
+    q('#stS').innerHTML=`<span class="clok">✓ ${items.length} cena(s), da mais recente para a mais antiga${items.length?`; ${full?`${full} cobre(m) toda a área de interesse`:'<b>nenhuma cobre sozinha toda a área</b>: marque cenas vizinhas na coluna “Mos.” e monte um mosaico'}`:''}. Passe o mouse ou clique em uma cena para ver onde ela fica.</span>${its.cut?` <b style="color:#9a6700">Lista cortada em ${fmt(items.length)}${its.total>items.length?' de '+fmt(its.total):''} cenas: reduza o período, a área ou o limite de nuvens para ver as demais.</b>`:''}${items.length?' <button class="sm" id="stFp">Contornos no mapa</button>':''}`;
     if(q('#stFp'))q('#stFp').onclick=footLayer;q('#stMapW').style.display=items.length?'':'none';show();requestAnimationFrame(mini)}
-   catch(e){q('#stS').innerHTML=`<span style="color:#9a6700">${esc(e.message)}</span>`}}})}
+   catch(e){if(!e.velha)q('#stS').innerHTML=`<span style="color:#9a6700">${esc(e.message)}</span>`}}})}
 
 /* ============ dados vetoriais do OpenStreetMap (API Overpass), como o OSM Downloader do QGIS ============ */
 const OSM_SERVERS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
