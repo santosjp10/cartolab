@@ -6,7 +6,7 @@ Roda no navegador, inclusive em computadores antigos e no celular, e funciona se
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **4.2.0**
+Versão atual: **4.3.0**
 
 ## Funcionalidades
 
@@ -36,9 +36,18 @@ Versão atual: **4.2.0**
 - Histórico de processamento exportável como script em Python ou R
 - Interface em português, com tradução parcial para espanhol e inglês (Ajuda › Idioma)
 
+## Novidades da versão 4.3: camadas de serviço web ao vivo
+
+- **WMS e WMTS no painel de camadas.** Em Arquivo › Adicionar serviço web, *Adicionar ao mapa (ao vivo)* coloca a camada no painel, com ordem, visibilidade e opacidade próprias. É possível sobrepor várias, entre os vetores e as imagens do projeto. A legenda do servidor aparece em Estilo da camada.
+- **Layout e exportação.** A camada entra no layout, no PDF, no PNG e no SVG, na posição em que está no painel e com o crédito da fonte. Se o servidor não autorizar a cópia da imagem, a camada fica só na tela, marcada com ⚠, e o CartoLab avisa antes de exportar. As camadas do IBGE usam sempre esse modo.
+- **Projeto salvo.** As camadas ao vivo são guardadas no projeto e na recuperação da sessão, e aceitam desfazer e refazer. Versões anteriores do CartoLab abrem o projeto sem elas.
+- **Servidores lentos.** O limite para receber a lista de camadas passou de 45 para 90 segundos, com aviso de demora e botão Cancelar.
+- **Lista de camadas guardada.** Depois da primeira conexão, a lista abre na hora, sem consultar o servidor. A data aparece ao lado, com o botão *Atualizar*. São guardados até 12 serviços; endereços com chave de acesso não são guardados.
+- **Limites.** A camada ao vivo é uma imagem para consulta visual: não serve para medir, somar áreas ou cruzar dados. Para isso, baixe as feições por WFS. A legenda do servidor não entra na legenda do layout, e as camadas ao vivo não vão para o mapa web exportado.
+
 ## Novidades da versão 4.2: serviços brasileiros
 
-- **Camadas do IBGE para ver na tela.** Em Arquivo › Adicionar serviço web, o botão *IBGE (só ver)* traz uma lista pronta: solos, geomorfologia, geologia e vegetação (1:250.000), solos e relevo do Tocantins (1:1.000.000), biomas, climas, potencialidade agrícola, municípios, hidrografia e transportes. O CartoLab pede antes uma imagem de teste e, se o servidor recusar, avisa e mantém o fundo atual. A camada vira imagem de fundo, com legenda no painel. Serve só para verificação: não entra no layout, na exportação nem no mapa web.
+- **Camadas do IBGE para ver na tela.** Em Arquivo › Adicionar serviço web, o botão *IBGE (só ver)* traz uma lista pronta: solos, geomorfologia, geologia e vegetação (1:250.000), solos e relevo do Tocantins (1:1.000.000), biomas, climas, potencialidade agrícola, municípios, hidrografia e transportes. O CartoLab pede antes uma imagem de teste e, se o servidor recusar, avisa e mantém o fundo atual. A camada entra no mapa, com legenda no painel (até a versão 4.2, como imagem de fundo). Serve só para verificação: não entra no layout, na exportação nem no mapa web.
 - **Outros servidores WMS que recusam a conexão:** quando a conexão falha, dá para escrever o nome da camada e vê-la do mesmo modo.
 - **Orientação quando um servidor conhecido falha** (IBGE, Embrapa e MMA), com o caminho alternativo.
 - **Lista de sugestões corrigida.** O endereço do MMA estava incompleto e saiu da lista. As unidades de conservação estão no serviço do INPE, uma camada por bioma.
