@@ -6,7 +6,7 @@ Roda no navegador, inclusive em computadores antigos e no celular, e funciona se
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **4.3.0**
+Versão atual: **4.4.0**
 
 ## Funcionalidades
 
@@ -36,6 +36,13 @@ Versão atual: **4.3.0**
 - Histórico de processamento exportável como script em Python ou R
 - Interface em português, com tradução parcial para espanhol e inglês (Ajuda › Idioma)
 
+## Novidades da versão 4.4: legenda e consulta dos serviços web
+
+- **Legenda do servidor no layout.** A legenda das camadas WMS e WMTS ao vivo entra na legenda do layout, na ordem do painel, e sai no PDF, no PNG e no SVG. Em servidores GeoServer, são pedidas só as classes presentes na área do mapa, em 180 dpi; se o servidor não aceitar, vem a legenda completa. Em Estilo da camada é possível ocultá-la ou mudar o tamanho. O verificador avisa quando o servidor não fornece a legenda ou quando o texto fica menor que 5 pt.
+- **Consulta com um clique.** A ferramenta Identificar mostra os atributos do ponto nas camadas WMS ao vivo visíveis, quando o servidor permite. Camadas só na tela (IBGE) e WMTS não oferecem essa consulta.
+- **WMTS.** Camadas com data ou outra dimensão (como as da NASA) passam a abrir na data padrão do servidor, que aparece no nome da camada. Também foram tratados os níveis mínimos e a legenda.
+- **Emendas.** As linhas claras entre os quadros das camadas ao vivo foram eliminadas nas escalas de trabalho.
+
 ## Novidades da versão 4.3: camadas de serviço web ao vivo
 
 - **WMS e WMTS no painel de camadas.** Em Arquivo › Adicionar serviço web, *Adicionar ao mapa (ao vivo)* coloca a camada no painel, com ordem, visibilidade e opacidade próprias. É possível sobrepor várias, entre os vetores e as imagens do projeto. A legenda do servidor aparece em Estilo da camada.
@@ -43,7 +50,7 @@ Versão atual: **4.3.0**
 - **Projeto salvo.** As camadas ao vivo são guardadas no projeto e na recuperação da sessão, e aceitam desfazer e refazer. Versões anteriores do CartoLab abrem o projeto sem elas.
 - **Servidores lentos.** O limite para receber a lista de camadas passou de 45 para 90 segundos, com aviso de demora e botão Cancelar.
 - **Lista de camadas guardada.** Depois da primeira conexão, a lista abre na hora, sem consultar o servidor. A data aparece ao lado, com o botão *Atualizar*. São guardados até 12 serviços; endereços com chave de acesso não são guardados.
-- **Limites.** A camada ao vivo é uma imagem para consulta visual: não serve para medir, somar áreas ou cruzar dados. Para isso, baixe as feições por WFS. A legenda do servidor não entra na legenda do layout, e as camadas ao vivo não vão para o mapa web exportado.
+- **Limites.** A camada ao vivo é uma imagem para consulta visual: não serve para medir, somar áreas ou cruzar dados. Para isso, baixe as feições por WFS. As camadas ao vivo não vão para o mapa web exportado.
 
 ## Novidades da versão 4.2: serviços brasileiros
 

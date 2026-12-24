@@ -82,5 +82,24 @@ const cap = { get: 'https://x.br/wfs?map=a', ver: '2.0.0', json: 'application/js
   let P = pil(['A', 'B']); P.S.web = [{ id: 'x', vivo: true, under: 'A' }, { id: 'y', vivo: true, under: 'A' }]; const o0 = P.ids(); P.webMove(P.S.layers[0], 1); const o1 = P.ids(); P.webMove(P.S.web.find(w => w.id === 'y'), 1); const o2 = P.ids(); P.webMove(P.S.layers.find(l => l.id === 'B'), -1); const o3 = P.ids();
   ok(o0 === 'AxyB' && o1 === 'xAyB' && o2 === 'xABy' && o3 === 'xBAy' && !P.webMove(P.S.web.find(w => w.id === 'x'), -1), 'camadas ao vivo: subir e descer trocam sempre com a vizinha do painel', [o0, o1, o2, o3]);
   P.S.layers = P.S.layers.filter(l => l.id !== 'A'); ok(P.ids().length === 3 && P.ids().endsWith('y'), 'camada ao vivo cuja vizinha sumiu continua no painel', P.ids());
+  // consulta com um clique (GetFeatureInfo) e legenda do servidor
+  {
+    const O = 20037508.342789244, D2R = Math.PI / 180, V = { res: 10 }, S = { crs: {} }, resp = {}; let ped = [];
+    const w = new Function('V', 'S', 'tmI', 'D2R', 'ogcFetch', ['webInfoURL', 'webInfo', 'webLegURLs', 'ogcZ', 'ogcPrefix'].map(grab).join('\n') + '\nreturn{webInfoURL,webInfo,webLegURLs,ogcPrefix}')(V, S, (x, y) => [x, y], D2R, async u => { ped.push(u); const f = new URL(u).searchParams.get('INFO_FORMAT'), r = resp[f]; if (r instanceof Error) throw r; return { text: async () => r } });
+    const W = v => ({ url: `https://x.br/ows?map=a.map&SERVICE=WMS&VERSION=${v}&REQUEST=GetMap&LAYERS=a:b&STYLES=&FORMAT=image/png&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}` });
+    let u = new URL(w.webInfoURL(W('1.3.0'), -49, -12, 'application/json')).searchParams, b = u.get('BBOX').split(',').map(Number);
+    ok(u.get('REQUEST') === 'GetFeatureInfo' && u.get('I') === '50' && !u.has('X') && u.get('QUERY_LAYERS') === 'a:b' && u.get('map') === 'a.map' && u.getAll('BBOX').length === 1, 'consulta WMS 1.3.0: usa I e J e conserva os parâmetros do endereço');
+    ok(Math.abs((b[0] + b[2]) / 2 - -49 / 180 * O) < 0.01 && Math.abs((b[1] + b[3]) / 2 - -1345708.408) < 1 && Math.abs((b[2] - b[0]) / 101 - 10 / Math.cos(12 * D2R)) < 0.01, 'consulta WMS: o ponto clicado fica no pixel central, na escala da tela', b);
+    u = new URL(w.webInfoURL(W('1.1.1'), -49, -12, 'text/plain')).searchParams; ok(u.get('X') === '50' && !u.has('I'), 'consulta WMS 1.1.1: usa X e Y');
+    resp['application/json'] = '{"features":[{"properties":{"c":"LVd"}}]}'; ped = []; ok((await w.webInfo(W('1.3.0'), -49, -12)).f[0].c === 'LVd' && ped.length === 1, 'consulta: atributos em JSON');
+    resp['application/json'] = '<ServiceExceptionReport/>'; resp['text/plain'] = 'Classe = LVd'; ok((await w.webInfo(W('1.3.0'), -49, -12)).t === 'Classe = LVd', 'consulta: servidor sem JSON responde em texto');
+    resp['text/plain'] = 'no features were found'; ok((await w.webInfo(W('1.3.0'), -49, -12)).t === '', 'consulta: ponto sem feição');
+    resp['text/plain'] = '<ServiceExceptionReport><ServiceException code="LayerNotQueryable"/></ServiceExceptionReport>'; ok(/não permite/.test((await w.webInfo(W('1.3.0'), -49, -12).catch(e => e)).message), 'consulta: camada não consultável tem mensagem própria');
+    resp['application/json'] = new Error('o servidor demorou'); ped = []; await w.webInfo(W('1.3.0'), -49, -12).catch(e => e); ok(ped.length === 1, 'consulta: servidor mudo não é consultado duas vezes');
+    let L = w.webLegURLs({ leg: 'https://x.br/geoserver/ows?REQUEST=GetLegendGraphic&LAYER=a' }, { cx: -49, cy: -12, w: 0, h: 0.001, scale: 1 }); ok(L.length === 3 && /hideEmptyRules/.test(L[0].u) && !/hideEmptyRules/.test(L[1].u) && L[2].px === 11, 'legenda do GeoServer: primeiro as classes presentes no mapa, depois a completa');
+    ok(w.webLegURLs({ leg: 'https://x.br/legenda.png' }, null).length === 1, 'legenda de outro servidor: endereço inalterado');
+    const T = (p, a, n) => ({ tms: Array.from({ length: n }, (_, i) => ({ id: p + (a + i), sd: 559082264.0287178 / 2 ** (a + i) })) });
+    ok(w.ogcPrefix(T('EPSG:900913:', 4, 6)).ok && w.ogcPrefix(T('', 0, 10)).p === '' && !w.ogcPrefix({ tms: T('', 0, 4).tms.map((t, i) => ({ ...t, id: String(i + 1) })) }).ok, 'WMTS: nome dos níveis com prefixo, a partir de qualquer nível, e recusa de numeração deslocada');
+  }
   console.log(falhas ? `\n${falhas} de ${n} com falha.` : `\n${n} testes, todos corretos.`); process.exit(falhas ? 1 : 0)
 })().catch(e => { console.error(e); process.exit(1) });
