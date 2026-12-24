@@ -672,16 +672,16 @@ async function ensureBasemaps(){const tela=S.web.filter(W=>W.visible&&W.tela);if
 /* ---------- camadas de serviço web ao vivo (WMS e WMTS), v4.3 ----------
    Ficam em S.web, fora de S.layers, para que nenhuma ferramenta de análise as confunda com dados. Cada uma guarda em "under" o id da
    camada que está logo acima dela (null = topo). webStack() devolve a ordem completa, de cima para baixo.
-   tela: true = o servidor não autoriza copiar a imagem; aparece só na tela. */
+   vivo: true marca o item (L.web, nas camadas comuns, é a origem de uma camada baixada por WFS). tela: true = o servidor não autoriza copiar a imagem; aparece só na tela. */
 S.web=S.web||[];let webVer=0;const webL=new Map();
 const webById=id=>S.web.find(w=>w.id===id),webAct=()=>S.webSel&&S.webSel.act===S.active?webById(S.webSel.id):null;
 function webStack(){const out=S.web.filter(w=>w.under==null),ids=new Set(S.layers.map(L=>L.id));for(const L of S.layers){out.push(L);out.push(...S.web.filter(w=>w.under===L.id))}out.push(...S.web.filter(w=>w.under!=null&&!ids.has(w.under)));return out}
-function webOrder(st){S.layers=st.filter(x=>!x.web);S.web=st.filter(x=>x.web);let u=null;for(const x of st)if(x.web)x.under=u;else u=x.id}
+function webOrder(st){S.layers=st.filter(x=>!x.vivo);S.web=st.filter(x=>x.vivo);let u=null;for(const x of st)if(x.vivo)x.under=u;else u=x.id}
 function webMove(it,d){const st=webStack(),i=st.indexOf(it),j=i+d;if(i<0||j<0||j>=st.length)return false;[st[i],st[j]]=[st[j],st[i]];webOrder(st);return true}
-const webClean=a=>(Array.isArray(a)?a:[]).filter(w=>w&&w.id&&/^https?:/i.test(w.url||'')).map(w=>({...w,web:true}));
+const webClean=a=>(Array.isArray(a)?a:[]).filter(w=>w&&w.id&&/^https?:/i.test(w.url||'')).map(w=>({...w,vivo:true}));
 /* entra abaixo dos vetores e acima das imagens */
-function webAdd(o){const W={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),web:true,name:'Serviço web',visible:true,op:1,max:20,attr:'',leg:'',bb:null,tela:false,...o};
- const st=webStack(),k=st.findIndex(x=>x.web||x.gtype==='raster');st.splice(k<0?st.length:k,0,W);webOrder(st);S.webSel={id:W.id,act:S.active};webChanged();return W}
+function webAdd(o){const W={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),vivo:true,name:'Serviço web',visible:true,op:1,max:20,attr:'',leg:'',bb:null,tela:false,...o};
+ const st=webStack(),k=st.findIndex(x=>x.vivo||x.gtype==='raster');st.splice(k<0?st.length:k,0,W);webOrder(st);S.webSel={id:W.id,act:S.active};webChanged();return W}
 function webChanged(){S.styleVer++;S.dirty=true;renderLayers();renderStyle();redraw();invalidateLayout()}
 const webDef=W=>({url:W.url,max:+W.max||20,cors:!W.tela,attr:W.attr,limpa:true});let webCv=null;
 /* só pede os quadros que tocam a extensão declarada pela camada */
@@ -741,7 +741,7 @@ function tracePath(g,closed,c=ctx){for(const r of g){let lx=null,ly=null;for(let
 function pointShape(c,x,y,r,shape){c.beginPath();if(shape==='square')c.rect(x-r,y-r,2*r,2*r);else if(shape==='triangle'){c.moveTo(x,y-r*1.2);c.lineTo(x+r*1.1,y+r*.8);c.lineTo(x-r*1.1,y+r*.8);c.closePath()}else if(shape==='diamond'){c.moveTo(x,y-r*1.3);c.lineTo(x+r,y);c.lineTo(x,y+r*1.3);c.lineTo(x-r,y);c.closePath()}else c.arc(x,y,r,0,Math.PI*2)}
 function drawMap(){const occ=[];ctx.fillStyle='#fff';ctx.fillRect(0,0,CW,CH);const[vx0,vy1]=s2w(0,0),[vx1,vy0]=s2w(CW,CH);
  const bd=bmDef();if(bd&&bd.url){ctx.globalAlpha=S.bm.op;drawTiles(ctx,bd,tilePlan([vx0,vy0,vx1,vy1],V.res,bd.max),w2s,DPR,redraw);ctx.globalAlpha=1}$('#bmAttr').textContent=[bd?bd.attr:'',webAttr()].filter(Boolean).join(' · ');
- const st=S.web.length?webStack():S.layers;for(let li=st.length-1;li>=0;li--){const L=st[li];if(!L.visible)continue;if(L.web){webDraw(L,[vx0,vy0,vx1,vy1]);continue}if(L.gtype==='raster'){drawRasterCanvas(L);continue}ctx.globalAlpha=L.style.op;const PG=null;
+ const st=S.web.length?webStack():S.layers;for(let li=st.length-1;li>=0;li--){const L=st[li];if(!L.visible)continue;if(L.vivo){webDraw(L,[vx0,vy0,vx1,vy1]);continue}if(L.gtype==='raster'){drawRasterCanvas(L);continue}ctx.globalAlpha=L.style.op;const PG=null;
   for(const f of qFeats(L,vx0,vy0,vx1,vy1)){const b=f.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;const s=symbol(L,f);if(!s)continue;
    if(L.gtype==='polygon'&&PG){const gk=s.fill+'|'+s.pat+'|'+s.stroke+'|'+s.sw;let G=PG.get(gk);if(!G){G={s,p:new Path2D()};PG.set(gk,G)}tracePath(simpG(f,V.res*0.7),true,G.p)}else if(L.gtype==='polygon'){ctx.beginPath();tracePath(simpG(f,V.res*0.7),true);if(s.pat!=='none'){ctx.fillStyle=s.pat==='solid'?s.fill:cvPattern(s.pat,s.fill);ctx.fill('evenodd')}if(s.sw>0){ctx.strokeStyle=s.stroke;ctx.lineWidth=Math.max(.5,s.sw*PXMM);ctx.stroke()}}
    else if(L.gtype==='line'){ctx.beginPath();tracePath(simpG(f,V.res*0.7),false);const lw=Math.max(.6,s.lw*PXMM);ctx.lineJoin='round';if(s.casing){ctx.setLineDash([]);ctx.strokeStyle='#fff';ctx.lineWidth=lw+0.5*PXMM;ctx.stroke()}ctx.setLineDash(dashArr(s.dash,s.lw).map(v=>v*PXMM));ctx.strokeStyle=s.fill;ctx.lineWidth=lw;ctx.stroke();ctx.setLineDash([])}
@@ -775,7 +775,7 @@ function deleteSelectedFeature(){const L0=activeLayer(),many=L0&&selectedIdx(L0)
 
 /* ============ painel de camadas e estilo ============ */
 function renderLayers(){renderSteps();const el=$('#layers'),st=webStack();if(!st.length){el.innerHTML='<p class="muted">Nenhuma camada.</p>';return}
- el.innerHTML=st.map((L,i)=>L.web?webRow(L,i,st.length):`<div class="lyr ${L.id===S.active&&!webAct()?'act':''}" data-id="${L.id}"><input type="checkbox" data-a="vis" ${L.visible?'checked':''} title="Visível"><span class="nm" title="${esc(L.name)} — ${L.gtype==='raster'?L.ras.W+' × '+L.ras.H+' pixels, '+L.ras.bands.length+' banda(s)':L.feats.length+' feições'} · origem: ${esc(L.srcCrs)}">${esc(L.name)}</span><span class="gt">${{polygon:'pol',line:'lin',point:'pto',raster:'rst'}[L.gtype]}</span><button class="sm" data-a="up" ${i===0?'disabled':''} title="Subir">▲</button><button class="sm" data-a="dn" ${i===st.length-1?'disabled':''} title="Descer">▼</button><button class="sm" data-a="zm" title="Aproximar">⌕</button><button class="sm" data-a="rn" title="Renomear">✎</button><button class="sm" data-a="rm" title="Remover">✕</button></div>`).join('')}
+ el.innerHTML=st.map((L,i)=>L.vivo?webRow(L,i,st.length):`<div class="lyr ${L.id===S.active&&!webAct()?'act':''}" data-id="${L.id}"><input type="checkbox" data-a="vis" ${L.visible?'checked':''} title="Visível"><span class="nm" title="${esc(L.name)} — ${L.gtype==='raster'?L.ras.W+' × '+L.ras.H+' pixels, '+L.ras.bands.length+' banda(s)':L.feats.length+' feições'} · origem: ${esc(L.srcCrs)}">${esc(L.name)}</span><span class="gt">${{polygon:'pol',line:'lin',point:'pto',raster:'rst'}[L.gtype]}</span><button class="sm" data-a="up" ${i===0?'disabled':''} title="Subir">▲</button><button class="sm" data-a="dn" ${i===st.length-1?'disabled':''} title="Descer">▼</button><button class="sm" data-a="zm" title="Aproximar">⌕</button><button class="sm" data-a="rn" title="Renomear">✎</button><button class="sm" data-a="rm" title="Remover">✕</button></div>`).join('')}
 $('#style').addEventListener('input',e=>{const W=webAct();if(W&&e.target.id==='webOp'){W.op=+e.target.value;S.styleVer++;S.dirty=true;redraw();invalidateLayout()}});
 $('#layers').addEventListener('click',async e=>{const row=e.target.closest('.lyr');if(!row)return;const W=webById(row.dataset.id);if(W)return webClick(W,e.target.dataset.a,e.target);const L=layerById(row.dataset.id),a=e.target.dataset.a,i=S.layers.indexOf(L);if(a!=='vis')S.webSel=null;
  if(a==='vis'){L.visible=e.target.checked;S.dirty=true;redraw();invalidateLayout();return}
@@ -806,7 +806,7 @@ function renderStyle(){const L=activeLayer(),el=$('#style'),W=webAct();if(W){el.
  <div class="row"><label style="min-width:0"><input type="checkbox" data-k="showInLegend" ${s.showInLegend?'checked':''}> Mostrar na legenda</label></div>`;
  el.innerHTML=noAttr+h}
 function styleChanged(){markStep('sym');S.styleVer++;S.dirty=true;redraw();invalidateLayout()}
-$('#style').addEventListener('change',e=>{const L=activeLayer();if(!L)return;const s=L.style,t=e.target,val=t.type==='checkbox'?t.checked:t.type==='number'||t.type==='range'?+t.value:t.value;if(L.gtype==='raster'){rasStyleEvent(L,t,val);return}
+$('#style').addEventListener('change',e=>{if(webAct())return;const L=activeLayer();if(!L)return;const s=L.style,t=e.target,val=t.type==='checkbox'?t.checked:t.type==='number'||t.type==='range'?+t.value:t.value;if(L.gtype==='raster'){rasStyleEvent(L,t,val);return}
  if(t.dataset.k){const k=t.dataset.k;s[k]=val;if(k==='mode'){if(val==='cat'&&!s.field){const f=L.fields.find(f=>f.t==='C')||L.fields[0];if(f)s.field=f.name}if((val==='grad'||val==='prop')&&(!s.field||!L.fields.find(f=>f.name===s.field&&f.t==='N'))){const f=L.fields.find(f=>f.t==='N');s.field=f?f.name:''}s.classes=[];if(val==='cat')classifyCat(L);if(val==='grad')classifyGrad(L);renderStyle()}
   else if(k==='field'||k==='palette'){s.classes=[];s.mode==='cat'?classifyCat(L):s.mode==='grad'?classifyGrad(L):0;renderStyle()}else if(k==='method'||k==='n'){if(s.method!=='manual'){classifyGrad(L);renderStyle()}}else if(k==='ramp'||k==='inv'){regradColors(L);renderStyle()}}
  else if(t.dataset.lk){s.lbl[t.dataset.lk]=val}
@@ -950,7 +950,7 @@ function renderMapVec(m){const key=JSON.stringify([m.w,m.h,m.scale,m.cx,m.cy,m.g
  const outer=PATSET;PATSET=new Map();const k=1000/m.scale,X=x=>(x-m.cx)*k+m.w/2,Y=y=>m.h/2-(y-m.cy)*k,occ=[];const wx0=m.cx-m.w/2/k,wx1=m.cx+m.w/2/k,wy0=m.cy-m.h/2/k,wy1=m.cy+m.h/2/k,tol=0.06;
  let o=`<clipPath id="cl_${m.id}"><rect x="0" y="0" width="${r2(m.w)}" height="${r2(m.h)}"/></clipPath><g clip-path="url(#cl_${m.id})">`;
  const pathOf=(g,closed)=>{let d='';for(const r of g){let lx=null,ly=null;for(let i=0;i<r.length;i++){const x=X(r[i][0]),y=Y(r[i][1]);if(i===0){d+=`M${r2(x)},${r2(y)}`;lx=x;ly=y}else if(Math.abs(x-lx)+Math.abs(y-ly)>tol||i===r.length-1){d+=`L${r2(x)},${r2(y)}`;lx=x;ly=y}}if(closed)d+='Z'}return d};
- const st=S.web.length?webStack():S.layers;for(let li=st.length-1;li>=0;li--){const L=st[li];if(!L.visible||(m.layers&&!m.layers.includes(L.id)))continue;if(L.web){o+=webSVG(L,m);continue}if(L.gtype==='raster'){o+=rasterSVG(L,X,Y,k);continue}const groups=new Map();let pts='';
+ const st=S.web.length?webStack():S.layers;for(let li=st.length-1;li>=0;li--){const L=st[li];if(!L.visible||(m.layers&&!m.layers.includes(L.id)))continue;if(L.vivo){o+=webSVG(L,m);continue}if(L.gtype==='raster'){o+=rasterSVG(L,X,Y,k);continue}const groups=new Map();let pts='';
   for(const f of qFeats(L,wx0,wy0,wx1,wy1)){const b=f.bb;if(b[2]<wx0||b[0]>wx1||b[3]<wy0||b[1]>wy1)continue;const s=symbol(L,f);if(!s)continue;
    if(L.gtype==='point'){if(L.style.mode!=='prop')for(const p of f.g)pts+=svgPoint(X(p[0][0]),Y(p[0][1]),s.psize/2,s.pshape,`fill="${s.fill}"${s.sw>0?` stroke="${s.stroke}" stroke-width="${s.sw}"`:''}`);continue}
    const gk=L.gtype==='polygon'?`${fillAttr(s)}${s.sw>0?` stroke="${s.stroke}" stroke-width="${s.sw}" stroke-linejoin="round"`:''}`:`fill="none" stroke="${s.fill}" stroke-width="${s.lw}" stroke-linejoin="round" stroke-linecap="${s.dash&&s.dash!=='solid'?'butt':'round'}"${dashAttr(s.dash,s.lw)}`;

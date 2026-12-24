@@ -78,8 +78,8 @@ const cap = { get: 'https://x.br/wfs?map=a', ver: '2.0.0', json: 'application/js
   ok(g(['p/2023/area.shp', 'p/2023/area.dbf', 'p/2024/area.shp', 'p/2024/area.dbf']).length === 2, 'area.shp em duas subpastas: não se misturam');
   ok(q(g(['a.tif', 'a.json']), ['tif']) && q(g(['b.json']), ['json']) && q(g(['c.tfw', 'c.tif']), ['tfw+tif']), 'metadado .json ao lado da imagem não vira camada');
   // camadas ao vivo: ordem entre serviços web e camadas do projeto
-  const pil = L => { const S = { layers: L.map(id => ({ id })), web: [] }, w = new Function('S', ['webStack', 'webOrder', 'webMove'].map(grab).join('\n') + '\nreturn{webStack,webOrder,webMove}')(S); return { S, ...w, ids: () => w.webStack().map(x => x.id).join('') } };
-  let P = pil(['A', 'B']); P.S.web = [{ id: 'x', web: true, under: 'A' }, { id: 'y', web: true, under: 'A' }]; const o0 = P.ids(); P.webMove(P.S.layers[0], 1); const o1 = P.ids(); P.webMove(P.S.web.find(w => w.id === 'y'), 1); const o2 = P.ids(); P.webMove(P.S.layers.find(l => l.id === 'B'), -1); const o3 = P.ids();
+  const pil = L => { const S = { layers: L.map(id => ({ id, web: { kind: 'wfs' } })), web: [] }, w = new Function('S', ['webStack', 'webOrder', 'webMove'].map(grab).join('\n') + '\nreturn{webStack,webOrder,webMove}')(S); return { S, ...w, ids: () => w.webStack().map(x => x.id).join('') } };
+  let P = pil(['A', 'B']); P.S.web = [{ id: 'x', vivo: true, under: 'A' }, { id: 'y', vivo: true, under: 'A' }]; const o0 = P.ids(); P.webMove(P.S.layers[0], 1); const o1 = P.ids(); P.webMove(P.S.web.find(w => w.id === 'y'), 1); const o2 = P.ids(); P.webMove(P.S.layers.find(l => l.id === 'B'), -1); const o3 = P.ids();
   ok(o0 === 'AxyB' && o1 === 'xAyB' && o2 === 'xABy' && o3 === 'xBAy' && !P.webMove(P.S.web.find(w => w.id === 'x'), -1), 'camadas ao vivo: subir e descer trocam sempre com a vizinha do painel', [o0, o1, o2, o3]);
   P.S.layers = P.S.layers.filter(l => l.id !== 'A'); ok(P.ids().length === 3 && P.ids().endsWith('y'), 'camada ao vivo cuja vizinha sumiu continua no painel', P.ids());
   console.log(falhas ? `\n${falhas} de ${n} com falha.` : `\n${n} testes, todos corretos.`); process.exit(falhas ? 1 : 0)
