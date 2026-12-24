@@ -38,7 +38,7 @@ Versão atual: **4.2.0**
 
 ## Novidades da versão 4.2: serviços brasileiros
 
-- **Camadas do IBGE para ver na tela.** Em Arquivo › Adicionar serviço web, o botão *IBGE (só ver)* traz uma lista pronta: solos, geomorfologia, geologia e vegetação (1:250.000), solos e relevo do Tocantins (1:1.000.000), biomas, climas, potencialidade agrícola, municípios, hidrografia e transportes. A camada vira imagem de fundo, com legenda no painel. Serve só para verificação: não entra no layout, na exportação nem no mapa web.
+- **Camadas do IBGE para ver na tela.** Em Arquivo › Adicionar serviço web, o botão *IBGE (só ver)* traz uma lista pronta: solos, geomorfologia, geologia e vegetação (1:250.000), solos e relevo do Tocantins (1:1.000.000), biomas, climas, potencialidade agrícola, municípios, hidrografia e transportes. O CartoLab pede antes uma imagem de teste e, se o servidor recusar, avisa e mantém o fundo atual. A camada vira imagem de fundo, com legenda no painel. Serve só para verificação: não entra no layout, na exportação nem no mapa web.
 - **Outros servidores WMS que recusam a conexão:** quando a conexão falha, dá para escrever o nome da camada e vê-la do mesmo modo.
 - **Orientação quando um servidor conhecido falha** (IBGE, Embrapa e MMA), com o caminho alternativo.
 - **Lista de sugestões corrigida.** O endereço do MMA estava incompleto e saiu da lista. As unidades de conservação estão no serviço do INPE, uma camada por bioma.
