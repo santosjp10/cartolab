@@ -239,24 +239,24 @@ SRF.filterDialog=srFilterDialog;
 // Cada classificação supervisionada entra num quadro com método, parâmetros, amostras, exatidão e Kappa,
 // para comparar Random Forest, SVM e MaxVer sem anotar à mão. O quadro vive enquanto a página estiver aberta.
 const CMP=CL.cmp=CL.cmp||[];let cmpS=null,cmpA=null,cmpP=null;if(CL.svG===undefined)CL.svG=null;
-{const o=supChange;supChange=function(c,t){if(c==='svG'){const v=parseFloat(String(t.value).replace(',','.'));CL.svG=v>0?v:null;return true}return o.apply(this,arguments)}}
-{const o=supRunW;supRunW=function(fn,args){if(fn==='supRun'){args=args.slice();const m=args[0],d=args[7];if(m==='svm'&&CL.svG>0)args[9]={...args[9],gamma:CL.svG};
-  cmpP={m,lim:(m==='maxver'||m==='mindist')?+CL.sthr||0:0,trees:CL.trees,C:CL.svC,g:m==='svm'?(CL.svG>0?CL.svG:1/d):null,gdef:!(CL.svG>0),d}}return o.call(this,fn,args,...[].slice.call(arguments,2))}}
-{const o=supStep3;supStep3=function(){let h=o.apply(this,arguments);if(CL.smethod!=='svm')return h;
+clsHook('supChange',(c,t)=>{if(c==='svG'){const v=parseFloat(String(t.value).replace(',','.'));CL.svG=v>0?v:null;return true}});
+clsHook('supRunArgs',(args,fn)=>{if(fn==='supRun'){args=args.slice();const m=args[0],d=args[7];if(m==='svm'&&CL.svG>0)args[9]={...args[9],gamma:CL.svG};
+  cmpP={m,lim:(m==='maxver'||m==='mindist')?+CL.sthr||0:0,trees:CL.trees,C:CL.svC,g:m==='svm'?(CL.svG>0?CL.svG:1/d):null,gdef:!(CL.svG>0),d}}return args});
+clsHook('supStep3',h=>{if(CL.smethod!=='svm')return h;
  const obj=CL.unit==='obj',def=obj?'1 ÷ número de atributos':`1 ÷ ${CL.d} bandas = ${fmt(1/CL.d,3)}`;
- return h.replace('maior = fronteiras mais ajustadas às amostras</span></div>',m=>m+`<div class="row"><label>Gama (γ) do núcleo</label><input type="number" data-c="svG" min="0" step="any" value="${CL.svG??''}" placeholder="${obj?'padrão':fmt(1/CL.d,3)}" style="width:70px" aria-label="Gama do núcleo RBF"><span class="muted">vazio = padrão (${def}). Maior = núcleo mais estreito: fronteiras mais sinuosas e risco de decorar as amostras. Menor = fronteiras mais suaves.</span></div>`)}}
-{const o=clsRender;clsRender=function(){
+ return h.replace('maior = fronteiras mais ajustadas às amostras</span></div>',m=>m+`<div class="row"><label>Gama (γ) do núcleo</label><input type="number" data-c="svG" min="0" step="any" value="${CL.svG??''}" placeholder="${obj?'padrão':fmt(1/CL.d,3)}" style="width:70px" aria-label="Gama do núcleo RBF"><span class="muted">vazio = padrão (${def}). Maior = núcleo mais estreito: fronteiras mais sinuosas e risco de decorar as amostras. Menor = fronteiras mais suaves.</span></div>`)});
+clsHook('render',()=>{
  if(CL.sres&&CL.sres!==cmpS){cmpS=CL.sres;const r=CL.sres,p=cmpP||{};
   CMP.push({n:CMP.length+1,m:r.name,unit:r.obj?'objeto':'pixel',par:p.m==='rf'?`${p.trees} árvores`:p.m==='svm'?`C = ${fmt(p.C,2)} · γ = ${fmt(p.g,3)}${p.gdef?' (padrão)':''}`:p.lim?`limiar ${fmt(p.lim*100,p.lim===0.999?1:0)}%`:'—',nt:r.nt,nv:r.nv,oob:r.oob,oa:r.acc?r.acc.oa:null,k:r.acc?r.acc.kappa:null,oaP:null,kP:null,np:null,ms:r.ms});cmpA=CL.acc}
  if(CL.acc&&CL.acc!==cmpA){cmpA=CL.acc;if(CL.acc.src!=='hold'&&CMP.length){const x=CMP.at(-1),o=CL.acc.ol;x.oaP=o?o.oa:CL.acc.a.oa;x.oaPci=o?o.oaCI:null;x.oaE=!!o;x.kP=o?o.kappa:CL.acc.a.kappa;x.np=CL.acc.a.n}}
- return o.apply(this,arguments)}}
+});
 const srLK=k=>k==null?'':k<0?'pior que o acaso':k<=0.2?'leve':k<=0.4?'razoável':k<=0.6?'moderada':k<=0.8?'substancial':'quase perfeita';
 function srCmpHTML(){if(!CMP.length)return'';const sc=x=>x.oaP!=null?x.oaP:x.oa,best=CMP.reduce((b,x)=>sc(x)!=null&&(b==null||sc(x)>sc(b))?x:b,null),pc=v=>v==null?'—':fmt(v*100,1)+'%';
  const curto=m=>m.replace(/ \(núcleo RBF\)/,'').replace(/Máxima Verossimilhança \(MaxVer\)/,'MaxVer').replace(/Distância mínima.*/,'Dist. mínima'),hasO=CMP.some(x=>x.oob!=null),hasP=CMP.some(x=>x.oaP!=null),R='text-align:right;white-space:nowrap';
  return `<h5>Quadro de comparação (${CMP.length} ${CMP.length===1?'rodada':'rodadas'})</h5><table class="clt" style="width:100%;font-size:12px"><thead><tr><th>#</th><th>Classificador</th>${hasO?'<th title="Random Forest: exatidão fora da bolsa">OOB</th>':''}<th title="Validação com os polígonos reservados (tende a ser otimista)">Reserva</th>${hasP?'<th title="Exatidão global estimada com os pontos de validação, ponderada pela área (Olofsson et al., 2014), com IC 95%">Pontos (estimada)</th>':''}</tr></thead><tbody>${CMP.map(x=>`<tr${x===best&&CMP.length>1?' style="font-weight:600;background:#dafbe1"':''} title="${esc(`${x.par} · treino ${x.nt}, validação ${x.nv} · ${fmt(x.ms/1000,1)} s`)}"><td>${x.n}</td><td>${esc(curto(x.m))}${x.unit==='objeto'?' (obj.)':''}<div class="muted" style="font-size:11px;font-weight:400">${esc(x.par)}</div></td>${hasO?`<td style="${R}">${pc(x.oob)}</td>`:''}<td style="${R}">${pc(x.oa)}</td>${hasP?`<td style="${R}">${pc(x.oaP)}${x.oaPci!=null?` <span class="muted">± ${fmt(x.oaPci*100,1)}</span>`:''}${x.oaP!=null&&!x.oaE?' <span class="muted" title="sem ponderação por área">*</span>':''}</td>`:''}</tr>`).join('')}</tbody></table>
  <p class="cltx muted" style="font-size:11px">Compare rodadas com as mesmas amostras e a mesma validação. ${best&&CMP.length>1?`Maior exatidão: rodada ${best.n} (${esc(curto(best.m))}). Diferenças menores que o IC não indicam que um classificador seja melhor. `:''}O CSV traz também o Kappa, as amostras e o tempo.</p>
  <div class="clact"><button class="sm" data-srcmp="csv">Quadro (CSV)</button><button class="sm" data-srcmp="clr">Limpar o quadro</button></div>`}
-{const o=supResHTML;supResHTML=function(){return o.apply(this,arguments)+srCmpHTML()}}
+clsHook('supResHTML',h=>h+srCmpHTML());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-srcmp]');if(!b)return;
  if(b.dataset.srcmp==='clr'){CMP.length=0;cmpS=CL.sres;clsRender();return}
  const n=v=>v==null?'':String(Math.round(v*1e4)/1e4).replace('.',',');

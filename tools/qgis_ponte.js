@@ -344,8 +344,8 @@ function supSquareAt(x,y,n){const G=supGrid();if(!G)return toast('Escolha a imag
 {const dc0=drawClick;drawClick=function(sx,sy,ev){const L=activeLayer();
  if(CL.mode==='sup'&&CL.sqn>0&&L&&L.id===CL.sampLid&&CL.cur!=null&&CL.sc[CL.cur]){const[x,y]=s2w(sx,sy),g=supSquareAt(x,y,+CL.sqn);if(g)addDrawnFeature(L,g);return}
  return dc0.apply(this,arguments)}}
-{const sc0=supChange;supChange=function(c,t){if(c==='sqn'){CL.sqn=+t.value;if(S.tool==='draw'&&S.draw){S.draw.pts=[]}if(S.tool==='draw')updDrawBox();clsRender();redraw();return true}return sc0.apply(this,arguments)}}
-{const sk0=supClick;supClick=function(c,b){const r=sk0.apply(this,arguments);if(c==='sdraw'&&CL.sqn>0&&CL.sc[CL.cur])toast(`Amostras de “${CL.sc[CL.cur].name}”: um clique cria um quadrado de ${CL.sqn} × ${CL.sqn} = ${CL.sqn*CL.sqn} pixels. Ctrl+Z desfaz a última.`,6000);return r}}
+clsHook('supChange',(c,t)=>{if(c==='sqn'){CL.sqn=+t.value;if(S.tool==='draw'&&S.draw){S.draw.pts=[]}if(S.tool==='draw')updDrawBox();clsRender();redraw();return true}});
+clsHook('supClick:depois',(c,b)=>{if(c==='sdraw'&&CL.sqn>0&&CL.sc[CL.cur])toast(`Amostras de “${CL.sc[CL.cur].name}”: um clique cria um quadrado de ${CL.sqn} × ${CL.sqn} = ${CL.sqn*CL.sqn} pixels. Ctrl+Z desfaz a última.`,6000)});
 {const ud0=updDrawBox;updDrawBox=function(){const r=ud0.apply(this,arguments);const L=activeLayer(),bx=$('#drawBox');
  if(bx&&S.tool==='draw'&&CL.mode==='sup'&&CL.sqn>0&&L&&L.id===CL.sampLid&&CL.sc[CL.cur]){const n=+CL.sqn;bx.innerHTML=`<b>Amostras de “${esc(CL.sc[CL.cur].name)}”</b><br>Um clique cria um quadrado de ${n} × ${n} = ${n*n} pixels, alinhado à grade da imagem.<br><span class="muted">Ctrl+Z desfaz a última amostra.</span>`;bx.style.display='block'}return r}}
 // prévia do quadrado sob o cursor

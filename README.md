@@ -146,6 +146,17 @@ Para personalizar o CartoLab para uma instituição (nome e logotipo no layout, 
 2. Aumente o número da versão em **dois lugares**: `APP_VERSION` no `index.html` e `VERSION` no `sw.js` (devem ser iguais, por exemplo `3.0.0` → `3.1.0`).
 3. Faça o commit. Na próxima vez que abrirem o CartoLab com internet, os usuários verão o aviso **"Nova versão disponível — Atualizar agora"**.
 
+## Testes
+
+Antes de publicar uma versão que mexa na classificação, rode na raiz do repositório:
+
+```
+node tools/testes/rodar.js
+node tools/testes/cog.js
+```
+
+O primeiro extrai os algoritmos do `index.html` e confere, em cenas sintéticas de verdade conhecida, a exatidão de cada classificador, o viés da estimativa de área (Olofsson et al., 2014), os limiares de rejeição, a validação cruzada espacial, o ISODATA e o modelo salvo. O segundo grava COGs e os confere com o GDAL. Os dois saem com erro se algo falhar. Extensões em `tools/*.js` não substituem funções da classificação: registram ganchos com `clsHook` (veja o comentário no `index.html`).
+
 ## Estrutura
 
 | Arquivo | Função |
@@ -155,6 +166,8 @@ Para personalizar o CartoLab para uma instituição (nome e logotipo no layout, 
 | `sw.js` | Cópia offline e atualizações |
 | `tools/qgis_ponte.js`, `tools/sr_ferramentas.js` | Cópias legíveis dos blocos de código no fim do `index.html` |
 | `tools/montar.py` | Copia as cópias legíveis de `tools/` para dentro do `index.html` |
+| `tools/testes/rodar.js` | Testes de regressão dos algoritmos de classificação, com cenas sintéticas de verdade conhecida |
+| `tools/testes/cog.js` | Teste da exportação COG (conferida pelo GDAL, se houver Python com rasterio e rio-cogeo) |
 | `malha_municipal_CartoLab.json` | Malha municipal do IBGE para os quadros de localização do layout (carregada automaticamente) |
 | `cartolab.config.json` | Opcional: configuração institucional |
 | `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Ícones do aplicativo |
