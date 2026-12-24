@@ -6,7 +6,7 @@ Roda no navegador, inclusive em computadores antigos e no celular, e funciona se
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **4.1.1**
+Versão atual: **4.2.0**
 
 ## Funcionalidades
 
@@ -35,6 +35,14 @@ Versão atual: **4.1.1**
 - Coleta de campo no celular: GPS, formulário por camada, fotos, trilha, mapa de fundo offline e envio para o computador
 - Histórico de processamento exportável como script em Python ou R
 - Interface em português, com tradução parcial para espanhol e inglês (Ajuda › Idioma)
+
+## Novidades da versão 4.2: serviços brasileiros
+
+- **Camadas do IBGE para ver na tela.** Em Arquivo › Adicionar serviço web, o botão *IBGE (só ver)* traz uma lista pronta: solos, geomorfologia, geologia e vegetação (1:250.000), solos e relevo do Tocantins (1:1.000.000), biomas, climas, potencialidade agrícola, municípios, hidrografia e transportes. A camada vira imagem de fundo, com legenda no painel. Serve só para verificação: não entra no layout, na exportação nem no mapa web.
+- **Outros servidores WMS que recusam a conexão:** quando a conexão falha, dá para escrever o nome da camada e vê-la do mesmo modo.
+- **Orientação quando um servidor conhecido falha** (IBGE, Embrapa e MMA), com o caminho alternativo.
+- **Lista de sugestões corrigida.** O endereço do MMA estava incompleto e saiu da lista. As unidades de conservação estão no serviço do INPE, uma camada por bioma.
+- **Imagem colorida do STAC**: um valor 0 isolado em uma das cores não vira mais ponto sem dado.
 
 ## Novidades da versão 4.1: fontes confiáveis
 
@@ -125,7 +133,7 @@ Pedidas pelo plano da disciplina Sensoriamento Remoto e SIG (2027/01), na ordem 
 
 **11. Perfil espectral do pixel** (semanas 4, 12 e 13). Raster › Perfil espectral de pixels, ou o botão *Perfil espectral* no Identificar. Gráfico do valor de cada banda pelo comprimento de onda, com as faixas do visível, do NIR e do SWIR e as bandas de absorção do vapor d’água; até 8 pontos com nome (soja, solo, água…); exporta CSV. O comprimento de onda é reconhecido nos nomes das bandas do STAC (BLUE, NIR, SWIR16…) e nos nomes B02…B12 (Sentinel-2) ou B1…B7 (Landsat).
 
-**12. Serviços web brasileiros.** Na lista de Serviços web entram o CNUC do MMA (unidades de conservação) e as massas d’água da ANA, além de IBGE, Embrapa, INPE e CAR, que já estavam. O acesso pelo navegador depende de o servidor liberar o CORS: teste cada um antes da aula.
+**12. Serviços web brasileiros.** Na lista de Serviços web entram as massas d’água da ANA, além de IBGE, Embrapa, INPE e CAR, que já estavam. O acesso pelo navegador depende de o servidor liberar o CORS: teste cada um antes da aula.
 
 **13. Raster › Filtragem espacial** (semana 11). Média, gaussiano, mediana, moda (maioria, para limpar a classificação), passa-alta, Laplaciano, Sobel e núcleo personalizado, em janelas de 3 × 3, 5 × 5 ou 7 × 7. A janela mostra a matriz de pesos e uma prévia lado a lado (original e filtrada) do centro da vista. Filtra uma banda ou todas.
 

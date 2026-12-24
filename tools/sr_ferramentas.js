@@ -166,8 +166,7 @@ $('#idPop').addEventListener('click',e=>{const b=e.target.closest('[data-spx]');
 
 /* ================= serviços brasileiros (Arquivo › Serviços web) ================= */
 // Endereços tirados dos catálogos de metadados oficiais. O acesso direto do navegador depende de o servidor liberar o CORS.
-for(const p of[['https://cnuc-mapserv.mma.gov.br/cgi-bin/mapserv','MMA — Cadastro Nacional de Unidades de Conservação (CNUC)'],
- ['https://www.snirh.gov.br/arcgis/services/SPR/Massa_dagua/MapServer/WMSServer','ANA — Massas d’água (SNIRH)']])if(!OGC_PRESETS.some(q=>q[0]===p[0]))OGC_PRESETS.push(p);
+for(const p of[['https://www.snirh.gov.br/arcgis/services/SPR/Massa_dagua/MapServer/WMSServer','ANA — Massas d’água (SNIRH)']])if(!OGC_PRESETS.some(q=>q[0]===p[0]))OGC_PRESETS.push(p);
 
 /* ================= 4. filtragem espacial (semana 11) ================= */
 const BIN={3:[1,2,1],5:[1,4,6,4,1],7:[1,6,15,20,15,6,1]};
