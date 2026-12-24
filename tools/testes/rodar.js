@@ -28,7 +28,8 @@ function grab(name) {
 }
 const NOMES = (src.match(/const (?:CLS_FNS|SUP_FNS)=\[([^\]]*)\]/g) || []).flatMap(l => l.replace(/^.*\[|\]$/g, '').split(',')).map(s => s.trim()).filter(Boolean);
 const EXTRA = ['supRound', 'supAlloc', 'supSampleSize', 'rasSampler', 'rasSamplerSmart'].filter(n => src.includes('function ' + n + '('));
-const codigo = [...new Set([...NOMES, ...EXTRA])].map(grab).join('\n');
+const wasmLinha = (src.match(/\/\*WASM-INICIO\*\/[\s\S]*?\/\*WASM-FIM\*\//) || [''])[0];
+const codigo = wasmLinha + '\n' + [...new Set([...NOMES, ...EXTRA])].map(grab).join('\n');
 const F_ = new Function(codigo + '\nreturn {' + [...new Set([...NOMES, ...EXTRA])].join(',') + '};')();
 Object.assign(globalThis, F_);
 
@@ -127,6 +128,13 @@ teste('escolha de K: a silhueta aponta entre 4 e 8 grupos (6 classes na cena)', 
 const linha = n => { const i = src.indexOf('const ' + n + '='); return src.slice(i, src.indexOf('\n', i)) };
 const { mdlPack, mdlUnpack } = new Function(linha('mdlPack') + '\n' + linha('mdlUnpack') + '\nreturn {mdlPack, mdlUnpack};')();
 for (const met of ['rf', 'svm', 'knn', 'maxver', 'paral']) teste(`modelo salvo (${met}): JSON reaplicado reproduz o mapa`, () => { const r = supRun(met, A1.T.X, A1.T.y, A1.T.n, A1.V.X, A1.V.y, A1.V.n, 4, 6, { trees: 30, keep: true, k: 5 }, C1.F, C1.M, C1.N, null), js = mdlPack(r.mdl), m2 = mdlUnpack(js), r2 = supApply(m2, C1.F, C1.M, C1.N, 4, false, null); let dif = 0; for (let i = 0; i < C1.N; i++) if (r.codes[i] !== r2.codes[i]) dif++; return { ok: dif === 0, info: `${(js.length / 1048576).toFixed(2)} MB, ${dif} pixels diferentes` } });
+
+// WebAssembly: os núcleos dão o mesmo mapa que o JavaScript, e mais rápido
+for (const met of ['maxver', 'mahal', 'mindist', 'sam', 'rf']) teste(`WebAssembly (${met}): mesmo mapa que o JavaScript`, () => {
+  const AA = met === 'sam' ? A2 : A1, CC = met === 'sam' ? C2 : C1, mdl = supTrain(met, AA.T.X, AA.T.y, AA.T.n, 4, 6, { trees: 40, thr: met === 'sam' ? 0.1 : met === 'rf' ? 0 : clsChi2Inv(0.99, 4), floor: met === 'sam' ? ESC * ESC : 1 }, null);
+  let t0 = Date.now(); const w = supPredictWasm(mdl, CC.F, CC.M, CC.N, 4, null), tw = Date.now() - t0; globalThis.SUP_NO_WASM = true; t0 = Date.now(); const j = supPredict(mdl, CC.F, CC.M, CC.N, 4, null), tj = Date.now() - t0; globalThis.SUP_NO_WASM = false;
+  if (!w) return { ok: false, info: 'módulo WebAssembly não carregou' }; let dc = 0, dk = 0; for (let i = 0; i < CC.N; i++) { if (w.codes[i] !== j.codes[i]) dc++; const a = w.conf[i], b = j.conf[i]; if (!(a === b || (a !== a && b !== b) || Math.abs(a - b) < 1e-4)) dk++ }
+  return { ok: dc <= CC.N * 1e-5 && dk <= CC.N * 1e-4, info: `${dc} códigos e ${dk} confianças diferentes; JavaScript ${tj} ms, WebAssembly ${tw} ms (${(tj / Math.max(1, tw)).toFixed(1)}×)` } });
 
 // ---------- execução ----------
 module.exports = { cena, amostras, exatidaoReal, pontos, pureza, teste, T, C1, A1 };
