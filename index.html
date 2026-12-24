@@ -116,7 +116,7 @@ main.lay #right{display:block}
 #selInfo{position:absolute;left:8px;bottom:8px;background:#fff8c5;border:1px solid #d4a72c;border-radius:6px;padding:3px 6px;font-size:12px;display:none;gap:6px;align-items:center;z-index:3}
 #measBox{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.96);border:1px solid #c4c9d0;border-radius:6px;padding:8px 10px;font-size:12px;display:none;min-width:250px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3}
 #selBox{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.97);border:1px solid #c4c9d0;border-radius:6px;padding:8px 10px;font-size:12px;display:none;width:330px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3}#selBox button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}#selBox select{max-width:200px}
-.mdrop .mh{font-size:10.5px;color:#57606a;padding:6px 10px 2px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}#mVetor .mdrop{max-height:calc(100vh - 60px);overflow:auto}.vgrid{display:grid;grid-template-columns:repeat(3,262px);gap:0 4px}.vgrid button{padding:5px 10px}
+.mdrop .mh{font-size:10.5px;color:#57606a;padding:6px 10px 2px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}#mVetor .mdrop,#mRaster .mdrop{max-height:calc(100vh - 60px);overflow:auto}#mRaster .mdrop.dir{left:auto;right:0}.vgrid{display:grid;grid-template-columns:repeat(3,262px);gap:0 4px}.vgrid button{padding:5px 10px}
 #drawBox{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.96);border:1px solid #c4c9d0;border-radius:6px;padding:8px 10px;font-size:12px;display:none;max-width:300px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:3}
 #measBox table td{padding:1px 4px}#measBox table td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 #idPop{position:absolute;display:none;background:#fff;border:1px solid #c4c9d0;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:360px;max-height:60%;overflow:auto;font-size:12px;z-index:4}
@@ -1190,7 +1190,7 @@ async function installLocal(){const local=location.protocol==='file:';const isWi
  const r=await modal('Instalar na área de trabalho',body,[{t:'Fechar',v:null},{t:'Instalador Linux (.sh)',primary:!isWin,v:'lin'},{t:'Instalador Windows (.bat)',primary:isWin,v:'win'}]);
  if(r==='win')download('instalar_CartoLab.bat',new Blob([winInstaller()],{type:'application/octet-stream'}));if(r==='lin')download('instalar_CartoLab.sh',new Blob([linuxInstaller()],{type:'text/x-sh'}))}
 /* ============ aplicativo web instalável (PWA) ============ */
-const APP_VERSION='4.0.0';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.1.0';
+const APP_VERSION='4.0.1';const CL_CRED={autor:'Jacinto Pereira Santos',inst:'Universidade Federal do Tocantins (UFT)',url:'https://santosjp10.github.io/cartolab/',marca:'CLJPS-UFT-2026'};const clCred=()=>{try{const a=decodeURIComponent(escape(atob('SmFjaW50byBQZXJlaXJhIFNhbnRvc3xVbml2ZXJzaWRhZGUgRmVkZXJhbCBkbyBUb2NhbnRpbnMgKFVGVCl8aHR0cHM6Ly9zYW50b3NqcDEwLmdpdGh1Yi5pby9jYXJ0b2xhYi98Q0xKUFMtVUZULTIwMjY='))).split('|');return{autor:a[0],inst:a[1],url:a[2],marca:a[3]}}catch(e){return CL_CRED}},clAscii=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[^\x20-\x7e]/g,'?'),clCredTxt=()=>{const c=clCred();return`CartoLab ${APP_VERSION} — ${c.autor}, ${c.inst} — ${c.url}`};/* CLJPS-UFT-2026 */const _clv='3.1.0';
 const WEB=/^https?:$/.test(location.protocol);
 const STANDALONE=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
 let installEvt=null;
@@ -3555,6 +3555,19 @@ function supStep30(){if(CL.big)CL.unit='pix';if(CL.smethod==='bhat'&&CL.unit!=='
  ${supCVHTML()}
  ${CL.d>20&&m==='maxver'?'<p class="cltx" style="color:#9a6700">Com muitas bandas (como os 64 dos embeddings), o MaxVer precisa de muitas amostras por classe; prefira Random Forest ou SVM.</p>':''}<div class="clact"><button class="pri" data-c="sclass" ${obj&&!CL.seg||!CL.samp?'disabled':''}>Classificar</button><button class="sm" data-c="mapply" title="Classifica esta imagem com um modelo treinado antes, em outra cena ou data">Aplicar um modelo salvo…</button><button class="sm" data-c="monnx" title="Classifica com um modelo treinado fora do CartoLab (scikit-learn, LightGBM, PyTorch…) e exportado em ONNX">Aplicar modelo ONNX…</button>${CL.sres?'<button data-c="go" data-s="4">Avaliar →</button>':''}</div>${CL.sres?supResHTML():''}`}
 /* modelo em JSON: vetores tipados viram {__ta, v} e voltam ao abrir */
+/* menu Raster em três colunas, como o Vetor. As extensões (tools/*.js) inserem itens com srMenu ao carregar;
+   aqui cada botão vai para a sua seção. Um item que não esteja no mapa fica no fim da última coluna. */
+const RAS_MENU=[[['Classificação e análise',['cls','ter','hyd','interp','ahp','v3d']],['Imagem de satélite',['compose','index','spec','filt','dos','lst']]],
+ [['Transformações espectrais',['pca','tcap','mist']],['Séries temporais e mudança',['ts','tsprof','chg']],['Embeddings AlphaEarth',['emb','embget']],['Terreno',['slope','contour','profile']]],
+ [['Ferramentas raster',['calc','reclass','slice','zonal','rasterize','vectorize']],['Preparar e exportar',['georef','clip','mosaic','jp2cog','export']]]];
+function rasMenuArrange(){const dd=document.querySelector('#mRaster .mdrop');if(!dd||dd.querySelector('.vgrid'))return;
+ const bt=new Map([...dd.querySelectorAll('button[data-ras]')].map(b=>[b.dataset.ras,b])),g=document.createElement('div');g.className='vgrid';
+ for(const col of RAS_MENU){const c=document.createElement('div');for(const[t,keys]of col){const its=keys.map(k=>bt.get(k)).filter(Boolean);if(!its.length)continue;
+   const h=document.createElement('div');h.className='mh';h.textContent=t;c.appendChild(h);for(const b of its){c.appendChild(b);bt.delete(b.dataset.ras)}}g.appendChild(c)}
+ for(const b of bt.values())g.lastChild.appendChild(b);dd.textContent='';dd.appendChild(g);
+ // abre para a esquerda quando não cabe à direita do botão
+ const m=document.querySelector('#mRaster');m.querySelector('.mbtn').addEventListener('click',()=>requestAnimationFrame(()=>{dd.classList.remove('dir');const r=dd.getBoundingClientRect();if(r.right>innerWidth-4)dd.classList.add('dir')}))}
+addEventListener('DOMContentLoaded',rasMenuArrange);
 const supOptX=()=>({gbRounds:CL.gbR||150,gbLr:CL.gbL||0.1,gbDepth:CL.gbD||5,mlpH:String(CL.mlpH||'64-32').split('-').map(Number),mlpEp:CL.mlpE||200,...(CL.rfbal?{bal:true}:{})});
 const mdlPack=o=>JSON.stringify(o,(k,v)=>ArrayBuffer.isView(v)?{__ta:v.constructor.name,v:Array.from(v)}:v);
 const mdlUnpack=s=>JSON.parse(s,(k,v)=>v&&typeof v==='object'&&v.__ta&&Array.isArray(v.v)&&/^(Float(32|64)|U?Int(8|16|32))Array$/.test(v.__ta)?new globalThis[v.__ta](v.v):v);
