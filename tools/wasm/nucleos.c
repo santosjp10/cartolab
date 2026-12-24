@@ -87,3 +87,35 @@ void rf(const float *F, const u8 *M, int n, int d, int K, int T, const int *off,
     int b = 0; for (int k = 1; k < K; k++) if (acc[k] > acc[b]) b = k; codes[i] = b + 1; conf[i] = (float)(acc[b] / T);
   }
 }
+
+/* Gradient boosting (v4.0): R árvores achatadas (raízes em roots[], a árvore q soma na classe q % K); feat < 0 = folha.
+   Escore = base + soma das folhas; confiança = probabilidade softmax da vencedora. */
+__attribute__((export_name("gbt")))
+void gbt(const float *F, const u8 *M, int n, int d, int K, int R, const int *roots, const int *feat, const double *thr,
+         const int *left, const int *right, const double *val, const double *base, int *codes, float *conf, double *acc) {
+  for (int i = 0; i < n; i++) {
+    if (!M[i]) { codes[i] = 0; conf[i] = __builtin_nanf(""); continue; }
+    const float *x = F + (long)i * d; for (int k = 0; k < K; k++) acc[k] = base[k];
+    for (int q = 0; q < R; q++) { int nd = roots[q]; while (feat[nd] >= 0) nd = x[feat[nd]] <= thr[nd] ? left[nd] : right[nd]; acc[q % K] += val[nd]; }
+    int b = 0; for (int k = 1; k < K; k++) if (acc[k] > acc[b]) b = k; double s = 0; for (int k = 0; k < K; k++) s += ex(acc[k] - acc[b]);
+    codes[i] = b + 1; conf[i] = (float)(1.0 / s);
+  }
+}
+
+/* Rede MLP (v4.0): L camadas de tamanhos sz[0..L]; pesos W (linha = entrada) e vieses B concatenados; ReLU nas ocultas.
+   buf: 2 × max(sz) doubles. Confiança = probabilidade softmax da vencedora. */
+__attribute__((export_name("mlp")))
+void mlp(const float *F, const u8 *M, int n, int d, int K, int L, const int *sz, const double *W, const double *B,
+         const double *mu, const double *sd, int *codes, float *conf, double *buf, int mx) {
+  for (int i = 0; i < n; i++) {
+    if (!M[i]) { codes[i] = 0; conf[i] = __builtin_nanf(""); continue; }
+    double *I = buf, *O = buf + mx; const float *x = F + (long)i * d;
+    for (int a = 0; a < d; a++) I[a] = (x[a] - mu[a]) / sd[a];
+    long ow = 0, ob = 0;
+    for (int l = 0; l < L; l++) { int a = sz[l], b = sz[l + 1];
+      for (int j = 0; j < b; j++) { double s = B[ob + j]; for (int q = 0; q < a; q++) s += I[q] * W[ow + (long)q * b + j]; O[j] = (l < L - 1) ? (s > 0 ? s : 0) : s; }
+      ow += (long)a * b; ob += b; double *t = I; I = O; O = t; }
+    int bk = 0; for (int k = 1; k < K; k++) if (I[k] > I[bk]) bk = k; double s = 0; for (int k = 0; k < K; k++) s += ex(I[k] - I[bk]);
+    codes[i] = bk + 1; conf[i] = (float)(1.0 / s);
+  }
+}
