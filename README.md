@@ -2,16 +2,16 @@
 
 Sistema de informação geográfica no navegador, do dado ao mapa final. Feito para o ensino, a pesquisa e a extensão em Sensoriamento Remoto, Geoprocessamento e Cartografia: abre vetores e imagens de satélite, faz análises espaciais, de terreno e de imagem, trata dados do Cadastro Ambiental Rural e produz mapas tecnicamente corretos, prontos para impressão.
 
-Roda no navegador, inclusive em computadores antigos e no celular, e funciona sem internet depois do primeiro acesso. Os dados são processados só no aparelho do usuário: nenhum arquivo é enviado a servidor algum.
+Roda no navegador, inclusive em computadores antigos e no celular, e funciona sem internet depois do primeiro acesso. Os dados são processados só no aparelho do usuário: nenhum arquivo é enviado a servidor algum. Duas bibliotecas opcionais (o decodificador JPEG 2000 e o executor de modelos ONNX) são baixadas do jsDelivr na primeira vez em que são usadas; os dados continuam no aparelho.
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **3.0.14**
+Versão atual: **4.0.0**
 
 ## Funcionalidades
 
 **Dados**
-- Abre Shapefile (arquivos soltos, pasta inteira ou .zip), GeoPackage, GeoJSON, KML/KMZ, GPX, CSV com coordenadas (inclusive em graus, minutos e segundos), DXF e GeoTIFF (inclusive comprimido em LZW, Deflate, ZSTD, JPEG e WebP)
+- Abre Shapefile (arquivos soltos, pasta inteira ou .zip), GeoPackage, GeoJSON, KML/KMZ, GPX, CSV com coordenadas (inclusive em graus, minutos e segundos), DXF, GeoTIFF (inclusive comprimido em LZW, Deflate, ZSTD, JPEG e WebP) e JPEG 2000 (bandas do Sentinel-2 em pacote SAFE)
 - Download de dados vetoriais do OpenStreetMap (estradas, hidrografia, edificações, uso do solo, pontos de interesse ou qualquer etiqueta `chave=valor`) pela API Overpass, como o OSM Downloader do QGIS
 - Serviços web WMS, WMTS, WFS e OGC API; busca de imagens de satélite em catálogos STAC (Sentinel-2, Landsat e outros), com mosaico
 - Exporta Shapefile, GeoPackage, GeoJSON, KML/KMZ, GPX, CSV, DXF e GeoTIFF; projeto e estilos para o QGIS (.qgz, QML, SLD)
@@ -19,7 +19,8 @@ Versão atual: **3.0.14**
 
 **Análise**
 - Geoprocessamento vetorial: buffer, recorte, diferença, interseção, dissolver, união, seleção por atributos e por localização, estatística espacial, Voronoi, Kernel
-- Raster: índices espectrais (NDVI, NDWI, SAVI, EVI…), calculadora raster, reclassificação, classificação supervisionada e não supervisionada, estatística zonal
+- Raster: índices espectrais (NDVI, NDWI, SAVI, EVI…), componentes principais, Tasseled Cap, mistura espectral linear, calculadora raster, reclassificação, estatística zonal
+- Classificação de imagens: não supervisionada (K-médias, ISODATA, Isoseg) e supervisionada (MaxVer, Random Forest, SVM, gradient boosting, rede neural MLP, k-NN, SAM e outros), por pixel ou por objeto (segmentação por crescimento de regiões, SLIC ou multirresolução), modelos ONNX treinados fora, cena inteira em resolução total e avaliação de exatidão ponderada por área
 - Terreno e hidrologia: declividade, relevo sombreado, curvas de nível, perfil, bacias hidrográficas e morfometria, visualização 3D
 - Interpolação (IDW, krigagem, TIN), análise multicritério (AHP), georreferenciamento de mapas escaneados
 - Cadastro rural: memorial descritivo no padrão do INCRA (SIGEF) e Código Florestal (APP, Reserva Legal, topo de morro, bordas de chapada, módulos fiscais)
@@ -34,6 +35,27 @@ Versão atual: **3.0.14**
 - Coleta de campo no celular: GPS, formulário por camada, fotos, trilha, mapa de fundo offline e envio para o computador
 - Histórico de processamento exportável como script em Python ou R
 - Interface em português, com tradução parcial para espanhol e inglês (Ajuda › Idioma)
+
+## Novidades da versão 4.0: escala e novos recursos
+
+### Cena inteira, sem reduzir o pixel
+- **Classificação em blocos**: uma cena Sentinel-2 inteira (10.980 × 10.980 pixels de 10 m) é classificada na resolução original, em blocos de 1.024 × 1.024 lidos do arquivo sob demanda. Áreas, pontos de validação e a exatidão ponderada por área usam a resolução total; o mapa sai como GeoTIFF otimizado (COG). Numa cena sintética de 120 milhões de pixels, o MaxVer levou 59 s.
+- **WebAssembly e vários núcleos**: MaxVer, Mahalanobis, distância mínima, SAM, Random Forest, gradient boosting e rede MLP rodam em núcleos compilados (até 6,6 vezes mais rápidos que o JavaScript, com o mesmo mapa) e dividem os pixels entre os núcleos do processador.
+
+### JPEG 2000 (Sentinel-2 SAFE)
+- Abre as bandas `.jp2` do Sentinel-2 (níveis 1C e 2A) e outros JPEG 2000 georreferenciados (GeoJP2 ou GMLJP2, com as mesmas regras do GDAL). Ao abrir um pacote SAFE inteiro (.zip), pergunta quais bandas abrir.
+- Bandas grandes são lidas num nível reduzido do próprio JPEG 2000 (por exemplo, 20 m para as bandas de 10 m), ou recortadas na área de interesse em resolução total.
+- **Raster › Converter JPEG 2000 em COG**: decodifica em resolução total e grava GeoTIFF otimizado sem perdas, para a classificação da cena inteira.
+
+### Transformações espectrais (menu Raster)
+- **Componentes principais (PCA)**, por covariância ou correlação, com autovalores, variância explicada e cargas.
+- **Tasseled Cap** (brilho, verdor e umidade) com os coeficientes publicados: Sentinel-2 (Shi e Xu, 2019), Landsat 8/9 OLI (Baig et al., 2014; Zhai et al., 2022) e Landsat 7 ETM+ (Huang et al., 2002). As bandas são reconhecidas pelo nome; o aviso indica quando o nível de processamento difere do usado na derivação.
+- **Mistura espectral linear** (Shimabukuro e Smith, 1991): imagens-fração e RMSE, sem restrição, com soma 1 ou totalmente restrita (FCLS, Heinz e Chang, 2001); membros de referência clicados no mapa ou tirados de polígonos.
+
+### Segmentação e classificadores
+- **SLIC** (Achanta et al., 2012) e **multirresolução** (Baatz e Schäpe, 2000, como no eCognition), além do crescimento de regiões, na etapa 2 da classificação.
+- **Gradient boosting** por histogramas (como LightGBM e XGBoost) e **rede neural MLP** treinada no navegador, ambos com parada antecipada, probabilidades por classe, importância das bandas e ajuste de parâmetros por validação cruzada espacial.
+- **Modelos ONNX**: aplica modelos treinados fora do CartoLab (scikit-learn, LightGBM, PyTorch…), inclusive na cena inteira em blocos. No scikit-learn, exporte com `skl2onnx.to_onnx(modelo, X[:1].astype("float32"), options={id(modelo): {"zipmap": False}})`.
 
 ## Novidades da versão 3.1
 
@@ -148,14 +170,17 @@ Para personalizar o CartoLab para uma instituição (nome e logotipo no layout, 
 
 ## Testes
 
-Antes de publicar uma versão que mexa na classificação, rode na raiz do repositório:
+Antes de publicar uma versão que mexa na classificação ou na leitura de imagens, rode na raiz do repositório:
 
 ```
 node tools/testes/rodar.js
 node tools/testes/cog.js
+node tools/testes/jp2.js PASTA
 ```
 
-O primeiro extrai os algoritmos do `index.html` e confere, em cenas sintéticas de verdade conhecida, a exatidão de cada classificador, o viés da estimativa de área (Olofsson et al., 2014), os limiares de rejeição, a validação cruzada espacial, o ISODATA e o modelo salvo. O segundo grava COGs e os confere com o GDAL. Os dois saem com erro se algo falhar. Extensões em `tools/*.js` não substituem funções da classificação: registram ganchos com `clsHook` (veja o comentário no `index.html`).
+O primeiro extrai os algoritmos do `index.html` e confere, em cenas sintéticas de verdade conhecida, a exatidão de cada classificador, o viés da estimativa de área (Olofsson et al., 2014), os limiares de rejeição, a validação cruzada espacial, o ISODATA, o modelo salvo, a igualdade entre os núcleos WebAssembly e o JavaScript, a segmentação (SLIC e multirresolução), a PCA, os coeficientes do Tasseled Cap e a mistura espectral. O segundo grava COGs e os confere com o GDAL. O terceiro compara o georreferenciamento lido dos arquivos JPEG 2000 de PASTA com o do GDAL, guardado em `PASTA/gdal.json` (os arquivos de exemplo do GDAL, em `autotest/gdrivers/data/jpeg2000`, servem). Todos saem com erro se algo falhar.
+
+Depois de mudar `tools/wasm/nucleos.c`, recompile com `python3 tools/wasm/compilar.py` (precisa do clang com destino `wasm32`): o módulo é embutido no `index.html`. Extensões em `tools/*.js` não substituem funções da classificação: registram ganchos com `clsHook` (veja o comentário no `index.html`).
 
 ## Estrutura
 
@@ -164,10 +189,12 @@ O primeiro extrai os algoritmos do `index.html` e confere, em cenas sintéticas 
 | `index.html` | O aplicativo completo |
 | `manifest.webmanifest` | Nome, ícones e associações de arquivo para a instalação |
 | `sw.js` | Cópia offline e atualizações |
-| `tools/qgis_ponte.js`, `tools/sr_ferramentas.js` | Cópias legíveis dos blocos de código no fim do `index.html` |
+| `tools/qgis_ponte.js`, `tools/sr_ferramentas.js`, `tools/sr_transformacoes.js`, `tools/jp2.js` | Cópias legíveis dos blocos de código no fim do `index.html` (ponte para o QGIS, ferramentas de sensoriamento remoto, transformações espectrais, JPEG 2000) |
 | `tools/montar.py` | Copia as cópias legíveis de `tools/` para dentro do `index.html` |
 | `tools/testes/rodar.js` | Testes de regressão dos algoritmos de classificação, com cenas sintéticas de verdade conhecida |
 | `tools/testes/cog.js` | Teste da exportação COG (conferida pelo GDAL, se houver Python com rasterio e rio-cogeo) |
+| `tools/testes/jp2.js` | Teste do georreferenciamento JPEG 2000, comparado ao do GDAL |
+| `tools/wasm/nucleos.c`, `tools/wasm/compilar.py` | Núcleos de classificação em C e o script que os compila para WebAssembly e os embute no `index.html` |
 | `malha_municipal_CartoLab.json` | Malha municipal do IBGE para os quadros de localização do layout (carregada automaticamente) |
 | `cartolab.config.json` | Opcional: configuração institucional |
 | `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Ícones do aplicativo |
@@ -181,6 +208,11 @@ As imagens de fundo e os serviços web vêm de provedores externos, exigem inter
 - Sentinel-2 cloudless: © EOX IT Services (dados Copernicus Sentinel)
 - OpenStreetMap: © colaboradores do OpenStreetMap
 - Malha municipal e tabela de módulos fiscais: IBGE e INCRA
+
+Bibliotecas baixadas do jsDelivr só quando usadas (os dados não saem do aparelho):
+
+- [OpenJPEG](https://github.com/uclouvain/openjpeg) (licença BSD de 2 cláusulas), compilado para WebAssembly no pacote [@cornerstonejs/codec-openjpeg](https://www.npmjs.com/package/@cornerstonejs/codec-openjpeg) (MIT): leitura de JPEG 2000
+- [ONNX Runtime Web](https://onnxruntime.ai/) (Microsoft, MIT): aplicação de modelos ONNX
 
 ## Autoria
 
