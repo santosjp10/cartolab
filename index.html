@@ -2298,6 +2298,63 @@ function clsNormInv(p){const a=[-39.69683028665376,220.9460984245205,-275.928510
 /* qui-quadrado inverso (Wilson–Hilferty): distância de Mahalanobis² limite para o limiar de aceitação */
 function clsChi2Inv(p,k){const z=clsNormInv(p),t=2/(9*k);return k*Math.pow(1-t+z*Math.sqrt(t),3)}
 /* segmentação por crescimento de regiões (como no SPRING): similaridade = distância euclidiana máxima entre médias; área mínima em pixels */
+// SLIC (Achanta et al., 2012): k-médias local em (bandas, x, y). S = lado do superpixel (px); mc = compacidade na unidade das bandas.
+function clsSLIC(F,M,W,H,d,S,mc,prog){const N=W*H;S=Math.max(2,Math.round(S));const cx=[],cy=[],C=[];
+ const gr=(x,y)=>{if(x<1||y<1||x>=W-1||y>=H-1)return Infinity;const a=(y*W+x-1)*d,b=(y*W+x+1)*d,c=((y-1)*W+x)*d,e=((y+1)*W+x)*d;let g=0;for(let k=0;k<d;k++){const u=F[b+k]-F[a+k],v=F[e+k]-F[c+k];g+=u*u+v*v}return g};
+ for(let y=Math.floor(S/2);y<H;y+=S)for(let x=Math.floor(S/2);x<W;x+=S){let bx=-1,by=-1,bg=Infinity;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H||!M[yy*W+xx])continue;const g=gr(xx,yy);if(bx<0||g<bg){bg=g;bx=xx;by=yy}}
+  if(bx<0){outer:for(let r=2;r<=S/2;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&M[yy*W+xx]){bx=xx;by=yy;break outer}}}
+  if(bx<0)continue;cx.push(bx);cy.push(by);for(let k=0;k<d;k++)C.push(F[(by*W+bx)*d+k])}
+ const K=cx.length;if(!K)return{labels:new Int32Array(N).fill(-1),n:0};const lab=new Int32Array(N).fill(-1),dist=new Float64Array(N),w=(mc/S)*(mc/S);
+ const sx=new Float64Array(K),sy=new Float64Array(K),sn=new Float64Array(K),sc=new Float64Array(K*d);
+ for(let it=0;it<10;it++){dist.fill(Infinity);
+  for(let k=0;k<K;k++){const x0=Math.max(0,Math.round(cx[k]-S)),x1=Math.min(W-1,Math.round(cx[k]+S)),y0=Math.max(0,Math.round(cy[k]-S)),y1=Math.min(H-1,Math.round(cy[k]+S)),ck=k*d;
+   for(let y=y0;y<=y1;y++){const ddy=(y-cy[k])*(y-cy[k]);for(let x=x0;x<=x1;x++){const i=y*W+x;if(!M[i])continue;let dc=0;const o=i*d;for(let b=0;b<d;b++){const v=F[o+b]-C[ck+b];dc+=v*v}const D=dc+((x-cx[k])*(x-cx[k])+ddy)*w;if(D<dist[i]){dist[i]=D;lab[i]=k}}}}
+  sx.fill(0);sy.fill(0);sn.fill(0);sc.fill(0);for(let i=0;i<N;i++){const k=lab[i];if(k<0)continue;sx[k]+=i%W;sy[k]+=Math.floor(i/W);sn[k]++;const o=i*d;for(let b=0;b<d;b++)sc[k*d+b]+=F[o+b]}
+  for(let k=0;k<K;k++)if(sn[k]){cx[k]=sx[k]/sn[k];cy[k]=sy[k]/sn[k];for(let b=0;b<d;b++)C[k*d+b]=sc[k*d+b]/sn[k]}
+  if(prog)prog(Math.round((it+1)*7))}
+ // conectividade: componentes desconexos menores que S²/4 vão para o superpixel vizinho
+ const out=new Int32Array(N).fill(-1),q=new Int32Array(N),lim=Math.max(1,(S*S)>>2);let n=0;
+ for(let s0=0;s0<N;s0++){if(lab[s0]<0||out[s0]>=0)continue;const L0=lab[s0];let qh=0,qt=0;q[qt++]=s0;out[s0]=n;let adj=-1;
+  while(qh<qt){const p=q[qh++],x=p%W;for(let t=0;t<4;t++){const nb=t===0?(x>0?p-1:-1):t===1?(x<W-1?p+1:-1):t===2?(p>=W?p-W:-1):(p+W<N?p+W:-1);if(nb<0)continue;
+    if(lab[nb]===L0&&out[nb]<0){out[nb]=n;q[qt++]=nb}else if(out[nb]>=0&&out[nb]!==n&&adj<0)adj=out[nb]}}
+  if(qt<lim&&adj>=0){for(let j=0;j<qt;j++)out[q[j]]=adj}else n++}
+ if(prog)prog(80);return{labels:out,n}}
+// Segmentação multirresolução (Baatz e Schäpe, 2000): fusão de regiões vizinhas pelo menor aumento de heterogeneidade
+// f = (1−wS)·h_cor + wS·(wK·h_compacidade + (1−wK)·h_suavidade), fundindo enquanto f < escala² (melhor ajuste mútuo local).
+// As bandas entram em níveis equivalentes a 0–255 (divididas por glev). Parte de pixels isolados; acima de 1,5 milhão de pixels válidos,
+// parte de superpixels SLIC de 3 × 3 px para caber na memória do navegador.
+function clsMRS(F,M,W,H,d,sc,wS,wK,glev,prog){const N=W*H,g=1/(glev||1);let nv=0;for(let i=0;i<N;i++)nv+=M[i];
+ let L0;if(nv>1.5e6)L0=clsSLIC(F,M,W,H,d,3,80*(glev||1),null).labels;// compacidade alta: blocos regulares que não misturam classes (com compacidade baixa, o ruído fragmenta os superpixels)
+ else{L0=new Int32Array(N).fill(-1);let r=0;for(let i=0;i<N;i++)if(M[i])L0[i]=r++}
+ let R=0;for(let i=0;i<N;i++)if(L0[i]>=R)R=L0[i]+1;
+ const n=new Float64Array(R),s=new Float64Array(R*d),q=new Float64Array(R*d),per=new Float64Array(R),bx0=new Int32Array(R).fill(W),bx1=new Int32Array(R).fill(-1),by0=new Int32Array(R).fill(H),by1=new Int32Array(R).fill(-1);
+ for(let i=0;i<N;i++){const r=L0[i];if(r<0)continue;const x=i%W,y=(i-x)/W;n[r]++;const o=i*d;for(let b=0;b<d;b++){const v=F[o+b]*g;s[r*d+b]+=v;q[r*d+b]+=v*v}
+  if(x<bx0[r])bx0[r]=x;if(x>bx1[r])bx1[r]=x;if(y<by0[r])by0[r]=y;if(y>by1[r])by1[r]=y;
+  if(x===0||L0[i-1]!==r)per[r]++;if(x===W-1||L0[i+1]!==r)per[r]++;if(y===0||L0[i-W]!==r)per[r]++;if(y===H-1||L0[i+W]!==r)per[r]++}
+ // vizinhança com comprimento da borda comum
+ const nb=new Array(R),ln=new Array(R);for(let r=0;r<R;r++){nb[r]=[];ln[r]=[]}
+ {const keys=new Float64Array(2*N);let m=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,a=L0[i];if(a<0)continue;if(x<W-1){const b=L0[i+1];if(b>=0&&b!==a)keys[m++]=a<b?a*R+b:b*R+a}if(y<H-1){const b=L0[i+W];if(b>=0&&b!==a)keys[m++]=a<b?a*R+b:b*R+a}}
+  const ks=keys.subarray(0,m).sort();for(let i=0;i<m;){let j=i;while(j<m&&ks[j]===ks[i])j++;const a=Math.floor(ks[i]/R),b=ks[i]-a*R;nb[a].push(b);ln[a].push(j-i);nb[b].push(a);ln[b].push(j-i);i=j}}
+ const alive=new Uint8Array(R).fill(1),par=new Int32Array(R);for(let r=0;r<R;r++){par[r]=r;if(!n[r])alive[r]=0}
+ const sd=(a,b)=>{const m=s[a*d+b]/n[a];return Math.sqrt(Math.max(0,q[a*d+b]/n[a]-m*m))};
+ const cost=(a,c,sh)=>{const na=n[a],nc=n[c],nm=na+nc;let hc=0;for(let b=0;b<d;b++){const S1=s[a*d+b]+s[c*d+b],Q1=q[a*d+b]+q[c*d+b],mu=S1/nm,sm=Math.sqrt(Math.max(0,Q1/nm-mu*mu));hc+=nm*sm-(na*sd(a,b)+nc*sd(c,b))}
+  if(!wS)return hc;const lm=per[a]+per[c]-2*sh,bm=2*((Math.max(bx1[a],bx1[c])-Math.min(bx0[a],bx0[c])+1)+(Math.max(by1[a],by1[c])-Math.min(by0[a],by0[c])+1)),ba=2*((bx1[a]-bx0[a]+1)+(by1[a]-by0[a]+1)),bc=2*((bx1[c]-bx0[c]+1)+(by1[c]-by0[c]+1));
+  const hk=lm*Math.sqrt(nm)-(per[a]*Math.sqrt(na)+per[c]*Math.sqrt(nc)),hs=nm*lm/bm-(na*per[a]/ba+nc*per[c]/bc);return(1-wS)*hc+wS*(wK*hk+(1-wK)*hs)};
+ const best=a=>{let bc=-1,bf=Infinity;const A=nb[a],Ln=ln[a];for(let j=0;j<A.length;j++){const c=A[j],f=cost(a,c,Ln[j]);if(f<bf||(f===bf&&c<bc)){bf=f;bc=c}}return[bc,bf]};
+ const merge=(a,c)=>{const A=nb[a],La=ln[a];let sh=0;for(let j=0;j<A.length;j++)if(A[j]===c){sh=La[j];A.splice(j,1);La.splice(j,1);break}
+  n[a]+=n[c];for(let b=0;b<d;b++){s[a*d+b]+=s[c*d+b];q[a*d+b]+=q[c*d+b]}per[a]+=per[c]-2*sh;if(bx0[c]<bx0[a])bx0[a]=bx0[c];if(bx1[c]>bx1[a])bx1[a]=bx1[c];if(by0[c]<by0[a])by0[a]=by0[c];if(by1[c]>by1[a])by1[a]=by1[c];
+  const C=nb[c],Lc=ln[c];for(let j=0;j<C.length;j++){const t=C[j];if(t===a)continue;const k=A.indexOf(t);if(k>=0)La[k]+=Lc[j];else{A.push(t);La.push(Lc[j])}
+   const T=nb[t],Lt=ln[t],ic=T.indexOf(c),ia=T.indexOf(a);if(ia>=0){Lt[ia]+=Lt[ic];T.splice(ic,1);Lt.splice(ic,1)}else T[ic]=a}
+  nb[c]=[];ln[c]=[];alive[c]=0;par[c]=a};
+ const sc2=sc*sc,P=R>7919&&R%7919?7919:1,touched=new Uint8Array(R);
+ for(let pass=0;pass<300;pass++){let merged=0;touched.fill(0);
+  for(let k=0;k<R;k++){const a=P>1?(k*P)%R:k;if(!alive[a]||touched[a])continue;const[c,f]=best(a);if(c<0||f>=sc2||touched[c])continue;const[c2]=best(c);if(c2!==a)continue;
+   merge(a,c);touched[a]=1;merged++}
+  if(prog)prog(Math.min(78,8+pass));if(!merged)break}
+ const find=r=>{while(par[r]!==r){par[r]=par[par[r]];r=par[r]}return r},id=new Int32Array(R).fill(-1);let m=0;const out=new Int32Array(N).fill(-1);
+ for(let i=0;i<N;i++){const r=L0[i];if(r<0)continue;const f=find(r);if(id[f]<0)id[f]=m++;out[i]=id[f]}
+ if(prog)prog(80);return{labels:out,n:m}}
 function clsSegment(F,M,W,H,d,T,minA,prog){const N=W*H,lab=new Int32Array(N).fill(-1),T2=T*T,q=new Int32Array(N),m=new Float64Array(d);let nr=0,last=0;
  // 1) crescimento a partir de sementes, em ordem de varredura
  for(let s=0;s<N;s++){if(lab[s]!==-1||!M[s])continue;let qh=0,qt=0,cnt=1;q[qt++]=s;lab[s]=nr;for(let k=0;k<d;k++)m[k]=F[s*d+k];
@@ -2561,7 +2618,7 @@ async function rasClipDialog(){if(!needRaster())return;const rs=rasters(),polys=
  toast(`${made.length} camada(s) recortada(s): ${fmt(made[0].ras.W)} × ${fmt(made[0].ras.H)} pixels (${fmt(made[0].ras.W*made[0].ras.rx*made[0].ras.H*made[0].ras.ry/1e4,1)} ha).`,6000)}
 
 /* ============ classificação não supervisionada: painel em etapas, como no SPRING (v1.5) ============ */
-const CLS_FNS=[clsNormInv,clsChi2Inv,clsSegment,clsRegionStats,clsInv,clsIsoseg,clsKmeans,clsInertia,clsKmeans1,clsIsodata,clsRunIsodata,clsKScan,clsNearest,clsFinish,clsSieve,clsPolygonize,clsPixelCodes,clsRunIsoseg,clsRunKmeansRegions,clsRunKmeansPixels];
+const CLS_FNS=[clsNormInv,clsChi2Inv,clsSLIC,clsMRS,clsSegment,clsRegionStats,clsInv,clsIsoseg,clsKmeans,clsInertia,clsKmeans1,clsIsodata,clsRunIsodata,clsKScan,clsNearest,clsFinish,clsSieve,clsPolygonize,clsPixelCodes,clsRunIsoseg,clsRunKmeansRegions,clsRunKmeansPixels];
 let clsW=null,clsCur=null;
 function clsRun(fn,args,msg){return new Promise((res,rej)=>{let w;try{w=new Worker(URL.createObjectURL(new Blob([CLS_FNS.map(f=>f.toString()).join('\n')+'\nconst _bufs=r=>{const o=new Set(),add=v=>{if(v&&ArrayBuffer.isView(v)&&v.buffer.byteLength>65536)o.add(v.buffer)};if(r&&typeof r==="object"){add(r);for(const k in r)add(r[k])}return[...o]};onmessage=e=>{const{fn,args,ti}=e.data,back=(ti||[]).map(i=>args[i]);try{const r=self[fn](...args,p=>postMessage({p})),t=new Set([...back.map(a=>a.buffer),..._bufs(r)]);postMessage({done:true,r,back},[...t])}catch(err){postMessage({err:String(err&&err.message||err),back},back.map(a=>a.buffer))}}'],{type:'text/javascript'})))}catch(e){
   // sem Web Worker (raro): roda na própria página
@@ -2619,7 +2676,7 @@ function clsBlockAvg(A,G0,f,z){const G=clsCoarse(G0,f),o=new Float32Array(G.W*G.
 function clsDB(){return new Promise((res,rej)=>{try{const q=indexedDB.open('cartolab-classificacao',1);q.onupgradeneeded=()=>q.result.createObjectStore('prep');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
 const CLS_KEEP=['sel','mask','vmode','vscale','raw','rawUsed','reflUsed','vscaleUsed','glev','vfloor','embUsed','d','G','N','nv','fator','reamo','bnames','srcLid'];
 async function clsCacheSave(){if(!CL.F||!CL.F.byteLength||CL.F.byteLength>4e8)return;try{const db=await clsDB(),meta=Object.fromEntries(CLS_KEEP.map(k=>[k,k==='sel'?[...CL.sel]:CL[k]]));meta.t=Date.now();meta.mode=CL.mode;
- const rec={meta,F:CL.F,M:CL.M,seg:CL.seg&&CL.seg.labels&&CL.seg.labels.byteLength?{labels:CL.seg.labels,n:CL.seg.n,T:CL.seg.T,A:CL.seg.A}:null};await new Promise((res,rej)=>{const tx=db.transaction('prep','readwrite');tx.objectStore('prep').put(rec,'ultima');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});CL.cacheMeta=meta}catch(e){}}
+ const rec={meta,F:CL.F,M:CL.M,seg:CL.seg&&CL.seg.labels&&CL.seg.labels.byteLength?{labels:CL.seg.labels,n:CL.seg.n,T:CL.seg.T,A:CL.seg.A,met:CL.seg.met,desc:CL.seg.desc,par:CL.seg.par}:null};await new Promise((res,rej)=>{const tx=db.transaction('prep','readwrite');tx.objectStore('prep').put(rec,'ultima');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});CL.cacheMeta=meta}catch(e){}}
 async function clsCacheMeta(){try{const db=await clsDB(),rec=await new Promise((res,rej)=>{const q=db.transaction('prep').objectStore('prep').get('ultima');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});return rec?{...rec.meta,temSeg:!!rec.seg}:null}catch(e){return null}}
 async function clsCacheRestore(){try{const db=await clsDB(),rec=await new Promise((res,rej)=>{const q=db.transaction('prep').objectStore('prep').get('ultima');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(!rec)return toast('Não há imagem preparada guardada.',4000);
  const m=rec.meta;if(!layerById(m.srcLid))return toast('As camadas da imagem guardada não estão mais no projeto.',5000);for(const k of CLS_KEEP)CL[k]=k==='sel'?new Set(m.sel):m[k];Object.assign(CL,{F:rec.F,M:rec.M,seg:rec.seg,res:null,step:rec.seg?3:2});
@@ -2701,19 +2758,35 @@ async function clsPrepare(){const sel=[...CL.sel].map(bandOf).filter(x=>x.L);if(
  let nv=0;for(let i=0;i<N;i++)nv+=M[i];if(!nv)return toast('Nenhum pixel válido: confira as bandas e a área de estudo.',6000);
  glev=refl?glev/d:1;Object.assign(CL,{rawUsed:!!CL.raw&&!refl,reflUsed:refl,vscaleUsed:refl?(CL.vscale||clsGuessScale()):null,glev,vfloor:glev*glev,embUsed:!!cs,F,M,d,G,N,nv,fator:f,reamo,bnames:sel.map(x=>x.L.ras.names.length>1?x.L.ras.names[x.b]:x.L.name),srcLid:fina.L.id,seg:null,res:null});CL.step=2;clsRender();setTimeout(clsCacheSave,50)}
 /* etapa 2: segmentação */
-function clsStep2(){const px=CL.G.rx*CL.G.ry,T=CL.T??10,A=CL.A??Math.max(4,Math.round(2000/px));
- return`<p class="cltx"><b>Crescimento de regiões</b>: pixels vizinhos parecidos são agrupados em regiões homogêneas. Duas regiões se unem quando a distância entre suas médias é menor que a <b>similaridade</b>; regiões menores que a <b>área mínima</b> são incorporadas à vizinha mais parecida.</p>
+function clsStep2(){const px=CL.G.rx*CL.G.ry,T=CL.T??10,A=CL.A??Math.max(4,Math.round(2000/px)),met=CL.segm||'rg',sS=CL.sS??Math.max(4,Math.round(Math.sqrt(A*4))),sM=CL.sM??20,mS=CL.mS??30,mF=CL.mF??0.1,mK=CL.mK??0.5;
+ const pick=`<div class="row"><label>Método</label><select data-c="segm" style="flex:1"><option value="rg" ${met==='rg'?'selected':''}>Crescimento de regiões (como no SPRING)</option><option value="slic" ${met==='slic'?'selected':''}>SLIC: superpixels de tamanho regular</option><option value="mrs" ${met==='mrs'?'selected':''}>Multirresolução (Baatz e Schäpe, como no eCognition)</option></select></div>`;
+ const act=`<div class="clact"><button class="pri" data-c="seg">Segmentar</button>${CL.seg?`<label style="min-width:0"><input type="checkbox" data-c="segvis" ${clsLayer(CL.segLid)&&clsLayer(CL.segLid).visible?'checked':''}> mostrar contornos</label><button data-c="go" data-s="3">Próxima etapa →</button>`:`<button data-c="skip">Pular (classificar por pixel) →</button>`}</div>
+ ${CL.seg?`<p class="clok">✓ ${fmt(CL.seg.n)} regiões · média de ${fmt(CL.nv/CL.seg.n,0)} pixels (${fmt(clsHa(CL.nv/CL.seg.n),2)} ha) por região${CL.seg.desc?' · '+esc(CL.seg.desc):''}</p>`:''}`;
+ if(met==='slic')return pick+`<p class="cltx"><b>SLIC</b> (Achanta et al., 2012): sementes numa grade regular agrupam os pixels por semelhança espectral e proximidade, formando superpixels de tamanho parecido que respeitam as bordas. É rápido e previsível; bom como unidade para a classificação por objetos.</p>
+ <div class="row"><label>Tamanho</label><input type="number" data-c="sS" min="3" max="200" step="1" value="${sS}" style="width:70px"><span class="muted">pixels de lado ≈ ${fmt(sS*sS*px/1e4,2)} ha por superpixel</span></div>
+ <div class="row"><label>Compacidade</label><input type="number" data-c="sM" min="0.5" max="80" step="0.5" value="${sM}" style="width:70px"><span class="muted">maior = formas mais regulares; menor = segue mais as bordas</span></div>
+ <p class="cltx muted">Valores de partida: compacidade 15 a 40 (bandas em níveis de 0 a 255); abaixo disso, em imagens com ruído, os superpixels se fragmentam. Pedaços desconexos menores que ¼ do tamanho são juntados ao vizinho.</p>`+act;
+ if(met==='mrs')return pick+`<p class="cltx"><b>Multirresolução</b> (Baatz e Schäpe, 2000): começa em pixels e funde, aos pares, as regiões vizinhas cuja união aumenta menos a heterogeneidade, até que o aumento passe do limite dado pela <b>escala</b>. A heterogeneidade combina a cor (desvio padrão das bandas) e a forma (compacidade e suavidade da borda).</p>
+ <div class="row"><label>Escala</label><input type="number" data-c="mS" min="1" max="1000" step="1" value="${mS}" style="width:70px"><span class="muted">maior = regiões maiores</span></div>
+ <div class="row"><label>Peso da forma</label><input type="number" data-c="mF" min="0" max="0.9" step="0.05" value="${mF}" style="width:70px"><span class="muted">0 a 0,9 (o resto é cor)</span></div>
+ <div class="row"><label>Compacidade</label><input type="number" data-c="mK" min="0" max="1" step="0.05" value="${mK}" style="width:70px"><span class="muted">0 a 1 (o resto é suavidade)</span></div>
+ <p class="cltx muted">Valores de partida do eCognition: forma 0,1 e compacidade 0,5. Comece com escala 20 a 50 e compare os contornos sobre a composição colorida. É o método mais lento dos três.</p>`+act;
+ return pick+`<p class="cltx"><b>Crescimento de regiões</b>: pixels vizinhos parecidos são agrupados em regiões homogêneas. Duas regiões se unem quando a distância entre suas médias é menor que a <b>similaridade</b>; regiões menores que a <b>área mínima</b> são incorporadas à vizinha mais parecida.</p>
  <div class="row"><label>Similaridade</label><input type="number" data-c="T" min="1" max="100" step="1" value="${T}" style="width:70px"><span class="muted">níveis de cinza (0–255); maior = regiões maiores</span></div>
  <div class="row"><label>Área mínima</label><input type="number" data-c="A" min="1" step="1" value="${A}" style="width:70px"><span class="muted">pixels = ${fmt(A*px/1e4,2)} ha</span></div>
  <p class="cltx muted">${CL.rawUsed?'Níveis originais: use os mesmos valores do SPRING (por exemplo, similaridade 8 a 12 e área mínima de 10 a 30 pixels).':'Bandas realçadas: valores de partida de similaridade 15 a 30 e área mínima de 10 a 30 pixels.'} Confira os contornos sobre a composição colorida e ajuste: alvos diferentes não devem cair na mesma região.</p>
  <div class="clact"><button class="pri" data-c="seg">Segmentar</button>${CL.seg?`<label style="min-width:0"><input type="checkbox" data-c="segvis" ${clsLayer(CL.segLid)&&clsLayer(CL.segLid).visible?'checked':''}> mostrar contornos</label><button data-c="go" data-s="3">Próxima etapa →</button>`:`<button data-c="skip">Pular (classificar por pixel) →</button>`}</div>
  ${CL.seg?`<p class="clok">✓ ${fmt(CL.seg.n)} regiões · média de ${fmt(CL.nv/CL.seg.n,0)} pixels (${fmt(clsHa(CL.nv/CL.seg.n),2)} ha) por região</p>`:''}`}
 async function clsSegmentRun(){const lim=clsLimits(CL.d);if(CL.N>lim.seg){const r=await modal('Segmentação de imagem grande',`<p>A segmentação (crescimento de regiões) usa bem mais memória que a classificação por pixel. Com ${fmt(CL.N)} pixels, ela pode passar do que este computador oferece ao navegador (até uns ${fmt(Math.round(lim.seg/1e6))} milhões de pixels com folga).</p><p>Opções: <b>pular a segmentação</b> e classificar por pixel (K-médias), voltar à etapa 1 e reduzir a resolução ou recortar a área, ou tentar mesmo assim (salve o projeto antes).</p>`,[{t:'Cancelar',v:null},{t:'Segmentar mesmo assim',v:1}]);if(!r)return}
-const T=+(CL.T??10)||10,A=Math.max(1,+(CL.A??Math.max(4,Math.round(2000/(CL.G.rx*CL.G.ry))))||20);const r=await clsRun('clsSegment',[CL.F,CL.M,CL.G.W,CL.G.H,CL.d,T*(CL.glev||1),A],'Segmentando a imagem…').catch(e=>{toast('Segmentação interrompida: '+e.message,5000);return null});if(!r)return;
- CL.seg={labels:r.labels,n:r.n,T,A};CL.res=null;hist('seg',{img:((layerById(CL.srcLid)||{}).name||''),bandas:CL.bnames,T,A,regioes:r.n,niveis:CL.reflUsed?'reflectância':CL.rawUsed?'originais':'realçadas 2–98%',px:CL.G.rx});
+const T=+(CL.T??10)||10,A=Math.max(1,+(CL.A??Math.max(4,Math.round(2000/(CL.G.rx*CL.G.ry))))||20),met=CL.segm||'rg',gl=CL.glev||1;
+ const sS=Math.max(3,+(CL.sS??Math.max(4,Math.round(Math.sqrt(A*4))))||10),sM=Math.max(0.1,+(CL.sM??20)||20),mS=Math.max(1,+(CL.mS??30)||30),mF=Math.min(0.9,Math.max(0,+(CL.mF??0.1))),mK=Math.min(1,Math.max(0,+(CL.mK??0.5)));
+ const run=met==='slic'?['clsSLIC',[CL.F,CL.M,CL.G.W,CL.G.H,CL.d,sS,sM*gl]]:met==='mrs'?['clsMRS',[CL.F,CL.M,CL.G.W,CL.G.H,CL.d,mS,mF,mK,gl]]:['clsSegment',[CL.F,CL.M,CL.G.W,CL.G.H,CL.d,T*gl,A]];
+ const desc=met==='slic'?`SLIC, tamanho ${sS} px, compacidade ${fmt(sM,1)}`:met==='mrs'?`multirresolução, escala ${fmt(mS,0)}, forma ${fmt(mF,2)}, compacidade ${fmt(mK,2)}`:`crescimento de regiões, similaridade ${T}, área mínima ${A} px`;
+ const r=await clsRun(run[0],run[1],'Segmentando a imagem…').catch(e=>{toast('Segmentação interrompida: '+e.message,5000);return null});if(!r)return;if(!r.n)return toast('A segmentação não encontrou regiões: confira a área de estudo e as bandas.',6000);
+ CL.seg={labels:r.labels,n:r.n,T,A,met,desc,par:met==='slic'?{sS,sM}:met==='mrs'?{mS,mF,mK}:{T,A}};CL.res=null;hist('seg',{img:((layerById(CL.srcLid)||{}).name||''),bandas:CL.bnames,met,desc,T,A,par:CL.seg.par,regioes:r.n,niveis:CL.reflUsed?'reflectância':CL.rawUsed?'originais':'realçadas 2–98%',px:CL.G.rx});
  // contornos das regiões como camada raster (1 = borda)
  const{W,H}=CL.G,lab=r.labels,B=new Float32Array(W*H).fill(NaN);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,a=lab[i];if(a<0)continue;if((x<W-1&&lab[i+1]!==a)||(y<H-1&&lab[i+W]!==a))B[i]=1}
- const name=`Segmentos (similaridade ${T}, área ${A})`;let L=clsLayer(CL.segLid);
+ const name=met==='slic'?`Segmentos (SLIC ${sS} px)`:met==='mrs'?`Segmentos (multirresolução, escala ${fmt(mS,0)})`:`Segmentos (similaridade ${T}, área ${A})`;let L=clsLayer(CL.segLid);
  if(L){L.ras.bands=[B];L.ras.ver=rasNew();L._st=null;L.name=name;L.style.legendName='Limites das regiões';L.visible=true}else{L=addRasterLayer(name,{...CL.G,bands:[B]},['Borda'],layerById(CL.srcLid).srcCrs,{});CL.segLid=L.id}
  Object.assign(L.style,{mode:'class',method:'unique',classes:[{v:1,min:1,max:1,label:'Limite de região',color:'#ffea00'}],showInLegend:false,legendName:'Limites das regiões'});L.ras.meta={kind:'seg'};
  // os contornos ficam acima das outras imagens
@@ -2812,7 +2885,7 @@ async function clsPolygonsRun(){const T=clsLayer(CL.themeLid);if(!T)return null;
 /* ficha técnica: o que o leitor do mapa precisa para avaliar e repetir a classificação */
 function clsFicha(){const T=clsLayer(CL.themeLid);if(!T)return;const src=layerById(CL.srcLid),sup=CL.mode==='sup',r=CL.sres,a=CL.acc,o=a&&a.ol,pc=v=>fmt(v*100,1)+' %',rows=[];
  rows.push(['Imagem',src?src.name:'—'],['Bandas',CL.bnames.join(', ')],['Pixel',`${mgN(CL.G.rx,CL.G.rx<10?1:0)} m${CL.big?` (cena inteira em blocos, ${fmt(CL.G.W)} × ${fmt(CL.G.H)} pixels)`:CL.fator>1?' (resolução reduzida)':''}`],['Preparo',CL.reflUsed?`reflectância, sem corte (${SCALES_SR[CL.vscaleUsed][0]})`:CL.rawUsed?'níveis de cinza originais':'bandas realçadas de 0 a 255 (corte 2–98%)']);
- if(CL.seg&&(!sup||CL.unit==='obj'))rows.push(['Segmentação',`crescimento de regiões, similaridade ${CL.seg.T}, área mínima ${CL.seg.A} px`]);
+ if(CL.seg&&(!sup||CL.unit==='obj'))rows.push(['Segmentação',CL.seg.desc||`crescimento de regiões, similaridade ${CL.seg.T}, área mínima ${CL.seg.A} px`]);
  if(sup&&r){const s=CL.samp;rows.push(['Classificador',`${r.name}${r.obj?' por objeto':' por pixel'}${CL.smethod==='rf'?`, ${CL.trees} árvores`:''}${CL.smethod==='svm'?`, C = ${fmt(CL.svC,2)}`:''}${CL.smethod==='knn'?`, k = ${CL.kk||5}`:''}${CL.smethod==='paral'?`, caixas de média ± ${fmt(CL.pk||2,1)} desvios`:''}${CL.smethod==='sam'&&r.samMax?`, ângulo máximo ${fmt(r.samMax,2)} rad`:''}`]);
   if(r.lim)rows.push(['Limiar de aceitação',`${fmt(r.lim*100,r.lim===0.999?1:0)} % (${pc(r.rej)} não classificados)`]);if(r.prior&&r.prior!=='eq')rows.push(['A priori',r.prior==='samp'?'proporcionais ao treino':'personalizadas']);
   if(s)rows.push(['Amostras de treino',`${fmt(r.nt)} pixels, ${CL.sc.length} classes${r.nv?`; ${fmt(r.nv)} pixels reservados`:''}`])}
@@ -2839,7 +2912,7 @@ async function clsClick(e){const b=e.target.closest('[data-c]');if(!b)return;con
  if(c==='restore')return clsCacheRestore();if(c.startsWith('x-'))return clsExport(c.slice(2))}
 function clsChange(e){const t=e.target,c=t.dataset.c;if(!c)return;if(CL.mode==='sup'&&supChange(c,t))return;
  if(c==='band'){t.checked?CL.sel.add(t.value):CL.sel.delete(t.value);CL.F=null;return clsRender()}if(c==='raw'){CL.raw=t.checked;CL.F=null;return clsRender()}if(c==='vmode'){CL.vmode=t.value;CL.raw=t.value==='raw';CL.F=null;return clsRender()}if(c==='vscale'){CL.vscale=t.value;CL.F=null;return clsRender()}if(c==='mask'){CL.mask=t.value;CL.F=null;return}
- if(c==='T'||c==='A'){CL[c]=+t.value;if(c==='A')clsRender();return}if(c==='method'){CL.method=t.value;return clsRender()}if(c==='acc'){CL.isoAcc=+t.value;return}if(c==='k'||c==='it'||c==='nini'||c==='isS'||c==='isD'||c==='isP'){CL[c]=+t.value;return}
+ if(c==='T'||c==='A'){CL[c]=+t.value;if(c==='A')clsRender();return}if(c==='segm'){CL.segm=t.value;return clsRender()}if(c==='sS'||c==='sM'||c==='mS'||c==='mF'||c==='mK'){CL[c]=+t.value;if(c==='sS')clsRender();return}if(c==='method'){CL.method=t.value;return clsRender()}if(c==='acc'){CL.isoAcc=+t.value;return}if(c==='k'||c==='it'||c==='nini'||c==='isS'||c==='isD'||c==='isP'){CL[c]=+t.value;return}
  if(c==='theme'){CL.themes[+t.dataset.k]=t.value.trim();clsSaveMeta();return}
  if(c==='ccol'){const L=clsLayer(CL.resLid);if(L){L.style.classes[+t.dataset.k].color=t.value;styleChanged();clsRender()}return}
  if(c==='segvis'){const L=clsLayer(CL.segLid);if(L){L.visible=t.checked;renderLayers();redraw();invalidateLayout()}return}
@@ -6186,7 +6259,7 @@ const HIST_OPN={open:'Abrir arquivo',crs:'SRC do projeto',geo:'Geoprocessamento'
 const HIST_GEO={buffer:'Buffer',clip:'Recortar',diff:'Apagar (diferença)',inter:'Interseção',dissolve:'Dissolver',merge:'Mesclar',centroid:'Centroides'};
 const HIST_SUP={maxver:'MaxVer',mindist:'Distância mínima',rf:'Random Forest',svm:'SVM',mahal:'Mahalanobis',sam:'SAM',paral:'Paralelepípedo',knn:'k-NN',bhat:'Bhattacharyya'};
 function histDescCls(h){const pc=v=>v==null?'—':(v*100).toFixed(1).replace('.',',')+' %';
- if(h.op==='seg')return`Segmentação de ${h.img} (similaridade ${h.T}, área mínima ${h.A} pixels): ${h.regioes} regiões`;
+ if(h.op==='seg')return`Segmentação de ${h.img} (${h.desc||`similaridade ${h.T}, área mínima ${h.A} pixels`}): ${h.regioes} regiões`;
  if(h.op==='cls')return`Classificação não supervisionada de ${h.img}: ${h.metodo}, ${h.K} classes espectrais`;
  if(h.op==='sup')return`Classificação supervisionada de ${h.img}: ${HIST_SUP[h.metodo]||h.metodo} por ${h.unidade}${h.arvores?`, ${h.arvores} árvores`:''}${h.C?`, C = ${h.C}`:''}${h.limiar?`, limiar ${(h.limiar*100).toFixed(1).replace('.0','')} %`:''}${h.apriori&&h.apriori!=='eq'?', a priori '+(h.apriori==='samp'?'proporcionais ao treino':'personalizadas'):''} · ${h.treino} pixels de treino em ${h.poligonos} feições${h.oob!=null?` · OOB ${pc(h.oob)}`:''}`;
  if(h.op==='cv')return`Validação cruzada espacial (${HIST_SUP[h.metodo]||h.metodo}, ${h.dobras} dobras, blocos de ${Math.round(h.bloco)} m${h.buf?`, exclusão de ${h.buf} m`:''}): exatidão ${pc(h.oa)}${h.dp!=null?` ± ${pc(h.dp)}`:''}`;
