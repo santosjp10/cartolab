@@ -6,7 +6,7 @@ Roda no navegador, inclusive em computadores antigos e no celular, e funciona se
 
 **Acesse:** <https://santosjp10.github.io/cartolab/>
 
-Versão atual: **4.4.0**
+Versão atual: **4.4.1**
 
 ## Funcionalidades
 
@@ -42,6 +42,7 @@ Versão atual: **4.4.0**
 - **Consulta com um clique.** A ferramenta Identificar mostra os atributos do ponto nas camadas WMS ao vivo visíveis, quando o servidor permite. Camadas só na tela (IBGE) e WMTS não oferecem essa consulta.
 - **WMTS.** Camadas com data ou outra dimensão (como as da NASA) passam a abrir na data padrão do servidor, que aparece no nome da camada. Também foram tratados os níveis mínimos e a legenda.
 - **Emendas.** As linhas claras entre os quadros das camadas ao vivo foram eliminadas nas escalas de trabalho.
+- **Correção 4.4.1.** Em mapa muito mais aproximado do que o nível máximo da camada (comum nos dados da NASA), aparecia uma linha de cor trocada na emenda entre quadros. Nessa situação, a imagem agora também mostra os seus pixels, sem suavização.
 
 ## Novidades da versão 4.3: camadas de serviço web ao vivo
 
