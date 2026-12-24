@@ -136,6 +136,35 @@ for (const met of ['maxver', 'mahal', 'mindist', 'sam', 'rf']) teste(`WebAssembl
   if (!w) return { ok: false, info: 'módulo WebAssembly não carregou' }; let dc = 0, dk = 0; for (let i = 0; i < CC.N; i++) { if (w.codes[i] !== j.codes[i]) dc++; const a = w.conf[i], b = j.conf[i]; if (!(a === b || (a !== a && b !== b) || Math.abs(a - b) < 1e-4)) dk++ }
   return { ok: dc <= CC.N * 1e-5 && dk <= CC.N * 1e-4, info: `${dc} códigos e ${dk} confianças diferentes; JavaScript ${tj} ms, WebAssembly ${tw} ms (${(tj / Math.max(1, tw)).toFixed(1)}×)` } });
 
+// transformações espectrais (v4.0): PCA, Tasseled Cap e mistura
+const TXF = new Function(['txEig', 'txInv', 'txPCAStats', 'txPop', 'txMixPrep', 'txMixPix', 'txTCApply'].map(grab).join('\n') + '\n' + (src.match(/const TC_SETS=\{[\s\S]*?\}\};/) || [''])[0] + '\nreturn {txEig,txInv,txPCAStats,txPop,txMixPrep,txMixPix,txTCApply,TC_SETS};')();
+teste('PCA: autovalores e autovetores de matriz conhecida', () => { const d = 4, R = rng(7), Q = []; // matriz C = V·diag(λ)·Vᵀ com V ortogonal aleatória
+  for (let k = 0; k < d; k++) { let v = [...Array(d)].map(() => R.g()); for (const u of Q) { const p = v.reduce((s, x, i) => s + x * u[i], 0); v = v.map((x, i) => x - p * u[i]) } const n = Math.hypot(...v); Q.push(v.map(x => x / n)) }
+  const lam = [9, 4, 1, 0.25], C = new Float64Array(d * d); for (let a = 0; a < d; a++) for (let b = 0; b < d; b++) C[a * d + b] = Q.reduce((s, v, k) => s + lam[k] * v[a] * v[b], 0);
+  const e = TXF.txEig(C, d); const dl = Math.max(...e.val.map((x, k) => Math.abs(x - lam[k]))), dv = Math.max(...e.vec.map((v, k) => 1 - Math.abs(v.reduce((s, x, i) => s + x * Q[k][i], 0))));
+  return { ok: dl < 1e-9 && dv < 1e-9, info: `erro máximo: autovalor ${dl.toExponential(1)}, vetor ${dv.toExponential(1)}` } });
+teste('PCA: componentes da cena sintética não correlacionados e variância preservada', () => { const N = C1.N, d = 4, B = [...Array(d)].map((_, k) => { const a = new Float32Array(N); for (let i = 0; i < N; i++) a[i] = C1.F[i * d + k]; return a });
+  const st = TXF.txPCAStats(B, N, false, x => x !== x, 1e7), e = TXF.txEig(st.C, d), P = e.vec.map(v => { const o = new Float64Array(N); for (let i = 0; i < N; i++) { let t = 0; for (let k = 0; k < d; k++) t += v[k] * (B[k][i] - st.mean[k]); o[i] = t } return o });
+  const cov = (x, y) => { let s = 0; for (let i = 0; i < N; i++) s += x[i] * y[i]; return s / (N - 1) }; let mx = 0; for (let a = 0; a < d; a++) for (let b = a + 1; b < d; b++) mx = Math.max(mx, Math.abs(cov(P[a], P[b])) / Math.sqrt(cov(P[a], P[a]) * cov(P[b], P[b])));
+  const tr = [0, 1, 2, 3].reduce((s, k) => s + st.C[k * d + k], 0), sv = e.val.reduce((s, x) => s + x, 0);
+  return { ok: mx < 1e-6 && Math.abs(tr - sv) / tr < 1e-9, info: `correlação máxima entre componentes ${mx.toExponential(1)}; CP1 explica ${(e.val[0] / sv * 100).toFixed(1)} %` } });
+teste('Tasseled Cap: coeficientes transcritos formam eixos quase ortonormais', () => { const out = []; let ok = true;
+  for (const [k, s] of Object.entries(TXF.TC_SETS)) { const V = [s.B, s.G, s.W]; if (V.some(v => v.length !== s.bands.length)) { ok = false; out.push(k + ': tamanho'); continue } const nr = V.map(v => Math.hypot(...v)), dt = [[0, 1], [0, 2], [1, 2]].map(([a, b]) => V[a].reduce((t, x, i) => t + x * V[b][i], 0) / (nr[a] * nr[b]));
+    const pior = Math.max(...nr.map(n => Math.abs(n - 1)), ...dt.map(Math.abs)); if (pior > 0.03) ok = false; out.push(`${k} ${pior.toFixed(3)}`) }
+  return { ok, info: 'maior desvio (norma − 1 ou cosseno): ' + out.join(', ') } });
+teste('Tasseled Cap: aplicação por banda igual ao produto escalar', () => { const s = TXF.TC_SETS.s2, N = 500, R = rng(3), bands = s.bands.map(() => Float32Array.from({ length: N }, () => 1000 + 3000 * R.u())); bands[10] = null;
+  const o = TXF.txTCApply(s, bands, N, 0.0001, -0.1, x => x !== x, 0); let mx = 0; for (let i = 0; i < N; i++) { let b = 0; for (let j = 0; j < 13; j++) if (bands[j]) b += s.B[j] * (bands[j][i] * 0.0001 - 0.1); mx = Math.max(mx, Math.abs(b - o[0][i])) } return { ok: mx < 1e-5, info: `diferença máxima ${mx.toExponential(1)}` } });
+for (const modo of ['livre', 'soma1', 'total']) teste(`mistura espectral (${modo}): recupera as frações de pixels sintéticos`, () => { const d = 6, m = 3, R = rng(11), E = new Float64Array(m * d);
+  const esp = [[0.03, 0.06, 0.04, 0.45, 0.25, 0.12], [0.12, 0.16, 0.22, 0.28, 0.35, 0.30], modo === 'livre' ? [0.25, 0.22, 0.20, 0.15, 0.08, 0.05] : [0.01, 0.01, 0.01, 0.02, 0.01, 0.01]]; /* sem restrição, a sombra (espectro quase nulo) não é identificável */ esp.forEach((e, a) => e.forEach((t, k) => E[a * d + k] = t));
+  const pr = TXF.txMixPrep(E, m, d, modo), y = new Float64Array(d), f = new Float64Array(m); let mx = 0, sm = 0;
+  for (let q = 0; q < 2000; q++) { let a = R.u(), b = R.u() * (1 - a); const fr = [a, b, 1 - a - b]; for (let k = 0; k < d; k++) { y[k] = 0; for (let j = 0; j < m; j++) y[k] += fr[j] * E[j * d + k]; y[k] += 0.002 * R.g() } TXF.txMixPix(pr, y, f); mx = Math.max(mx, ...fr.map((t, j) => Math.abs(t - f[j]))); if (modo !== 'livre') sm = Math.max(sm, Math.abs(f[0] + f[1] + f[2] - 1)) }
+  return { ok: mx < 0.12 && sm < 1e-9, info: `erro máximo da fração ${mx.toFixed(3)} (ruído 0,002)${modo !== 'livre' ? `, soma − 1 ≤ ${sm.toExponential(1)}` : ''}` } });
+teste('mistura FCLS: igual a um otimizador por força bruta e nunca negativa', () => { const d = 4, m = 3, R = rng(5), E = Float64Array.from({ length: m * d }, () => R.u()), pr = TXF.txMixPrep(E, m, d, 'total'), y = new Float64Array(d), f = new Float64Array(m); let pior = 0, neg = 0;
+  for (let q = 0; q < 300; q++) { for (let k = 0; k < d; k++) y[k] = R.u() * 1.2; const e = TXF.txMixPix(pr, y, f); if (f.some(t => t < 0)) neg++;
+    let best = Infinity; for (let a = 0; a <= 400; a++) for (let b = 0; b <= 400 - a; b++) { const x = [a / 400, b / 400, 1 - (a + b) / 400]; let r2 = 0; for (let k = 0; k < d; k++) { let t = y[k]; for (let j = 0; j < m; j++) t -= x[j] * E[j * d + k]; r2 += t * t } best = Math.min(best, r2) }
+    pior = Math.max(pior, e - Math.sqrt(best / d)) }
+  return { ok: pior <= 1e-6 && !neg, info: `RMSE do FCLS acima do melhor da grade: ${pior.toExponential(1)}; frações negativas: ${neg}` } });
+
 // ---------- execução ----------
 module.exports = { cena, amostras, exatidaoReal, pontos, pureza, teste, T, C1, A1 };
 if (require.main === module) {

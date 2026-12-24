@@ -3,6 +3,7 @@
 
   tools/qgis_ponte.js      -> <script id="qgisPonte">…</script>
   tools/sr_ferramentas.js  -> <script id="srFerramentas">…</script>  (logo depois do anterior)
+  tools/sr_transformacoes.js -> <script id="srTransf">…</script>   (PCA, Tasseled Cap, mistura)
 
 Uso: python3 tools/montar.py   (na raiz do repositório)
 """
@@ -17,7 +18,7 @@ def bloco(id_, arquivo):
         sys.exit(f'{arquivo}: o texto não pode conter "</script"')
     return f'<script id="{id_}">\n{js}\n</script>\n'
 
-for id_, arq in [('qgisPonte', 'qgis_ponte.js'), ('srFerramentas', 'sr_ferramentas.js')]:
+for id_, arq in [('qgisPonte', 'qgis_ponte.js'), ('srFerramentas', 'sr_ferramentas.js'), ('srTransf', 'sr_transformacoes.js')]:
     novo = bloco(id_, arq)
     padrao = re.compile(r'<script id="%s">\n.*?</script>\n' % id_, re.S)
     if padrao.search(html):
